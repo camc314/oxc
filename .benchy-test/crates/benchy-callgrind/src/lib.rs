@@ -174,7 +174,63 @@ calls=1 10
 ";
         let parsed = parse_callgrind_str(sample).expect("parse cyclic callgrind");
         let built = build_profile_from_files("parser::expr", &[parsed]).expect("build profile");
-        assert!(built.profile.root.inclusive.cycles > 0);
+        assert_eq!(built.events.ir, 2_500);
+        assert_eq!(built.metrics.cycles, 2_500);
+        assert_eq!(built.profile.root.inclusive.cycles, built.metrics.cycles);
+    }
+
+    #[test]
+    fn ignores_inline_fi_fe_file_switches_and_conserves_diamond_totals() {
+        let sample = r"
+events: Ir I1mr ILmr
+ob=(1) /repo/target/release/parser
+fl=(1) /repo/crates/oxc_parser/src/lib.rs
+fn=(1) oxc_parser::Parser::parse
+10 1000 4 1
+fi=(2) /rustc/library/core/src/mem/maybe_uninit.rs
+20 500 2 0
+fe=(1)
+cfn=(2) oxc_parser::Parser::parse_stmt
+calls=1 30
+12 3000 6 1
+cfn=(3) oxc_parser::Parser::parse_expr
+calls=1 40
+13 2000 4 1
+
+fl=(1)
+fn=(2)
+30 1500 3 0
+cfn=(4) oxc_parser::Lexer::next_token
+calls=3 50
+31 1500 3 1
+
+fl=(1)
+fn=(3)
+40 1000 2 0
+cfn=(4)
+calls=2 50
+41 1000 2 1
+
+fl=(3) /repo/crates/oxc_parser/src/lexer.rs
+fn=(4)
+50 2500 5 2
+";
+        let parsed = parse_callgrind_str(sample).expect("parse fi/fe diamond");
+        let built = build_profile_from_files("parser::diamond", &[parsed]).expect("build profile");
+
+        // Exact sum of self_events: 1000 + 500 + 1500 + 1000 + 2500 = 6500 Ir
+        assert_eq!(built.events.ir, 6_500);
+        assert_eq!(built.metrics.l1_misses, 16);
+        assert_eq!(built.metrics.ll_misses, 3);
+        // Single root (Parser::parse), NOT split by fi=(2) maybe_uninit.rs!
+        assert_eq!(built.profile.root.children.len(), 1);
+        let root_fn = &built.profile.root.children[0];
+        assert_eq!(
+            built.profile.strings[built.profile.frames[root_fn.frame_index].function_index],
+            "oxc_parser::Parser::parse"
+        );
+        assert_eq!(root_fn.self_cost.ir, 1_500);
+        assert_eq!(built.profile.root.inclusive.ir, 6_500);
         assert_eq!(built.profile.root.inclusive.cycles, built.metrics.cycles);
     }
 

@@ -93,7 +93,7 @@ jobs:
           echo "PROFILE_DIR=$PROFILE_DIR" >> "$GITHUB_ENV"
 
           CODSPEED_CARGO_WORKSPACE_ROOT="$PWD" \
-          valgrind \
+          setarch "$(uname -m)" -R valgrind \
             --tool=callgrind \
             --cache-sim=yes \
             --branch-sim=no \

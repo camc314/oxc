@@ -98,6 +98,7 @@ pub struct BuiltProfile {
 
 #[derive(Default)]
 struct MergedFunction {
+    file: Option<String>,
     line: Option<u32>,
     self_events: SimulationEvents,
     outgoing: BTreeMap<FunctionKey, SimulationEvents>,
@@ -155,11 +156,17 @@ fn merge_files(files: &[ParsedCallgrindFile]) -> BTreeMap<FunctionKey, MergedFun
     for file in files {
         for (key, record) in &file.functions {
             let entry = merged.entry(key.clone()).or_default();
+            if entry.file.is_none() {
+                entry.file.clone_from(&record.file);
+            }
             if entry.line.is_none() {
                 entry.line = record.line;
             }
             entry.self_events.add_assign(record.self_events);
             for edge in &record.calls {
+                if edge.callee == *key {
+                    continue;
+                }
                 entry
                     .outgoing
                     .entry(edge.callee.clone())
@@ -172,23 +179,210 @@ fn merge_files(files: &[ParsedCallgrindFile]) -> BTreeMap<FunctionKey, MergedFun
     merged
 }
 
-fn compute_total_inclusive_by_function(
-    merged: &BTreeMap<FunctionKey, MergedFunction>,
-) -> FxHashMap<FunctionKey, u64> {
-    let mut totals: FxHashMap<FunctionKey, u64> = FxHashMap::default();
-    for (key, record) in merged {
-        let mut total = record.self_events.cycles();
-        for edge_events in record.outgoing.values() {
-            total = total.saturating_add(edge_events.cycles());
-        }
-        totals.insert(key.clone(), total);
+fn edge_weight(events: SimulationEvents) -> u64 {
+    if events.ir > 0 {
+        events.ir
+    } else {
+        events.cycles()
     }
-    totals
+}
+
+fn mark_reachable(
+    merged: &BTreeMap<FunctionKey, MergedFunction>,
+    start: &FunctionKey,
+    visited: &mut HashSet<FunctionKey>,
+) {
+    let mut stack = vec![start.clone()];
+    while let Some(node) = stack.pop() {
+        if !visited.insert(node.clone()) {
+            continue;
+        }
+        if let Some(record) = merged.get(&node) {
+            for callee in record.outgoing.keys() {
+                if !visited.contains(callee) {
+                    stack.push(callee.clone());
+                }
+            }
+        }
+    }
+}
+
+struct SelectedRoots {
+    entries: Vec<(FunctionKey, Option<SimulationEvents>)>,
+    marker_isolated: bool,
+}
+
+fn select_root_entries(merged: &BTreeMap<FunctionKey, MergedFunction>) -> SelectedRoots {
+    // 1. Prefer CodSpeed marker isolation if a marker frame has benchmark children.
+    let mut marker_children: BTreeMap<FunctionKey, SimulationEvents> = BTreeMap::new();
+    for (key, record) in merged {
+        if is_codspeed_marker_frame(&key.function) {
+            for (callee, edge_events) in &record.outgoing {
+                if !is_codspeed_marker_frame(&callee.function) {
+                    marker_children
+                        .entry(callee.clone())
+                        .or_default()
+                        .add_assign(*edge_events);
+                }
+            }
+        }
+    }
+    if !marker_children.is_empty() {
+        return SelectedRoots {
+            entries: marker_children
+                .into_iter()
+                .map(|(key, events)| (key, Some(events)))
+                .collect(),
+            marker_isolated: true,
+        };
+    }
+
+    // 2. Otherwise select functions with zero incoming calls (true roots).
+    let mut called_keys: HashSet<&FunctionKey> = HashSet::new();
+    for record in merged.values() {
+        for callee in record.outgoing.keys() {
+            called_keys.insert(callee);
+        }
+    }
+
+    let mut roots: Vec<(FunctionKey, Option<SimulationEvents>)> = merged
+        .keys()
+        .filter(|key| !called_keys.contains(key))
+        .cloned()
+        .map(|key| (key, None))
+        .collect();
+
+    let mut reachable: HashSet<FunctionKey> = HashSet::new();
+    for (root_key, _) in &roots {
+        mark_reachable(merged, root_key, &mut reachable);
+    }
+
+    // 3. Cover any remaining purely-cyclic components by picking their hottest function.
+    loop {
+        let next_seed = merged
+            .iter()
+            .filter(|(key, record)| !reachable.contains(*key) && !record.self_events.is_zero())
+            .max_by_key(|(_, record)| {
+                let mut total = record.self_events.cycles();
+                for edge in record.outgoing.values() {
+                    total = total.saturating_add(edge.cycles());
+                }
+                total
+            })
+            .map(|(key, _)| key.clone());
+
+        let Some(seed) = next_seed else {
+            break;
+        };
+        mark_reachable(merged, &seed, &mut reachable);
+        roots.push((seed, None));
+    }
+
+    SelectedRoots {
+        entries: roots,
+        marker_isolated: false,
+    }
+}
+
+struct CallDag {
+    edges: FxHashMap<FunctionKey, Vec<(FunctionKey, u64)>>,
+    incoming_weight: FxHashMap<FunctionKey, u64>,
+    dag_inclusive: FxHashMap<FunctionKey, SimulationEvents>,
+}
+
+struct DagBuilder<'a> {
+    merged: &'a BTreeMap<FunctionKey, MergedFunction>,
+    root_set: HashSet<FunctionKey>,
+    visited: HashSet<FunctionKey>,
+    on_stack: HashSet<FunctionKey>,
+    edges: FxHashMap<FunctionKey, Vec<(FunctionKey, u64)>>,
+    incoming_weight: FxHashMap<FunctionKey, u64>,
+    postorder: Vec<FunctionKey>,
+}
+
+impl DagBuilder<'_> {
+    fn visit(&mut self, node: &FunctionKey) {
+        if !self.visited.insert(node.clone()) {
+            return;
+        }
+        self.on_stack.insert(node.clone());
+
+        if let Some(record) = self.merged.get(node) {
+            let mut sorted_targets: Vec<(&FunctionKey, u64)> = record
+                .outgoing
+                .iter()
+                .map(|(callee, events)| (callee, edge_weight(*events)))
+                .filter(|(_, weight)| *weight > 0)
+                .collect();
+            sorted_targets
+                .sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(right.0)));
+
+            let mut kept: Vec<(FunctionKey, u64)> = Vec::new();
+            for (callee, weight) in sorted_targets {
+                if self.on_stack.contains(callee) || self.root_set.contains(callee) {
+                    continue;
+                }
+                kept.push((callee.clone(), weight));
+                *self.incoming_weight.entry(callee.clone()).or_insert(0) += weight;
+                self.visit(callee);
+            }
+            self.edges.insert(node.clone(), kept);
+        }
+
+        self.on_stack.remove(node);
+        self.postorder.push(node.clone());
+    }
+}
+
+fn build_call_dag(
+    merged: &BTreeMap<FunctionKey, MergedFunction>,
+    root_entries: &[(FunctionKey, Option<SimulationEvents>)],
+) -> CallDag {
+    let mut builder = DagBuilder {
+        merged,
+        root_set: root_entries.iter().map(|(k, _)| k.clone()).collect(),
+        visited: HashSet::new(),
+        on_stack: HashSet::new(),
+        edges: FxHashMap::default(),
+        incoming_weight: FxHashMap::default(),
+        postorder: Vec::new(),
+    };
+
+    for (root_key, _) in root_entries {
+        builder.visit(root_key);
+    }
+
+    let mut dag_inclusive: FxHashMap<FunctionKey, SimulationEvents> = FxHashMap::default();
+    for node in &builder.postorder {
+        let mut total = merged
+            .get(node)
+            .map_or_else(SimulationEvents::default, |rec| rec.self_events);
+        if let Some(children) = builder.edges.get(node) {
+            for (callee, weight) in children {
+                let denom = builder.incoming_weight.get(callee).copied().unwrap_or(0);
+                if denom == 0 {
+                    continue;
+                }
+                if let Some(&child_total) = dag_inclusive.get(callee) {
+                    #[allow(clippy::cast_precision_loss)]
+                    let share = (*weight as f64) / (denom as f64);
+                    total.add_assign(child_total.scale(share));
+                }
+            }
+        }
+        dag_inclusive.insert(node.clone(), total);
+    }
+
+    CallDag {
+        edges: builder.edges,
+        incoming_weight: builder.incoming_weight,
+        dag_inclusive,
+    }
 }
 
 struct TreeBuilder<'a> {
     merged: &'a BTreeMap<FunctionKey, MergedFunction>,
-    total_inclusive_cycles: &'a FxHashMap<FunctionKey, u64>,
+    dag: &'a CallDag,
     min_edge_cycles: u64,
     node_count: usize,
     strings: StringInterner,
@@ -196,9 +390,14 @@ struct TreeBuilder<'a> {
 }
 
 impl TreeBuilder<'_> {
-    fn frame_index_for(&mut self, key: &FunctionKey, line: Option<u32>) -> usize {
+    fn frame_index_for(
+        &mut self,
+        key: &FunctionKey,
+        file: Option<&str>,
+        line: Option<u32>,
+    ) -> usize {
         let function_index = self.strings.intern(&key.function);
-        let file_index = key.file.as_deref().map(|file| self.strings.intern(file));
+        let file_index = file.map(|path| self.strings.intern(path));
         let object_index = key.object.as_deref().map(|obj| self.strings.intern(obj));
         self.frames.intern(ProfileFrame {
             function_index,
@@ -211,93 +410,91 @@ impl TreeBuilder<'_> {
     fn build_subtree(
         &mut self,
         key: &FunctionKey,
-        incoming_edge_events: Option<SimulationEvents>,
+        scale: f64,
         depth: usize,
-        ancestors: &mut HashSet<FunctionKey>,
-    ) -> Option<(ProfileNode, SimulationEvents)> {
+    ) -> Option<ProfileNode> {
         let record = self.merged.get(key);
-        let frame_index = self.frame_index_for(key, record.and_then(|rec| rec.line));
+        let frame_index = self.frame_index_for(
+            key,
+            record.and_then(|rec| rec.file.as_deref()),
+            record.and_then(|rec| rec.line),
+        );
 
-        if depth >= MAX_CALL_TREE_DEPTH || ancestors.contains(key) {
-            let fallback_events = incoming_edge_events
-                .or_else(|| record.map(|rec| rec.self_events))
-                .unwrap_or_default();
-            if fallback_events.is_zero() {
+        if depth >= MAX_CALL_TREE_DEPTH {
+            let fallback = self
+                .dag
+                .dag_inclusive
+                .get(key)
+                .copied()
+                .unwrap_or_default()
+                .scale(scale);
+            if fallback.is_zero() {
                 return None;
             }
             self.node_count += 1;
-            let cost = ProfileCost::from_events(fallback_events);
-            return Some((
-                ProfileNode {
-                    frame_index,
-                    self_cost: cost,
-                    inclusive: cost,
-                    children: Vec::new(),
-                },
-                fallback_events,
-            ));
+            let cost = ProfileCost::from_events(fallback);
+            return Some(ProfileNode {
+                frame_index,
+                self_cost: cost,
+                inclusive: cost,
+                children: Vec::new(),
+            });
         }
 
-        let Some(record) = record else {
-            let leaf_events = incoming_edge_events.unwrap_or_default();
-            if leaf_events.is_zero() {
-                return None;
-            }
-            self.node_count += 1;
-            let cost = ProfileCost::from_events(leaf_events);
-            return Some((
-                ProfileNode {
-                    frame_index,
-                    self_cost: cost,
-                    inclusive: cost,
-                    children: Vec::new(),
-                },
-                leaf_events,
-            ));
-        };
+        let record = record?;
 
         self.node_count += 1;
 
-        let ratio = match incoming_edge_events {
-            Some(edge_events) => {
-                let denom = self.total_inclusive_cycles.get(key).copied().unwrap_or(0);
-                let numer = edge_events.cycles();
-                if denom == 0 || numer >= denom {
-                    1.0
-                } else {
-                    #[allow(clippy::cast_precision_loss)]
-                    let fraction = (numer as f64) / (denom as f64);
-                    fraction.clamp(0.0, 1.0)
-                }
-            }
-            None => 1.0,
-        };
-
-        let scaled_self = record.self_events.scale(ratio);
-        let mut total_events = scaled_self;
+        let scaled_self = record.self_events.scale(scale);
         let mut self_cost = ProfileCost::from_events(scaled_self);
         let mut inclusive_cost = self_cost;
-
-        ancestors.insert(key.clone());
         let mut children: Vec<ProfileNode> = Vec::new();
 
-        for (callee_key, scaled_edge) in sorted_outgoing_edges(record, ratio) {
-            if self.node_count >= MAX_PROFILE_NODES || scaled_edge.cycles() < self.min_edge_cycles {
-                let pruned_cost = ProfileCost::from_events(scaled_edge);
-                self_cost.add_assign(pruned_cost);
-                inclusive_cost.add_assign(pruned_cost);
-                total_events.add_assign(scaled_edge);
-                continue;
-            }
-            if let Some((child_node, child_events)) =
-                self.build_subtree(callee_key, Some(scaled_edge), depth + 1, ancestors)
-            {
-                total_events.add_assign(child_events);
-                inclusive_cost.add_assign(child_node.inclusive);
-                children.push(child_node);
+        if let Some(dag_children) = self.dag.edges.get(key) {
+            let mut ordered: Vec<(&FunctionKey, f64, SimulationEvents)> = dag_children
+                .iter()
+                .filter_map(|(callee, weight)| {
+                    let denom = self.dag.incoming_weight.get(callee).copied().unwrap_or(0);
+                    if denom == 0 {
+                        return None;
+                    }
+                    #[allow(clippy::cast_precision_loss)]
+                    let child_scale = scale * ((*weight as f64) / (denom as f64));
+                    let estimated = self
+                        .dag
+                        .dag_inclusive
+                        .get(callee)
+                        .copied()
+                        .unwrap_or_default()
+                        .scale(child_scale);
+                    if estimated.is_zero() {
+                        return None;
+                    }
+                    Some((callee, child_scale, estimated))
+                })
+                .collect();
+            ordered.sort_by(|left, right| {
+                right
+                    .2
+                    .cycles()
+                    .cmp(&left.2.cycles())
+                    .then_with(|| left.0.cmp(right.0))
+            });
+
+            for (callee_key, child_scale, estimated) in ordered {
+                if self.node_count >= MAX_PROFILE_NODES || estimated.cycles() < self.min_edge_cycles
+                {
+                    let pruned_cost = ProfileCost::from_events(estimated);
+                    self_cost.add_assign(pruned_cost);
+                    inclusive_cost.add_assign(pruned_cost);
+                    continue;
+                }
+                if let Some(child_node) = self.build_subtree(callee_key, child_scale, depth + 1) {
+                    inclusive_cost.add_assign(child_node.inclusive);
+                    children.push(child_node);
+                }
             }
         }
-        ancestors.remove(key);
 
         if inclusive_cost.cycles == 0 && children.is_empty() {
             return None;
@@ -305,15 +502,12 @@ impl TreeBuilder<'_> {
 
         self.sort_children(&mut children);
 
-        Some((
-            ProfileNode {
-                frame_index,
-                self_cost,
-                inclusive: inclusive_cost,
-                children,
-            },
-            total_events,
-        ))
+        Some(ProfileNode {
+            frame_index,
+            self_cost,
+            inclusive: inclusive_cost,
+            children,
+        })
     }
 
     fn sort_children(&self, children: &mut [ProfileNode]) {
@@ -337,82 +531,6 @@ impl TreeBuilder<'_> {
             .and_then(|frame| self.strings.strings.get(frame.function_index))
             .map_or("", String::as_str)
     }
-}
-
-fn sorted_outgoing_edges(
-    record: &MergedFunction,
-    ratio: f64,
-) -> Vec<(&FunctionKey, SimulationEvents)> {
-    let mut edges: Vec<(&FunctionKey, SimulationEvents)> = record
-        .outgoing
-        .iter()
-        .map(|(callee_key, edge_events)| (callee_key, edge_events.scale(ratio)))
-        .filter(|(_, scaled_edge)| !scaled_edge.is_zero())
-        .collect();
-    edges.sort_by(|left, right| {
-        right
-            .1
-            .cycles()
-            .cmp(&left.1.cycles())
-            .then_with(|| left.0.cmp(right.0))
-    });
-    edges
-}
-
-fn select_root_entries(
-    merged: &BTreeMap<FunctionKey, MergedFunction>,
-) -> Vec<(FunctionKey, Option<SimulationEvents>)> {
-    // 1. Prefer CodSpeed marker isolation if a marker frame has benchmark children.
-    let mut marker_children: BTreeMap<FunctionKey, SimulationEvents> = BTreeMap::new();
-    for (key, record) in merged {
-        if is_codspeed_marker_frame(&key.function) {
-            for (callee, edge_events) in &record.outgoing {
-                if !is_codspeed_marker_frame(&callee.function) {
-                    marker_children
-                        .entry(callee.clone())
-                        .or_default()
-                        .add_assign(*edge_events);
-                }
-            }
-        }
-    }
-    if !marker_children.is_empty() {
-        return marker_children
-            .into_iter()
-            .map(|(key, events)| (key, Some(events)))
-            .collect();
-    }
-
-    // 2. Otherwise select functions with zero incoming calls (true roots).
-    let mut called_keys: HashSet<&FunctionKey> = HashSet::new();
-    for record in merged.values() {
-        for callee in record.outgoing.keys() {
-            called_keys.insert(callee);
-        }
-    }
-
-    let roots: Vec<(FunctionKey, Option<SimulationEvents>)> = merged
-        .keys()
-        .filter(|key| !called_keys.contains(key))
-        .cloned()
-        .map(|key| (key, None))
-        .collect();
-    if !roots.is_empty() {
-        return roots;
-    }
-
-    // 3. Fallback for purely cyclic graphs: pick the single highest-cost function.
-    merged
-        .iter()
-        .max_by_key(|(_, record)| {
-            let mut total = record.self_events.cycles();
-            for edge in record.outgoing.values() {
-                total = total.saturating_add(edge.cycles());
-            }
-            total
-        })
-        .map(|(key, _)| vec![(key.clone(), None)])
-        .unwrap_or_default()
 }
 
 /// Encodes a `BenchyProfileV1` into canonical compact JSON bytes.
@@ -458,27 +576,33 @@ pub fn build_profile_from_files(
     files: &[ParsedCallgrindFile],
 ) -> Result<BuiltProfile, std::io::Error> {
     let merged = merge_files(files);
-    let total_inclusive = compute_total_inclusive_by_function(&merged);
-    let root_entries = select_root_entries(&merged);
-    let estimated_root_cycles: u64 = root_entries
-        .iter()
-        .map(|(entry_key, incoming)| {
-            incoming.map_or_else(
-                || total_inclusive.get(entry_key).copied().unwrap_or(0),
-                SimulationEvents::cycles,
-            )
-        })
-        .fold(0_u64, u64::saturating_add);
+    let selected = select_root_entries(&merged);
+    let exact_events = if selected.marker_isolated {
+        let mut total = SimulationEvents::default();
+        for (_, incoming) in &selected.entries {
+            if let Some(edge_events) = incoming {
+                total.add_assign(*edge_events);
+            }
+        }
+        total
+    } else {
+        let mut total = SimulationEvents::default();
+        for record in merged.values() {
+            total.add_assign(record.self_events);
+        }
+        total
+    };
+    let dag = build_call_dag(&merged, &selected.entries);
     #[allow(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss
     )]
-    let min_edge_cycles = ((estimated_root_cycles as f64) * MIN_EDGE_FRACTION).floor() as u64;
+    let min_edge_cycles = ((exact_events.cycles() as f64) * MIN_EDGE_FRACTION).floor() as u64;
 
     let mut builder = TreeBuilder {
         merged: &merged,
-        total_inclusive_cycles: &total_inclusive,
+        dag: &dag,
         min_edge_cycles,
         node_count: 1,
         strings: StringInterner::default(),
@@ -494,15 +618,10 @@ pub fn build_profile_from_files(
     });
 
     let mut root_children: Vec<ProfileNode> = Vec::new();
-    let mut total_events = SimulationEvents::default();
     let mut root_inclusive = ProfileCost::default();
-    let mut ancestors = HashSet::new();
 
-    for (entry_key, incoming) in root_entries {
-        if let Some((child_node, child_events)) =
-            builder.build_subtree(&entry_key, incoming, 1, &mut ancestors)
-        {
-            total_events.add_assign(child_events);
+    for (entry_key, _) in &selected.entries {
+        if let Some(child_node) = builder.build_subtree(entry_key, 1.0, 1) {
             root_inclusive.add_assign(child_node.inclusive);
             root_children.push(child_node);
         }
@@ -528,10 +647,10 @@ pub fn build_profile_from_files(
     let profile_json = encode_profile_json(&profile).map_err(std::io::Error::other)?;
     let profile_hash = hash_profile_sha256(&profile_json);
     let profile_gzip = encode_profile_gzip(&profile_json)?;
-    let metrics = compute_simulation_metrics(total_events);
+    let metrics = compute_simulation_metrics(exact_events);
 
     Ok(BuiltProfile {
-        events: total_events,
+        events: exact_events,
         metrics,
         profile,
         profile_json,

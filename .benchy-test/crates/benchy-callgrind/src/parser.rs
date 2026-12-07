@@ -19,7 +19,6 @@ pub enum CallgrindParseError {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct FunctionKey {
     pub object: Option<String>,
-    pub file: Option<String>,
     pub function: String,
 }
 
@@ -32,6 +31,7 @@ pub struct CallEdge {
 
 #[derive(Debug, Clone, Default)]
 pub struct FunctionRecord {
+    pub file: Option<String>,
     pub line: Option<u32>,
     pub self_events: SimulationEvents,
     pub calls: Vec<CallEdge>,
@@ -305,9 +305,15 @@ impl ParserState {
             }
             return true;
         }
+        if let Some(value) = line.strip_prefix("summary:") {
+            if self.metadata.totals.is_none() && !self.event_map.is_empty() {
+                let tokens: Vec<&str> = value.split_whitespace().collect();
+                self.metadata.totals = Some(self.event_map.parse_values(&tokens));
+            }
+            return true;
+        }
         line.starts_with("version:")
             || line.starts_with("creator:")
-            || line.starts_with("summary:")
             || line.starts_with("event:")
             || line.starts_with("jcnd=")
             || line.starts_with("jump=")
@@ -319,13 +325,16 @@ impl ParserState {
             self.current_object = normalize_optional_name(&resolved);
             return true;
         }
-        if let Some(value) = line
-            .strip_prefix("fl=")
-            .or_else(|| line.strip_prefix("fi="))
-            .or_else(|| line.strip_prefix("fe="))
-        {
+        if let Some(value) = line.strip_prefix("fl=") {
             let resolved = self.file_table.resolve(value);
             self.current_file = normalize_optional_name(&resolved);
+            return true;
+        }
+        if let Some(value) = line
+            .strip_prefix("fi=")
+            .or_else(|| line.strip_prefix("fe="))
+        {
+            let _ = self.file_table.resolve(value);
             return true;
         }
         if let Some(value) = line.strip_prefix("fn=") {
@@ -387,7 +396,6 @@ impl ParserState {
         let events = self.event_map.parse_values(&tokens[pos_cols..]);
         let caller_key = FunctionKey {
             object: self.current_object.clone(),
-            file: self.current_file.clone(),
             function: caller_name.clone(),
         };
 
@@ -396,15 +404,24 @@ impl ParserState {
                 .call_function
                 .take()
                 .unwrap_or_else(|| "unknown".to_owned());
+            let callee_file = self.call_file.take();
             let callee_key = FunctionKey {
                 object: self
                     .call_object
                     .take()
                     .or_else(|| self.current_object.clone()),
-                file: self.call_file.take().or_else(|| self.current_file.clone()),
                 function: callee_name,
             };
+            if let Some(file) = callee_file {
+                let callee_record = self.functions.entry(callee_key.clone()).or_default();
+                if callee_record.file.is_none() {
+                    callee_record.file = Some(file);
+                }
+            }
             let record = self.functions.entry(caller_key).or_default();
+            if record.file.is_none() {
+                record.file.clone_from(&self.current_file);
+            }
             if record.line.is_none() {
                 record.line = self.current_line;
             }
@@ -415,6 +432,9 @@ impl ParserState {
             });
         } else {
             let record = self.functions.entry(caller_key).or_default();
+            if record.file.is_none() {
+                record.file.clone_from(&self.current_file);
+            }
             if record.line.is_none() {
                 record.line = self.current_line;
             }
