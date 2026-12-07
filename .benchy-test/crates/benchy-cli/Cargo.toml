@@ -1,0 +1,25 @@
+[package]
+name = "benchy-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "benchy"
+path = "src/main.rs"
+
+[dependencies]
+benchy-callgrind = { path = "../benchy-callgrind" }
+clap = { version = "4.5", features = ["derive", "env"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+ureq = { version = "3.0", features = ["json"] }
+
+[dev-dependencies]
+flate2 = "1.0"
+
+[lints]
+workspace = true
+
