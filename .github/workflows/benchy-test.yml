@@ -2,13 +2,15 @@ name: Benchy Simulation Test
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - codex/benchy-test
+    inputs:
+      commit_sha:
+        description: "Target commit SHA to benchmark (defaults to HEAD)"
+        required: false
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref_name }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ inputs.commit_sha || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   benchmark:
@@ -21,14 +23,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component:
-          - lexer
-          - parser
+        include:
+          - component: lexer
+            feature: compiler
+          - component: parser
+            feature: compiler
+          - component: linter
+            feature: linter
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 15
 
       - name: Install Valgrind and jq
         run: |
@@ -38,7 +44,7 @@ jobs:
       - name: Setup Rust toolchain
         uses: oxc-project/setup-rust@3d6fb132fbe7cdcb66bf8ec193911c2945369d12 # v1.0.17
         with:
-          cache-key: benchy-test-${{ matrix.component }}
+          cache-key: benchy-test-${{ matrix.feature }}
           save-cache: true
 
       - name: Build benchy CLI
@@ -49,13 +55,28 @@ jobs:
             -p benchy-cli
           echo "BENCHY_BIN=$RUNNER_TEMP/benchy-target/release/benchy" >> "$GITHUB_ENV"
 
+      - name: Checkout target commit
+        env:
+          TARGET_SHA: ${{ inputs.commit_sha }}
+        run: |
+          if [ -n "$TARGET_SHA" ]; then
+            git checkout --detach "$TARGET_SHA"
+          fi
+          COMMIT_SHA=$(git rev-parse HEAD)
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          COMMIT_AUTHOR=$(git log -1 --pretty=%an)
+          echo "TARGET_COMMIT_SHA=$COMMIT_SHA" >> "$GITHUB_ENV"
+          echo "TARGET_COMMIT_MSG=$COMMIT_MSG" >> "$GITHUB_ENV"
+          echo "TARGET_COMMIT_AUTHOR=$COMMIT_AUTHOR" >> "$GITHUB_ENV"
+          echo "Benchmarking $COMMIT_SHA ($COMMIT_AUTHOR): $COMMIT_MSG"
+
       - name: Build oxc_benchmark (${{ matrix.component }})
         env:
           RUSTFLAGS: "-C debuginfo=1 -C strip=none -g --cfg codspeed"
         run: |
           BENCH_BIN=$(cargo build --release -p oxc_benchmark \
             --bench ${{ matrix.component }} \
-            --no-default-features --features compiler --features codspeed \
+            --no-default-features --features ${{ matrix.feature }} --features codspeed \
             --message-format=json \
             | jq -r 'select(.reason == "compiler-artifact" and .target.kind == ["bench"]) | .executable')
           if [ -z "$BENCH_BIN" ] || [ ! -x "$BENCH_BIN" ]; then
@@ -97,8 +118,11 @@ jobs:
           "$BENCHY_BIN" upload \
             --profile-folder "$PROFILE_DIR" \
             --api-url "https://benchy.cclark.me.cloudflare.dev" \
+            --commit-sha "$TARGET_COMMIT_SHA" \
+            --commit-message "$TARGET_COMMIT_MSG" \
+            --author "$TARGET_COMMIT_AUTHOR" \
             --branch main \
             --shard "${{ matrix.component }}" \
-            --expected-shards '["lexer","parser"]' \
+            --expected-shards '["lexer","parser","linter"]' \
             --json
 
