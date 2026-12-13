@@ -260,11 +260,7 @@ mod test {
 
         // Generate more test cases for each of the defined cases repeated 99 times.
         // Each case references a slice of the large `texts` string.
-        // Reason we do that is so that these string slices have uneven alignments, to exercise all parts
-        // of `build_translations`, which handles unaligned header/tail differently from the main body
-        // of the source text.
-        // The number of repeats is 99, for the same reason - to ensure each string slice begins at
-        // a memory address which is not evenly aligned.
+        // Use uneven alignments and enough repeats to cover chunk boundaries and the tail.
         let mut offset = 0;
         for &(text, translations) in cases {
             let end_offset = offset + text.len() * (repeats as usize);
@@ -375,10 +371,8 @@ mod test {
         ];
 
         // Also test each source repeated, as a slice of one long string. The slices have uneven
-        // alignments and are longer than a chunk, so between them they exercise the unaligned head,
-        // the aligned body, and the tail of `build_translations`. Same trick as `translate_offsets`,
-        // for the same reason.
-        let repeats = 9;
+        // alignments and exercise both complete chunks and the final partial chunk.
+        let repeats = 19;
         let mut texts = String::new();
         for source_text in sources {
             for _i in 0..repeats {
