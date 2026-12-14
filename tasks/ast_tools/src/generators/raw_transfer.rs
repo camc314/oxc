@@ -6,7 +6,7 @@ use cow_utils::CowUtils;
 use lazy_regex::{Captures, Lazy, Regex, lazy_regex, regex::Replacer};
 use proc_macro2::TokenStream;
 use quote::quote;
-use rustc_hash::FxHashSet;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_allocator::{Allocator, ArenaBox, ArenaVec, GetAllocator, ReplaceWith};
 use oxc_ast::{
@@ -289,10 +289,18 @@ fn generate_deserializers(
         }
     }
 
+    let mut struct_bodies = FxHashMap::default();
     for type_def in &schema.types {
         match type_def {
             TypeDef::Struct(struct_def) => {
-                generate_struct(struct_def, &mut code, span_type_id, estree_derive_id, schema);
+                generate_struct(
+                    struct_def,
+                    &mut code,
+                    &mut struct_bodies,
+                    span_type_id,
+                    estree_derive_id,
+                    schema,
+                );
             }
             TypeDef::Enum(enum_def) => {
                 generate_enum(enum_def, &mut code, estree_derive_id, schema);
@@ -419,6 +427,7 @@ enum DeserializerType {
 fn generate_struct(
     struct_def: &StructDef,
     code: &mut String,
+    struct_bodies: &mut FxHashMap<String, String>,
     span_type_id: TypeId,
     estree_derive_id: DeriveId,
     schema: &Schema,
@@ -558,12 +567,20 @@ fn generate_struct(
         )
     });
 
-    #[rustfmt::skip]
-    write_it!(code, "
-        function {fn_name}(pos) {{
-            {body}
-        }}
-    ");
+    // Several identifier types have the same field layout. Share the JS
+    // function only if the entire generated body matches, including offsets
+    // and the code for optional features such as parent links.
+    if let Some(existing) = struct_bodies.get(&body) {
+        write_it!(code, "const {fn_name} = {existing};");
+    } else {
+        #[rustfmt::skip]
+        write_it!(code, "
+            function {fn_name}(pos) {{
+                {body}
+            }}
+        ");
+        struct_bodies.insert(body, fn_name);
+    }
 }
 
 struct StructDeserializerGenerator<'s> {
