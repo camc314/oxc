@@ -1,4 +1,4 @@
-use oxc_allocator::{Allocator, ArenaVec};
+use oxc_allocator::{Allocator, ArenaHashMap, ArenaVec};
 use oxc_ast::ast::*;
 use oxc_data_structures::buffered_vec::BufferedVec;
 use oxc_diagnostics::OxcDiagnostic;
@@ -248,6 +248,21 @@ impl<'a> ModuleRecordBuilder<'a> {
             }
         }
 
+        // Local exports may refer to imports declared anywhere in the file.
+        // Keep the allocation-free scan for small modules, but avoid searching
+        // the entire import list for every binding in a large export list.
+        let imports = &module_record.import_entries;
+        let by_name = if imports.len() >= 32 && export_entries.len() >= 32 {
+            let mut map = ArenaHashMap::<_, _>::with_capacity_in(imports.len(), allocator);
+            for import in imports {
+                // Keep the first binding, even when duplicate names are present.
+                map.entry(import.local_name.name).or_insert(import);
+            }
+            Some(map)
+        } else {
+            None
+        };
+
         // Retain local exports in their original buffer, avoiding a second arena allocation.
         // 10. For each ExportEntry Record ee of exportEntries, do
         export_entries.retain_mut(|entry| {
@@ -258,11 +273,11 @@ impl<'a> ModuleRecordBuilder<'a> {
                     // 1. Append ee to localExportEntries.
                     return true;
                 };
-                let Some(import) = module_record
-                    .import_entries
-                    .iter()
-                    .find(|import| import.local_name.name == local_name.name)
-                else {
+                let import = match &by_name {
+                    Some(map) => map.get(&local_name.name).copied(),
+                    None => imports.iter().find(|import| import.local_name.name == local_name.name),
+                };
+                let Some(import) = import else {
                     // i. If ee.[[LocalName]] is not an element of importedBoundNames, then
                     // 1. Append ee to localExportEntries.
                     return true;
@@ -734,6 +749,23 @@ mod module_record_tests {
         };
         assert_eq!(module_record.indirect_export_entries.len(), 1);
         assert_eq!(module_record.indirect_export_entries[0], export_entry);
+    }
+
+    #[test]
+    fn large_reexports_keep_first_import_binding() {
+        let allocator = Allocator::default();
+        let names = (0..40).map(|i| format!("a{i}")).collect::<Vec<_>>().join(",");
+        let source = format!(
+            "export {{x,{names},local}}; import {{x}} from 'first'; import {{x,{names}}} from 'second'; const local = 1;"
+        );
+        let record = build(&allocator, &source);
+        assert_eq!(record.local_export_entries.len(), 1);
+        assert_eq!(record.indirect_export_entries.len(), 41);
+        let first = &record.indirect_export_entries[0];
+        assert_eq!(first.module_request.as_ref().unwrap().name.as_str(), "first");
+        for entry in &record.indirect_export_entries[1..] {
+            assert_eq!(entry.module_request.as_ref().unwrap().name.as_str(), "second");
+        }
     }
 
     #[test]
