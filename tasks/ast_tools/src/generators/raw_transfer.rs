@@ -214,10 +214,8 @@ fn generate_deserializers(
                 firstNonAsciiPos = sourceStartPos + sourceByteLen;
                 sourceTextLatin = sourceText;
             }} else {{
-                let i = sourceStartPos;
                 const sourceEndPos = sourceStartPos + sourceByteLen;
-                for (; i < sourceEndPos && uint8[i] < 128; i++);
-                firstNonAsciiPos = i;
+                firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
 
                 sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
             }}
@@ -225,6 +223,17 @@ fn generate_deserializers(
             const data = deserialize(int32[{data_pointer_pos_32}]);
             resetBuffer();
             return data;
+        }}
+
+        function findFirstNonAscii(i, end) {{
+            // Align to the Int32Array view without reading outside the source.
+            for (; i < end && (i & 3) !== 0; i++) {{
+                if (uint8[i] >= 128) return i;
+            }}
+            // The high bit is clear in every byte of an ASCII word, in either byte order.
+            for (; i + 4 <= end && (int32[i >> 2] & 0x80808080) === 0; i += 4);
+            for (; i < end && uint8[i] < 128; i++);
+            return i;
         }}
 
         export function resetBuffer() {{
