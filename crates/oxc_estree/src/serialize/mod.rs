@@ -50,6 +50,17 @@ pub trait Serializer {
     /// Get whether output should contain `range` fields.
     fn ranges(&self) -> bool;
 
+    /// Try to write a complete standalone ESTree identifier. Returning false leaves
+    /// the serializer unchanged and requests ordinary field-by-field serialization.
+    #[doc(hidden)]
+    fn try_serialize_identifier(
+        &mut self,
+        _name: JsonSafeString<'_>,
+        _span: impl ESTreeSpan,
+    ) -> bool {
+        false
+    }
+
     /// Serialize struct.
     fn serialize_struct(self) -> Self::StructSerializer;
 
@@ -181,6 +192,51 @@ impl<'s, C: Config, F: Formatter> Serializer for &'s mut ESTreeSerializer<C, F> 
         self.config.ranges()
     }
 
+    fn try_serialize_identifier(
+        &mut self,
+        name: JsonSafeString<'_>,
+        span: impl ESTreeSpan,
+    ) -> bool {
+        if !F::IS_COMPACT || !F::CAN_SKIP_CALLBACKS {
+            return false;
+        }
+
+        // All three TS-only fields are constant on these leaves. No child can record
+        // a BigInt or RegExp fix, so the parent's trace path can stay untouched.
+        let (prefix, suffix) = if self.include_ts_fields() {
+            (
+                r#"{"type":"Identifier","decorators":[],"name":""#,
+                r#"","optional":false,"typeAnnotation":null,"start":"#,
+            )
+        } else {
+            (r#"{"type":"Identifier","name":""#, r#"","start":"#)
+        };
+        let [start, end] = span.range();
+        let mut start_buf = ItoaBuffer::new();
+        let mut end_buf = ItoaBuffer::new();
+        let start = start_buf.format(start);
+        let end = end_buf.format(end);
+
+        if self.ranges() {
+            self.buffer.print_strs_array([
+                prefix,
+                name.0,
+                suffix,
+                start,
+                r#","end":"#,
+                end,
+                r#","range":["#,
+                start,
+                ",",
+                end,
+                "]}",
+            ]);
+        } else {
+            self.buffer.print_strs_array([prefix, name.0, suffix, start, r#","end":"#, end, "}"]);
+        }
+        true
+    }
+
     /// Serialize struct.
     #[inline(always)]
     fn serialize_struct(self) -> ESTreeStructSerializer<'s, C, F> {
@@ -249,4 +305,69 @@ pub enum TracePathPart {
 
 impl TracePathPart {
     pub const DUMMY: Self = TracePathPart::Index(0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Clone, Copy)]
+    struct Span;
+
+    impl ESTreeSpan for Span {
+        fn range(self) -> [u32; 2] {
+            [0, u32::MAX]
+        }
+    }
+
+    // Custom formatters can request compact output and still use callbacks.
+    struct CustomFormatter;
+
+    impl Formatter for CustomFormatter {
+        const IS_COMPACT: bool = true;
+
+        fn new() -> Self {
+            Self
+        }
+
+        fn before_first_element(&mut self, buffer: &mut CodeBuffer) {
+            buffer.print_ascii_byte(b' ');
+        }
+
+        fn before_later_element(&mut self, _buffer: &mut CodeBuffer) {}
+
+        fn before_field_value(&mut self, _buffer: &mut CodeBuffer) {}
+
+        fn after_last_element(&mut self, _buffer: &mut CodeBuffer) {}
+    }
+
+    #[test]
+    fn compact_identifier() {
+        for ts in [false, true] {
+            for ranges in [false, true] {
+                let mut serializer = CompactSerializer::new(ts, ranges);
+                let name = JsonSafeString("π");
+                assert!((&mut serializer).try_serialize_identifier(JsonSafeString(name.0), Span));
+                let mut expected = CompactSerializer::new(ts, ranges);
+                let mut state = (&mut expected).serialize_struct();
+                state.serialize_field("type", &JsonSafeString("Identifier"));
+                state.serialize_ts_field("decorators", &[false; 0]);
+                state.serialize_field("name", &name);
+                state.serialize_ts_field("optional", &false);
+                state.serialize_ts_field("typeAnnotation", &None::<bool>);
+                state.serialize_span(Span);
+                state.end();
+                assert_eq!(serializer.into_string(), expected.into_string());
+
+                let mut pretty = PrettySerializer::new(ts, ranges);
+                assert!(!(&mut pretty).try_serialize_identifier(JsonSafeString(name.0), Span));
+                assert_eq!(pretty.into_string(), "");
+
+                let mut custom =
+                    ESTreeSerializer::<ConfigNoFixes, CustomFormatter>::new(ts, ranges);
+                assert!(!(&mut custom).try_serialize_identifier(JsonSafeString(name.0), Span));
+                assert_eq!(custom.into_string(), "");
+            }
+        }
+    }
 }
