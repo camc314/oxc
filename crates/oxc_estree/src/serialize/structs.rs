@@ -150,6 +150,37 @@ impl<C: Config, F: Formatter> StructSerializer for ESTreeStructSerializer<'_, C,
     /// * Otherwise, outputs only `start` and `end`.
     fn serialize_span<S: ESTreeSpan>(&mut self, span: S) {
         let range = span.range();
+        if F::IS_COMPACT && self.state == StructState::HasFields {
+            // Most AST nodes end with these fields. Format both offsets once and reserve
+            // space for the entire suffix at once, including the optional repeated range.
+            // Numbers cannot contain BigInt or RegExp literals, so no fix path is needed.
+            let mut start_buf = itoa::Buffer::new();
+            let mut end_buf = itoa::Buffer::new();
+            let start = start_buf.format(range[0]);
+            let end = end_buf.format(range[1]);
+            if self.ranges() {
+                self.serializer.buffer_mut().print_strs_array([
+                    ",\"start\":",
+                    start,
+                    ",\"end\":",
+                    end,
+                    ",\"range\":[",
+                    start,
+                    ",",
+                    end,
+                    "]",
+                ]);
+            } else {
+                self.serializer.buffer_mut().print_strs_array([
+                    ",\"start\":",
+                    start,
+                    ",\"end\":",
+                    end,
+                ]);
+            }
+            return;
+        }
+
         self.serialize_field("start", &range[0]);
         self.serialize_field("end", &range[1]);
         if self.serializer.ranges() {
@@ -361,6 +392,35 @@ pub trait ESTreeSpan: Copy {
 mod tests {
     use super::super::{CompactSerializer, FlatStructSerializer, PrettySerializer, Serializer};
     use super::*;
+
+    #[test]
+    fn serialize_compact_span() {
+        #[derive(Clone, Copy)]
+        struct TestSpan;
+
+        impl ESTreeSpan for TestSpan {
+            fn range(self) -> [u32; 2] {
+                [0, u32::MAX]
+            }
+        }
+
+        for (first, ranges, expected) in [
+            (true, false, r#"{"start":0,"end":4294967295,"n":1}"#),
+            (true, true, r#"{"start":0,"end":4294967295,"range":[0,4294967295],"n":1}"#),
+            (false, false, r#"{"a":1,"start":0,"end":4294967295,"n":1}"#),
+            (false, true, r#"{"a":1,"start":0,"end":4294967295,"range":[0,4294967295],"n":1}"#),
+        ] {
+            let mut serializer = CompactSerializer::with_capacity(1, false, ranges);
+            let mut state = serializer.serialize_struct();
+            if !first {
+                state.serialize_field("a", &1u32);
+            }
+            state.serialize_span(TestSpan);
+            state.serialize_field("n", &1u32);
+            state.end();
+            assert_eq!(serializer.into_string(), expected);
+        }
+    }
 
     #[test]
     fn serialize_struct() {
