@@ -1,0 +1,233 @@
+--- a/crates/oxc_estree/src/serialize/formatter.rs
++++ b/crates/oxc_estree/src/serialize/formatter.rs
+@@ -4,6 +4,10 @@
+ pub trait Formatter {
+     /// `true` if formatter produces compact JSON (not pretty-printed JSON).
+     const IS_COMPACT: bool;
++
++    /// Whether all formatting callbacks are no-ops and may be skipped.
++    /// Compact formatters can still use callbacks, for example to collect statistics.
++    const CAN_SKIP_CALLBACKS: bool = false;
+ 
+     /// Create new [`Formatter`].
+     fn new() -> Self;
+@@ -34,6 +38,7 @@
+ 
+ impl Formatter for CompactFormatter {
+     const IS_COMPACT: bool = true;
++    const CAN_SKIP_CALLBACKS: bool = true;
+ 
+     #[inline(always)]
+     fn new() -> Self {
+--- a/crates/oxc_estree/src/serialize/mod.rs
++++ b/crates/oxc_estree/src/serialize/mod.rs
+@@ -50,6 +50,17 @@
+     /// Get whether output should contain `range` fields.
+     fn ranges(&self) -> bool;
+ 
++    /// Try to write a complete standalone ESTree identifier. Returning false leaves
++    /// the serializer unchanged and requests ordinary field-by-field serialization.
++    #[doc(hidden)]
++    fn try_serialize_identifier(
++        &mut self,
++        _name: JsonSafeString<'_>,
++        _span: impl ESTreeSpan,
++    ) -> bool {
++        false
++    }
++
+     /// Serialize struct.
+     fn serialize_struct(self) -> Self::StructSerializer;
+ 
+@@ -189,6 +200,51 @@
+     #[inline(always)]
+     fn ranges(&self) -> bool {
+         self.config.ranges()
++    }
++
++    fn try_serialize_identifier(
++        &mut self,
++        name: JsonSafeString<'_>,
++        span: impl ESTreeSpan,
++    ) -> bool {
++        if !F::IS_COMPACT || !F::CAN_SKIP_CALLBACKS {
++            return false;
++        }
++
++        // All three TS-only fields are constant on these leaves. No child can record
++        // a BigInt or RegExp fix, so the parent's trace path can stay untouched.
++        let (prefix, suffix) = if self.include_ts_fields() {
++            (
++                r#"{"type":"Identifier","decorators":[],"name":""#,
++                r#"","optional":false,"typeAnnotation":null,"start":"#,
++            )
++        } else {
++            (r#"{"type":"Identifier","name":""#, r#"","start":"#)
++        };
++        let [start, end] = span.range();
++        let mut start_buf = ItoaBuffer::new();
++        let mut end_buf = ItoaBuffer::new();
++        let start = start_buf.format(start);
++        let end = end_buf.format(end);
++
++        if self.ranges() {
++            self.buffer.print_strs_array([
++                prefix,
++                name.0,
++                suffix,
++                start,
++                r#","end":"#,
++                end,
++                r#","range":["#,
++                start,
++                ",",
++                end,
++                "]}",
++            ]);
++        } else {
++            self.buffer.print_strs_array([prefix, name.0, suffix, start, r#","end":"#, end, "}"]);
++        }
++        true
+     }
+ 
+     /// Serialize struct.
+@@ -265,3 +321,68 @@
+ impl TracePathPart {
+     pub const DUMMY: Self = TracePathPart::Index(0);
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[derive(Clone, Copy)]
++    struct Span;
++
++    impl ESTreeSpan for Span {
++        fn range(self) -> [u32; 2] {
++            [0, u32::MAX]
++        }
++    }
++
++    // Custom formatters can request compact output and still use callbacks.
++    struct CustomFormatter;
++
++    impl Formatter for CustomFormatter {
++        const IS_COMPACT: bool = true;
++
++        fn new() -> Self {
++            Self
++        }
++
++        fn before_first_element(&mut self, buffer: &mut CodeBuffer) {
++            buffer.print_ascii_byte(b' ');
++        }
++
++        fn before_later_element(&mut self, _buffer: &mut CodeBuffer) {}
++
++        fn before_field_value(&mut self, _buffer: &mut CodeBuffer) {}
++
++        fn after_last_element(&mut self, _buffer: &mut CodeBuffer) {}
++    }
++
++    #[test]
++    fn compact_identifier() {
++        for ts in [false, true] {
++            for ranges in [false, true] {
++                let mut serializer = CompactSerializer::new(ts, ranges);
++                let name = JsonSafeString("π");
++                assert!((&mut serializer).try_serialize_identifier(JsonSafeString(name.0), Span));
++                let mut expected = CompactSerializer::new(ts, ranges);
++                let mut state = (&mut expected).serialize_struct();
++                state.serialize_field("type", &JsonSafeString("Identifier"));
++                state.serialize_ts_field("decorators", &[false; 0]);
++                state.serialize_field("name", &name);
++                state.serialize_ts_field("optional", &false);
++                state.serialize_ts_field("typeAnnotation", &None::<bool>);
++                state.serialize_span(Span);
++                state.end();
++                assert_eq!(serializer.into_string(), expected.into_string());
++
++                let mut pretty = PrettySerializer::new(ts, ranges);
++                assert!(!(&mut pretty).try_serialize_identifier(JsonSafeString(name.0), Span));
++                assert_eq!(pretty.into_string(), "");
++
++                let mut custom =
++                    ESTreeSerializer::<ConfigNoFixes, CustomFormatter>::new(ts, ranges);
++                assert!(!(&mut custom).try_serialize_identifier(JsonSafeString(name.0), Span));
++                assert_eq!(custom.into_string(), "");
++            }
++        }
++    }
++}
+--- a/tasks/ast_tools/src/derives/estree.rs
++++ b/tasks/ast_tools/src/derives/estree.rs
+@@ -385,8 +385,48 @@
+         quote!( let mut state = serializer.serialize_struct(); )
+     };
+ 
++    // Only specialize ordinary identifier leaves. A binding pattern with additional
++    // fields (e.g. a parameter with a type annotation) has its own serializer.
++    let identifier = if matches!(
++        struct_def.name(),
++        "IdentifierName" | "IdentifierReference" | "BindingIdentifier" | "LabelIdentifier"
++    ) {
++        // Fail generation on schema drift rather than silently losing new fields.
++        assert!(g.add_type_field && struct_def.estree.rename.as_deref() == Some("Identifier"));
++        let fields = struct_def.estree.field_indices.iter().map(|&index| {
++            let index = usize::from(index);
++            if let Some(field) = struct_def.fields.get(index) {
++                (field.name(), "")
++            } else {
++                let (name, converter) =
++                    &struct_def.estree.add_fields[index - struct_def.fields.len()];
++                (name.as_str(), converter.as_str())
++            }
++        });
++        let annotation = if struct_def.name() == "BindingIdentifier" {
++            "TsTypeAnnotationOrNull"
++        } else {
++            "TsNull"
++        };
++        assert!(fields.eq([
++            ("decorators", "TsEmptyArray"),
++            ("name", ""),
++            ("optional", "TsFalse"),
++            ("typeAnnotation", annotation),
++            ("span", ""),
++        ]));
++        quote! {
++            let mut serializer = serializer;
++            if serializer.try_serialize_identifier(JsonSafeString(self.name.as_str()), self.span) {
++                return;
++            }
++        }
++    } else {
++        quote!()
++    };
+     let stmts = g.stmts;
+     quote! {
++        #identifier
+         #start
+         #stmts
+         state.end();
+--- a/crates/oxc_estree/src/serialize/structs.rs
++++ b/crates/oxc_estree/src/serialize/structs.rs
+@@ -82,7 +82,7 @@
+         mut serializer: &'s mut ESTreeSerializer<C, F>,
+         name: JsonSafeString<'_>,
+     ) -> Self {
+-        if !F::IS_COMPACT {
++        if !F::IS_COMPACT || !F::CAN_SKIP_CALLBACKS {
+             let mut state = Self::new(serializer);
+             state.serialize_field("type", &name);
+             return state;
+@@ -169,7 +169,7 @@
+     /// * Otherwise, outputs only `start` and `end`.
+     fn serialize_span<S: ESTreeSpan>(&mut self, span: S) {
+         let range = span.range();
+-        if F::IS_COMPACT && self.state == StructState::HasFields {
++        if F::IS_COMPACT && F::CAN_SKIP_CALLBACKS && self.state == StructState::HasFields {
+             // Most AST nodes end with these fields. Format both offsets once and reserve
+             // space for the entire suffix at once, including the optional repeated range.
+             // Numbers cannot contain BigInt or RegExp literals, so no fix path is needed.

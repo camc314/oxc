@@ -1,0 +1,48 @@
+diff --git a/crates/oxc_parser/src/list.rs b/crates/oxc_parser/src/list.rs
+index 30346746..8df0f0f1 100644
+--- a/crates/oxc_parser/src/list.rs
++++ b/crates/oxc_parser/src/list.rs
+@@ -4,6 +4,7 @@ use std::ops::ControlFlow;
+ 
+ use oxc_allocator::{ArenaBox, ArenaVec};
+ use oxc_ast::ast::BindingRestElement;
++use oxc_data_structures::buffered_vec::BufferedVec;
+ use oxc_span::{GetSpan, Span};
+ 
+ use crate::{
+@@ -51,27 +52,16 @@ impl<'a, C: Config> ParserImpl<'a, C> {
+         prefix: [T; 5],
+         mut next: impl FnMut(&mut Self) -> Option<T>,
+     ) -> ArenaVec<'a, T> {
+-        let mut tail: [Option<T>; 11] = std::array::from_fn(|_| None);
+-        for (index, slot) in tail.iter_mut().enumerate() {
+-            let Some(element) = next(self) else {
+-                let mut list = ArenaVec::with_capacity_in(5 + index, self);
+-                list.extend(prefix);
+-                list.extend(tail.into_iter().flatten());
+-                return list;
+-            };
+-            *slot = Some(element);
++        // The buffer tracks its initialized prefix without an Option per slot.
++        // Keep the exact allocation through 16 elements and spill to 32 on the 17th.
++        let mut list = BufferedVec::<_, 16>::new(ArenaVec::new_in(self));
++        for element in prefix {
++            list.push(element);
+         }
+-        let extra = next(self);
+-        let mut list = ArenaVec::with_capacity_in(if extra.is_some() { 32 } else { 16 }, self);
+-        list.extend(prefix);
+-        list.extend(tail.into_iter().flatten());
+-        if let Some(extra) = extra {
+-            list.push(extra);
+-            while let Some(element) = next(self) {
+-                list.push(element);
+-            }
++        while let Some(element) = next(self) {
++            list.push(element);
+         }
+-        list
++        list.into_vec()
+     }
+ 
+     pub(crate) fn parse_normal_list<F, T>(

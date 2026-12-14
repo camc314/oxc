@@ -1,0 +1,12 @@
+{
+  source: '<A \\u{1f410}/>',
+  options: {
+    rawTransfer: false,
+    astType: 'js',
+    range: true,
+    showSemanticErrors: true,
+    sourceType: 'module'
+  },
+  error: 'Bad Unicode escape in JSON at position 297 (line 2 column 289)'
+}
+{ checked: 10810, baselineThrows: 102 }

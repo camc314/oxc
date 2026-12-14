@@ -1,0 +1,18 @@
+spans json 0 head 11581.71
+spans json 0 spans 11626.12
+spans json 1 spans 12356.56
+spans json 1 head 11368.84
+spans json 2 head 11410.62
+spans json 2 spans 11526.74
+spans json 3 spans 12626.89
+spans json 3 head 11468.37
+spans json 4 head 11001.95
+spans json 4 spans 11876.33
+spans json 5 spans 11738.03
+spans json 5 head 11100.18
+spans json 6 head 12366.69
+spans json 6 spans 12573.07
+spans json 7 spans 11711.31
+spans json 7 head 12485.05
+json head median 11439.49 paired median reduction % 0.0
+json spans median 11807.18 paired median reduction % -3.71

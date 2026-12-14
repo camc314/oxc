@@ -1,0 +1,6 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Checking oxc_parser v0.162.0 (/workspace/quoted/crates/oxc_parser)
+    Finished `dev` profile [unoptimized] target(s) in 18.95s

@@ -1,0 +1,41 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/slice/napi/parser
+
+ ✓ test/parse.test.ts (64 tests) 209ms
+ ❯ test/parse-raw.test.ts (0 test)
+ ✓ test/visit.test.ts (12 tests) 15ms
+ ✓ test/esm.test.ts (63 tests) 283ms
+ ✓ test/wrap.test.js (2 tests) 18ms
+ ✓ test/lazy-deserialization.test.ts (179 tests) 2022ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/parse-raw.test.ts [ test/parse-raw.test.ts ]
+Error: ENOENT: no such file or directory, scandir '/workspace/slice/tasks/coverage/estree-conformance/tests/test262/test'
+ ❯ test/parse-raw.test.ts:114:18
+    112| const test262FailPaths = await getTestFailurePaths(TEST262_SNAPSHOT_PA…
+    113| const test262FixturePaths: string[] = [];
+    114| for (let path of await readdir(ACORN_TEST262_DIR_PATH, { recursive: tr…
+       |                  ^
+    115|   if (!path.endsWith(".json")) continue;
+    116|   path = path.slice(0, -2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  320 passed (320)
+   Start at  01:24:53
+   Duration  2.44s (tests 78%, transform 12%, import 9%, worker 1%)
+
+    Isolate  6 workers spawned · ~158ms startup each (spawn + environment, per file)
+             at least ~315ms faster with isolate: false — reuses workers across files instead of one per file
+

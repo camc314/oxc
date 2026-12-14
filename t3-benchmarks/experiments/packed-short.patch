@@ -1,0 +1,3160 @@
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..5d7968cf 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -6477,7 +6477,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -6509,7 +6510,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -6522,7 +6524,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -6535,7 +6538,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -6548,7 +6552,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -6595,7 +6600,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -6608,7 +6614,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -6627,7 +6634,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -6644,7 +6652,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -6669,7 +6678,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -6682,7 +6692,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -6701,7 +6712,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -6732,7 +6744,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -6745,7 +6758,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -6768,7 +6782,8 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+     pos += 40;
+@@ -6781,7 +6796,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -6798,7 +6814,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -6819,7 +6836,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -6832,7 +6850,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -6845,7 +6864,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -6858,7 +6878,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -6871,7 +6892,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -6884,7 +6906,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -6897,7 +6920,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -6914,7 +6938,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -6927,7 +6952,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -6940,7 +6966,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..bc8f85a0 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -4920,7 +4920,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -4933,7 +4934,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -4965,7 +4967,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -4978,7 +4981,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -4991,7 +4995,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -5004,7 +5009,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -5051,7 +5057,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -5064,7 +5071,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -5092,7 +5100,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -5109,7 +5118,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -5134,7 +5144,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -5147,7 +5158,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -5175,7 +5187,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -5227,7 +5240,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -5240,7 +5254,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -5253,7 +5268,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -5270,7 +5286,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -5291,7 +5308,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -5304,7 +5322,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -5321,7 +5340,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -5334,7 +5354,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -5347,7 +5368,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -5360,7 +5382,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -5373,7 +5396,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -5390,7 +5414,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -5403,7 +5428,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -5416,7 +5442,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -5433,7 +5460,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -5446,7 +5474,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -5459,7 +5488,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -5472,7 +5502,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -5485,7 +5516,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -5498,7 +5530,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -5511,7 +5544,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -5524,7 +5558,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..c11a198d 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -5511,7 +5511,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -5524,7 +5525,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -5556,7 +5558,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -5569,7 +5572,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -5582,7 +5586,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -5595,7 +5600,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -5642,7 +5648,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -5655,7 +5662,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -5674,7 +5682,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -5691,7 +5700,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -5716,7 +5726,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -5729,7 +5740,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -5748,7 +5760,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -5779,7 +5792,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -5792,7 +5806,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -5805,7 +5820,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -5822,7 +5838,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -5843,7 +5860,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -5856,7 +5874,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -5873,7 +5892,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -5886,7 +5906,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -5899,7 +5920,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -5912,7 +5934,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -5925,7 +5948,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -5942,7 +5966,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -5955,7 +5980,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -5968,7 +5994,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -5985,7 +6012,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -5998,7 +6026,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -6011,7 +6040,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -6024,7 +6054,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -6037,7 +6068,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -6050,7 +6082,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -6063,7 +6096,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -6076,7 +6110,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..12acba6b 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -5475,7 +5475,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -5488,7 +5489,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -5520,7 +5522,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -5533,7 +5536,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -5546,7 +5550,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -5559,7 +5564,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -5606,7 +5612,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -5619,7 +5626,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -5650,7 +5658,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -5667,7 +5676,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -5692,7 +5702,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -5705,7 +5716,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -5736,7 +5748,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -5794,7 +5807,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -5807,7 +5821,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -5820,7 +5835,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -5837,7 +5853,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -5858,7 +5875,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -5871,7 +5889,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -5888,7 +5907,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -5901,7 +5921,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -5914,7 +5935,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -5927,7 +5949,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -5940,7 +5963,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -5957,7 +5981,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -5970,7 +5995,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -5983,7 +6009,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -6000,7 +6027,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -6013,7 +6041,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -6026,7 +6055,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -6039,7 +6069,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -6052,7 +6083,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -6065,7 +6097,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -6078,7 +6111,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -6091,7 +6125,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..29217257 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -6077,7 +6077,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -6090,7 +6091,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -6122,7 +6124,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -6135,7 +6138,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -6148,7 +6152,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -6161,7 +6166,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -6208,7 +6214,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -6221,7 +6228,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -6240,7 +6248,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -6257,7 +6266,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -6282,7 +6292,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -6295,7 +6306,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -6314,7 +6326,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -6345,7 +6358,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -6358,7 +6372,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -6371,7 +6386,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -6388,7 +6404,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -6409,7 +6426,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -6422,7 +6440,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -6439,7 +6458,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -6452,7 +6472,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -6465,7 +6486,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -6478,7 +6500,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -6491,7 +6514,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -6508,7 +6532,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -6521,7 +6546,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -6534,7 +6560,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -6551,7 +6578,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -6564,7 +6592,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -6577,7 +6606,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -6590,7 +6620,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -6603,7 +6634,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -6616,7 +6648,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -6629,7 +6662,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -6642,7 +6676,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..bcbff768 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -5190,7 +5190,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -5203,7 +5204,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -5235,7 +5237,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -5248,7 +5251,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -5261,7 +5265,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -5274,7 +5279,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -5321,7 +5327,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -5334,7 +5341,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -5366,7 +5374,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -5383,7 +5392,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -5408,7 +5418,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -5421,7 +5432,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -5453,7 +5465,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -5505,7 +5518,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -5518,7 +5532,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -5541,7 +5556,8 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+     pos += 40;
+@@ -5554,7 +5570,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -5571,7 +5588,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -5592,7 +5610,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -5605,7 +5624,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -5622,7 +5642,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -5635,7 +5656,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -5648,7 +5670,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -5661,7 +5684,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -5674,7 +5698,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -5691,7 +5716,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -5704,7 +5730,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -5717,7 +5744,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -5734,7 +5762,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -5747,7 +5776,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -5760,7 +5790,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -5773,7 +5804,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -5786,7 +5818,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -5799,7 +5832,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -5812,7 +5846,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -5825,7 +5860,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..dac040eb 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -5819,7 +5819,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -5832,7 +5833,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -5864,7 +5866,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -5877,7 +5880,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -5890,7 +5894,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -5903,7 +5908,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -5950,7 +5956,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -5963,7 +5970,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -5982,7 +5990,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -5999,7 +6008,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -6024,7 +6034,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -6037,7 +6048,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -6056,7 +6068,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -6087,7 +6100,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -6100,7 +6114,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -6123,7 +6138,8 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+     pos += 40;
+@@ -6136,7 +6152,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -6153,7 +6170,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -6174,7 +6192,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -6187,7 +6206,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -6204,7 +6224,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -6217,7 +6238,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -6230,7 +6252,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -6243,7 +6266,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -6256,7 +6280,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -6273,7 +6298,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -6286,7 +6312,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -6299,7 +6326,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -6316,7 +6344,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -6329,7 +6358,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -6342,7 +6372,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -6355,7 +6386,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -6368,7 +6400,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -6381,7 +6414,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -6394,7 +6428,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -6407,7 +6442,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..194c78af 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -5772,7 +5772,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -5785,7 +5786,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -5817,7 +5819,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -5830,7 +5833,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -5843,7 +5847,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -5856,7 +5861,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -5903,7 +5909,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -5916,7 +5923,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -5951,7 +5959,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -5968,7 +5977,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -5993,7 +6003,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -6006,7 +6017,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -6041,7 +6053,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -6099,7 +6112,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -6112,7 +6126,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -6135,7 +6150,8 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+     pos += 40;
+@@ -6148,7 +6164,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -6165,7 +6182,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -6186,7 +6204,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -6199,7 +6218,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -6216,7 +6236,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -6229,7 +6250,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -6242,7 +6264,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -6255,7 +6278,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -6268,7 +6292,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -6285,7 +6310,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -6298,7 +6324,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -6311,7 +6338,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -6328,7 +6356,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -6341,7 +6370,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -6354,7 +6384,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -6367,7 +6398,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -6380,7 +6412,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -6393,7 +6426,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -6406,7 +6440,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -6419,7 +6454,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..3b90eccb 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -6412,7 +6412,8 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+     pos += 24;
+@@ -6425,7 +6426,8 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+     pos += 80;
+@@ -6457,7 +6459,8 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+     pos += 16;
+@@ -6470,7 +6473,8 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+     pos += 16;
+@@ -6483,7 +6487,8 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+     pos += 48;
+@@ -6496,7 +6501,8 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+     pos += 16;
+@@ -6543,7 +6549,8 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+     pos += 16;
+@@ -6556,7 +6563,8 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+     pos += 16;
+@@ -6575,7 +6583,8 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+     pos += 16;
+@@ -6592,7 +6601,8 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+     pos += 56;
+@@ -6617,7 +6627,8 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+     pos += 56;
+@@ -6630,7 +6641,8 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+     pos += 48;
+@@ -6649,7 +6661,8 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+     pos += 16;
+@@ -6680,7 +6693,8 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+     pos += 72;
+@@ -6693,7 +6707,8 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+     pos += 32;
+@@ -6716,7 +6731,8 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+     pos += 40;
+@@ -6729,7 +6745,8 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+     pos += 16;
+@@ -6746,7 +6763,8 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+     pos += 16;
+@@ -6767,7 +6785,8 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+     pos += 120;
+@@ -6780,7 +6799,8 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+     pos += 128;
+@@ -6797,7 +6817,8 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+     pos += 16;
+@@ -6810,7 +6831,8 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+     pos += 16;
+@@ -6823,7 +6845,8 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+     pos += 48;
+@@ -6836,7 +6859,8 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+     pos += 16;
+@@ -6849,7 +6873,8 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+     pos += 16;
+@@ -6866,7 +6891,8 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+     pos += 80;
+@@ -6879,7 +6905,8 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+     pos += 40;
+@@ -6892,7 +6919,8 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+     pos += 16;
+@@ -6909,7 +6937,8 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+     pos += 88;
+@@ -6922,7 +6951,8 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+     pos += 24;
+@@ -6935,7 +6965,8 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+     pos += 56;
+@@ -6948,7 +6979,8 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+     pos += 32;
+@@ -6961,7 +6993,8 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+     pos += 16;
+@@ -6974,7 +7007,8 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+     pos += 8;
+@@ -6987,7 +7021,8 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+     pos += 96;
+@@ -7000,7 +7035,8 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
+-  let arr = Array(len);
++  // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++  let arr = len <= 4 ? [] : Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+     pos += 144;
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..aff4dc26 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -1229,7 +1229,8 @@ fn generate_vec(
+                 const len = int32[{len_pos32}];
+                 if (len === 0) return [];
+                 pos = int32[{ptr_pos32}];
+-                const arr = Array(len);
++                // Keep short lists packed. Preallocate larger lists to avoid repeated growth.
++                const arr = len <= 4 ? [] : Array(len);
+                 for (let i = 0; i < len; i++) {{
+                     arr[i] = {inner_deser};
+                     pos += {inner_type_size};

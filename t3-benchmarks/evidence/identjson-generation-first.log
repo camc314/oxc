@@ -1,0 +1,36 @@
+   Compiling oxc_data_structures v0.162.0 (/workspace/lower/crates/oxc_data_structures)
+   Compiling oxc_allocator v0.162.0 (/workspace/lower/crates/oxc_allocator)
+   Compiling oxc_estree v0.162.0 (/workspace/lower/crates/oxc_estree)
+   Compiling oxc_span v0.162.0 (/workspace/lower/crates/oxc_span)
+   Compiling oxc_str v0.162.0 (/workspace/lower/crates/oxc_str)
+   Compiling oxc_diagnostics v0.162.0 (/workspace/lower/crates/oxc_diagnostics)
+   Compiling oxc_syntax v0.162.0 (/workspace/lower/crates/oxc_syntax)
+   Compiling oxc_regular_expression v0.162.0 (/workspace/lower/crates/oxc_regular_expression)
+   Compiling oxc_compat v0.162.0 (/workspace/lower/crates/oxc_compat)
+   Compiling oxc_ast v0.162.0 (/workspace/lower/crates/oxc_ast)
+   Compiling oxc_ast_visit v0.162.0 (/workspace/lower/crates/oxc_ast_visit)
+   Compiling oxc_ecmascript v0.162.0 (/workspace/lower/crates/oxc_ecmascript)
+   Compiling oxc_semantic v0.162.0 (/workspace/lower/crates/oxc_semantic)
+   Compiling oxc_parser v0.162.0 (/workspace/lower/crates/oxc_parser)
+   Compiling oxc_mangler v0.162.0 (/workspace/lower/crates/oxc_mangler)
+   Compiling oxc_minifier v0.162.0 (/workspace/lower/crates/oxc_minifier)
+   Compiling oxc_codegen v0.162.0 (/workspace/lower/crates/oxc_codegen)
+   Compiling oxc_ast_tools v0.0.0 (/workspace/lower/tasks/ast_tools)
+    Finished `dev` profile [unoptimized] target(s) in 32.95s
+     Running `/workspace/oxc/target/debug/oxc_ast_tools --quiet`
+
+thread '<unnamed>' (159752) panicked at tasks/ast_tools/src/generators/estree_visit.rs:137:5:
+assertion failed: output.status.success() && output.stderr.is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (159752) panicked at tasks/ast_tools/src/output/javascript.rs:55:10:
+Failed to run oxfmt (do you need to run `pnpm i` to install it?): Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+thread '<unnamed>' (159751) panicked at tasks/ast_tools/src/output/javascript.rs:55:10:
+Failed to run oxfmt (do you need to run `pnpm i` to install it?): Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+thread '<unnamed>' (159751) panicked at tasks/ast_tools/src/output/javascript.rs:55:10:
+Failed to run oxfmt (do you need to run `pnpm i` to install it?): Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+thread '<unnamed>' (159752) panicked at tasks/ast_tools/src/output/javascript.rs:55:10:
+Failed to run oxfmt (do you need to run `pnpm i` to install it?): Os { code: 2, kind: NotFound, message: "No such file or directory" }

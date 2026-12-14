@@ -1,0 +1,97 @@
+From 98d980081dde048c99b4e5301dea9628b1239538 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 07:24:46 +0000
+Subject: [PATCH] experiment(parser): transfer ASCII JSON via N-API 10 (reject
+ for peak RSS)
+
+Keep this behind the external-json Cargo feature. Do not enable by
+default. Test whether a JS engine can own the already serialized ASCII
+bytes for outputs >= 4096 bytes. Preserve the Rust take method, a normal
+UTF-8 string path and NAPI-RS's handling of a synchronous copy by V8.
+On T3, 7060 files qualified, about 69% of JSON code units.
+
+Node 24.22.3 x64, release allocator, T3 Code 8662 files. Interleave the
+getter step in batches of 32 files over eight passes in two orders:
+1508.83 -> 990.21 ms elapsed, 31.42% median paired reduction, 7/8 wins.
+Full default API in fresh processes took 13983.83 -> 12910.82 ms,
+5.33% paired, 4/6 wins. Peak RSS went from 850 to 1132 MiB (+33%).
+
+The synchronous errors-only loop is worse. In ABBA order, two passes
+per process, peak RSS rose 882 -> 1533 MiB (+74%). The backing Vec can
+stay live until the engine finalizes the external string. Reject this
+implementation for deployment despite the getter improvement.
+
+Both range modes matched native JSON on the full corpus. Default API
+digest, 96 Unicode and large-input cases, 202 delayed results and 84
+sync/async boundary checks passed. Default cargo check passed. Added
+error documentation after the measured build. See external-trial.sh
+and external-stats.py. Other platforms and Node versions untested.
+
+320 JS release smoke tests passed, including lazy and wrapper cases.
+This remains a rejected opt-in experiment with high process memory.
+Formatting and all-feature Clippy passed after the doc update.
+---
+ napi/parser/Cargo.toml   |  2 ++
+ napi/parser/src/types.rs | 29 +++++++++++++++++++++++++++--
+ 2 files changed, 29 insertions(+), 2 deletions(-)
+
+diff --git a/napi/parser/Cargo.toml b/napi/parser/Cargo.toml
+index c171d52e..16a124c0 100644
+--- a/napi/parser/Cargo.toml
++++ b/napi/parser/Cargo.toml
+@@ -58,6 +58,8 @@ napi-build = { workspace = true }
+ default = []
+ allocator = ["dep:mimalloc-safe"]
+ tokens = ["dep:oxc_estree_tokens"]
++# Opt in for native builds targeting runtimes with Node-API 10.
++external-json = ["napi/napi10"]
+ 
+ [package.metadata.cargo-shear]
+ ignored-paths = ["src/generated/derive_estree.rs"]
+diff --git a/napi/parser/src/types.rs b/napi/parser/src/types.rs
+index 0de2e63b..74653313 100644
+--- a/napi/parser/src/types.rs
++++ b/napi/parser/src/types.rs
+@@ -80,12 +80,37 @@ pub struct ParseResult {
+     pub(crate) errors: Vec<OxcError>,
+ }
+ 
+-#[napi]
+ impl ParseResult {
+-    #[napi(getter, ts_return_type = "import(\"@oxc-project/types\").Program")]
+     pub fn get_program(&mut self) -> String {
+         mem::take(&mut self.program_and_fixes)
+     }
++}
++
++#[napi]
++impl ParseResult {
++    /// Take the serialized program, leaving an empty string for subsequent reads.
++    ///
++    /// # Errors
++    /// Returns an error if the runtime cannot create the JavaScript string.
++    #[napi(getter = program, ts_return_type = "import(\"@oxc-project/types\").Program")]
++    pub fn program_string<'env>(
++        &mut self,
++        env: &'env napi::Env,
++    ) -> napi::Result<napi::JsString<'env>> {
++        let json = self.get_program();
++        // For sufficiently large ASCII output the bytes already represent the
++        // JS string. Transfer ownership to the VM instead of copying. NAPI-RS
++        // also handles a VM which chooses to make its own copy immediately.
++        #[cfg(all(feature = "external-json", not(target_family = "wasm")))]
++        if json.len() >= 4096
++            && json.is_ascii()
++            && env.get_napi_version().is_ok_and(|version| version >= 10)
++        {
++            return napi::JsStringLatin1::from_data(env, json.into_bytes())
++                .map(napi::JsStringLatin1::into_value);
++        }
++        env.create_string(json)
++    }
+ 
+     #[napi(getter)]
+     pub fn module(&mut self) -> EcmaScriptModule {
+-- 
+2.56.1
+

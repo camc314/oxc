@@ -1,0 +1,34 @@
+diff --git a/napi/parser/src-js/raw-transfer/common.js b/napi/parser/src-js/raw-transfer/common.js
+index 01c445a7..9c263fbd 100644
+--- a/napi/parser/src-js/raw-transfer/common.js
++++ b/napi/parser/src-js/raw-transfer/common.js
+@@ -81,7 +81,10 @@ export function parseSyncRawImpl(filename, sourceText, options, convert) {
+ // Fallback to `os.cpus().length` on versions of NodeJS prior to v18.14.0, which do not support
+ // `os.availableParallelism`.
+ let availableCores = os.availableParallelism ? os.availableParallelism() : os.cpus().length;
+-const queue = [];
++// Keep new requests separate while an older batch drains. Each resolver
++// is pushed, reversed and popped once, even under sustained load.
++let queue = [],
++  ready = [];
+ 
+ /**
+  * Parse JS/TS source asynchronously using raw transfer.
+@@ -129,10 +132,15 @@ export async function parseAsyncRawImpl(filename, sourceText, options, convert)
+   const data = convert(buffer, sourceText, sourceStartPos, sourceByteLen, options);
+ 
+   // Free the CPU core
+-  if (queue.length > 0) {
++  if (ready.length > 0 || queue.length > 0) {
+     // Some further tasks waiting in queue. Run the next one.
+     // Do not increment `availableCores` (see above).
+-    const resolve = queue.shift();
++    if (ready.length === 0) {
++      const empty = ready;
++      ready = queue.reverse();
++      queue = empty;
++    }
++    const resolve = ready.pop();
+     resolve();
+   } else {
+     // No tasks waiting in queue. This CPU is now free.

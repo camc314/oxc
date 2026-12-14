@@ -1,0 +1,28 @@
+radix raw 0 head 1571.52
+radix raw 0 radix 1550.38
+radix raw 1 radix 1655.53
+radix raw 1 head 1539.43
+radix raw 2 head 1520.8
+radix raw 2 radix 1675.06
+radix raw 3 radix 1725.22
+radix raw 3 head 1435.52
+radix raw 4 head 1340.83
+radix raw 4 radix 1291.55
+radix raw 5 radix 1627.14
+radix raw 5 head 1870.34
+raw head median 1530.12 paired median reduction % 0.0
+raw radix median 1641.34 paired median reduction % -3.1
+radix json 0 head 12619.53
+radix json 0 radix 10808.02
+radix json 1 radix 10963.5
+radix json 1 head 10350.25
+radix json 2 head 10344.76
+radix json 2 radix 10855.47
+radix json 3 radix 11170.49
+radix json 3 head 11322.0
+radix json 4 head 10822.54
+radix json 4 radix 10914.71
+radix json 5 radix 10293.92
+radix json 5 head 10925.22
+json head median 10873.88 paired median reduction % 0.0
+json radix median 10885.09 paired median reduction % 0.24

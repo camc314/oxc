@@ -1,0 +1,53 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 278da857..460698a8 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2545,6 +2545,7 @@ dependencies = [
+ name = "oxc_parser_napi"
+ version = "0.162.0"
+ dependencies = [
++ "encoding_rs",
+  "mimalloc-safe",
+  "napi",
+  "napi-build",
+diff --git a/napi/parser/Cargo.toml b/napi/parser/Cargo.toml
+index c171d52e..76cc4819 100644
+--- a/napi/parser/Cargo.toml
++++ b/napi/parser/Cargo.toml
+@@ -30,6 +30,7 @@ oxc_estree_tokens = { workspace = true, optional = true }
+ oxc_napi = { workspace = true, features = ["raw_transfer"] }
+ oxc_str = { workspace = true }
+ 
++encoding_rs = { workspace = true }
+ rustc-hash = { workspace = true }
+ 
+ napi = { workspace = true }
+diff --git a/napi/parser/src/types.rs b/napi/parser/src/types.rs
+index 0de2e63b..a1e3fbe3 100644
+--- a/napi/parser/src/types.rs
++++ b/napi/parser/src/types.rs
+@@ -83,8 +83,22 @@ pub struct ParseResult {
+ #[napi]
+ impl ParseResult {
+     #[napi(getter, ts_return_type = "import(\"@oxc-project/types\").Program")]
+-    pub fn get_program(&mut self) -> String {
+-        mem::take(&mut self.program_and_fixes)
++    pub fn get_program<'env>(
++        &mut self,
++        env: &'env napi::Env,
++    ) -> napi::Result<napi::JsString<'env>> {
++        let json = mem::take(&mut self.program_and_fixes);
++        if json.is_ascii() {
++            return env.create_string_latin1(json.as_bytes());
++        }
++        // ESTree JSON is usually almost entirely ASCII even with Unicode in strings.
++        // Widen long ASCII runs in blocks. Cap the temporary allocation for large ASTs.
++        if (8192..=8 * 1024 * 1024).contains(&json.len()) {
++            let mut units = vec![0u16; json.len()];
++            let len = encoding_rs::mem::convert_str_to_utf16(&json, &mut units);
++            return env.create_string_utf16(&units[..len]);
++        }
++        env.create_string(json)
+     }
+ 
+     #[napi(getter)]

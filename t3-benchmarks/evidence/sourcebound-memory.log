@@ -1,0 +1,8 @@
+16384 head queue delta MiB (RSS, virtual) 10.23 0.0
+16384 sourcebound queue delta MiB (RSS, virtual) 30.24 0.0
+65536 head queue delta MiB (RSS, virtual) 64.27 1024.0
+65536 sourcebound queue delta MiB (RSS, virtual) 128.27 1024.0
+65537 head queue delta MiB (RSS, virtual) 64.31 1024.0
+65537 sourcebound queue delta MiB (RSS, virtual) 64.34 1024.0
+head fresh maxRSS MiB 859.48
+sourcebound fresh maxRSS MiB 862.1

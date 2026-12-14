@@ -1,0 +1,48 @@
+--- a/napi/parser/Cargo.toml
++++ b/napi/parser/Cargo.toml
+@@ -58,6 +58,8 @@
+ default = []
+ allocator = ["dep:mimalloc-safe"]
+ tokens = ["dep:oxc_estree_tokens"]
++# Opt in for native builds targeting runtimes with Node-API 10.
++external-json = ["napi/napi10"]
+ 
+ [package.metadata.cargo-shear]
+ ignored-paths = ["src/generated/derive_estree.rs"]
+--- a/napi/parser/src/types.rs
++++ b/napi/parser/src/types.rs
+@@ -80,11 +80,31 @@
+     pub(crate) errors: Vec<OxcError>,
+ }
+ 
++impl ParseResult {
++    pub fn get_program(&mut self) -> String {
++        mem::take(&mut self.program_and_fixes)
++    }
++}
++
+ #[napi]
+ impl ParseResult {
+-    #[napi(getter, ts_return_type = "import(\"@oxc-project/types\").Program")]
+-    pub fn get_program(&mut self) -> String {
+-        mem::take(&mut self.program_and_fixes)
++    #[napi(getter = "program", ts_return_type = "import(\"@oxc-project/types\").Program")]
++    pub fn program_string<'env>(
++        &mut self,
++        env: &'env napi::Env,
++    ) -> napi::Result<napi::JsString<'env>> {
++        let json = self.get_program();
++        // For sufficiently large ASCII output the bytes already represent the
++        // JS string. Transfer ownership to the VM instead of copying. NAPI-RS
++        // also handles a VM which chooses to make its own copy immediately.
++        #[cfg(all(feature = "external-json", not(target_family = "wasm")))]
++        if json.len() >= 4096
++            && json.is_ascii()
++            && env.get_napi_version().is_ok_and(|version| version >= 10)
++        {
++            return napi::JsStringLatin1::from_data(env, json.into_bytes()).map(napi::JsStringLatin1::into_value);
++        }
++        env.create_string(json)
+     }
+ 
+     #[napi(getter)]

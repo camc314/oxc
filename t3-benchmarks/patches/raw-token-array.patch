@@ -1,0 +1,57 @@
+From 6e62916cb7a4bd013af0b4f5736d97539b2cf7bc Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 04:46:43 +0000
+Subject: [PATCH] perf(parser): allocate the raw token array at its final
+ length
+
+The native raw-transfer header already carries the token count. Write
+each decoded token at its final index instead of growing a JS array via
+push for every token. Keep the token reader, positions, ordering and
+token shapes unchanged. Only the optional experimentalTokens path uses
+this loop. The stock benchmark runs without token collection.
+
+Build main f6bebcc9 once in release mode with allocator,tokens and use
+the same Linux x64 binary for both JS variants. With Node 24.22.3,
+alternate JS token conversion over the same native buffer for every
+file on T3 Code 3e9ce274. Two opposite starting orders, each with two
+warmups and 12 measured full-corpus passes, gave these pooled medians.
+
+  token decoding, elapsed    626.40 -> 453.11 ms   24/24 faster
+  token decoding, CPU        600.36 -> 443.55 ms   23/24 faster
+
+In fresh processes with rawTransfer and experimentalTokens enabled,
+alternate for eight pairs and repeat with reversed starting order.
+Median elapsed fell from 2379.58 to 2270.57 ms and from 2371.59 to
+2150.34 ms. Each run won 7/8 pairs. Pooled fresh elapsed was 2371.59
+-> 2216.54 ms, 5.20% median paired reduction, 14/16 wins.
+
+The serialized token arrays matched on all 8662 files (15285009 tokens
+and 163777 top-level statements). Another 192 sync and async full-result
+comparisons passed across JS and TS fields, ranges and parent links,
+including recovery, Unicode, escaped names, regexes, JSX and templates.
+---
+ napi/parser/src-js/raw-transfer/eager.js | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/napi/parser/src-js/raw-transfer/eager.js b/napi/parser/src-js/raw-transfer/eager.js
+index 1d77fff6..a8985e1b 100644
+--- a/napi/parser/src-js/raw-transfer/eager.js
++++ b/napi/parser/src-js/raw-transfer/eager.js
+@@ -149,11 +149,10 @@ function deserializeTokens(buffer, sourceText, isJs) {
+ 
+   let pos = int32[TOKENS_OFFSET_POS_32];
+   const len = int32[TOKENS_LEN_POS_32];
+-  const endPos = pos + len * TOKEN_SIZE;
+ 
+-  const tokens = [];
+-  while (pos < endPos) {
+-    tokens.push(deserializeToken(pos, int32, sourceText, isJs));
++  const tokens = Array(len);
++  for (let i = 0; i < len; i++) {
++    tokens[i] = deserializeToken(pos, int32, sourceText, isJs);
+     pos += TOKEN_SIZE;
+   }
+   return tokens;
+-- 
+2.56.1
+

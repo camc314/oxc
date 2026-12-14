@@ -1,0 +1,36 @@
+rawmix raw 0 head 1737.96
+rawmix raw 0 sharedids 1665.62
+rawmix raw 0 combined 1755.02
+rawmix raw 0 rawmix 1704.33
+rawmix raw 1 rawmix 2218.32
+rawmix raw 1 combined 2135.24
+rawmix raw 1 sharedids 1909.41
+rawmix raw 1 head 1902.62
+rawmix raw 2 sharedids 2062.42
+rawmix raw 2 combined 2064.28
+rawmix raw 2 rawmix 2680.41
+rawmix raw 2 head 2431.58
+rawmix raw 3 head 2314.83
+rawmix raw 3 rawmix 2759.5
+rawmix raw 3 combined 2881.61
+rawmix raw 3 sharedids 2391.44
+rawmix raw 4 combined 2422.17
+rawmix raw 4 rawmix 2013.89
+rawmix raw 4 head 1971.26
+rawmix raw 4 sharedids 2281.28
+rawmix raw 5 sharedids 2051.76
+rawmix raw 5 head 2497.38
+rawmix raw 5 rawmix 1998.2
+rawmix raw 5 combined 1938.03
+rawmix raw 6 rawmix 2032.35
+rawmix raw 6 head 1752.65
+rawmix raw 6 sharedids 1851.64
+rawmix raw 6 combined 2202.62
+rawmix raw 7 combined 1811.4
+rawmix raw 7 sharedids 1848.55
+rawmix raw 7 head 1792.41
+rawmix raw 7 rawmix 1744.45
+raw head median 1936.94 paired median reduction % 0.0
+raw sharedids median 1980.58 paired median reduction % -1.74
+raw combined median 2099.76 paired median reduction % -6.64
+raw rawmix median 2023.12 paired median reduction % -6.2

@@ -1,0 +1,28 @@
+indexed raw 0 head 1653.27
+indexed raw 0 indexed 1385.98
+indexed raw 1 indexed 1796.36
+indexed raw 1 head 1555.42
+indexed raw 2 head 1246.63
+indexed raw 2 indexed 1454.97
+indexed raw 3 indexed 1340.24
+indexed raw 3 head 1483.52
+indexed raw 4 head 1602.42
+indexed raw 4 indexed 1440.04
+indexed raw 5 indexed 1395.82
+indexed raw 5 head 1361.26
+raw head median 1519.47 paired median reduction % 0.0
+raw indexed median 1417.93 paired median reduction % 3.56
+indexed json 0 head 11410.32
+indexed json 0 indexed 11178.92
+indexed json 1 indexed 10829.72
+indexed json 1 head 12018.48
+indexed json 2 head 11521.57
+indexed json 2 indexed 12355.9
+indexed json 3 indexed 11701.23
+indexed json 3 head 13417.59
+indexed json 4 head 13995.04
+indexed json 4 indexed 11254.88
+indexed json 5 indexed 10798.34
+indexed json 5 head 11165.31
+json head median 11770.03 paired median reduction % 0.0
+json indexed median 11216.9 paired median reduction % 6.59

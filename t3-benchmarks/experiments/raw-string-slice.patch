@@ -1,0 +1,310 @@
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..59ca8806 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -40,7 +40,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -6449,7 +6449,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -6457,7 +6457,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..e4a2bad8 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -31,7 +31,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -4892,7 +4892,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -4900,7 +4900,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..58d3d73c 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -32,7 +32,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -5483,7 +5483,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -5491,7 +5491,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..54f78444 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -31,7 +31,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -5447,7 +5447,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -5455,7 +5455,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..cd175619 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -32,7 +32,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -6049,7 +6049,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -6057,7 +6057,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..d24c1676 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -31,7 +31,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -5162,7 +5162,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -5170,7 +5170,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..6bd05bd0 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -32,7 +32,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -5791,7 +5791,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -5799,7 +5799,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..5953cf45 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -31,7 +31,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -5744,7 +5744,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -5752,7 +5752,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..0f6738c6 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -32,7 +32,7 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   sourceText = sourceTextInput;
+   sourceStartPos = sourceStartPosInput;
+   // Find first non-ASCII byte in source region.
+-  // `sourceText.substr()` can be used for strings which are within source text and ending before
++  // `sourceText.slice()` can be used for strings which are within source text and ending before
+   // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+   // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+   if (sourceText.length === sourceByteLen) {
+@@ -6384,7 +6384,7 @@ function deserializeStr(pos) {
+   let end = pos + len,
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   // Use `utf8Slice` for strings longer than 64 bytes
+   if (len > 64) return utf8Slice.call(uint8, pos, end);
+   // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+@@ -6392,7 +6392,7 @@ function deserializeStr(pos) {
+     // Check if all bytes are ASCII, use `utf8Slice` if not
+     for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+     // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
++    return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+   }
+   // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+   // Copy bytes into temp array.
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..a786ef29 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -207,7 +207,7 @@ fn generate_deserializers(
+             const sourceIsAscii = sourceText.length === sourceByteLen;
+ 
+             // Find first non-ASCII byte in source region.
+-            // `sourceText.substr()` can be used for strings which are within source text and ending before
++            // `sourceText.slice()` can be used for strings which are within source text and ending before
+             // this position, since byte offsets equal char offsets in the all-ASCII prefix.
+             // Also decode source text as Latin-1 (or reuse `sourceText` if it's all ASCII).
+             if (sourceIsAscii === true) {{
+@@ -1055,7 +1055,7 @@ static STR_DESERIALIZER_BODY: &str = "
+     // Both branches are very predictable, so 2 branches wins.
+     const isInSourceRegion = pos >= sourceStartPos;
+     if (isInSourceRegion && end <= firstNonAsciiPos) {
+-        return sourceTextLatin.substr(pos - sourceStartPos, len);
++        return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+     }
+ 
+     // Use `utf8Slice` for strings longer than 64 bytes
+@@ -1069,7 +1069,7 @@ static STR_DESERIALIZER_BODY: &str = "
+         }
+ 
+         // String is all ASCII, so slice from `sourceTextLatin`
+-        return sourceTextLatin.substr(pos - sourceStartPos, len);
++        return sourceTextLatin.slice(pos - sourceStartPos, end - sourceStartPos);
+     }
+ 
+     // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.

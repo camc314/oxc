@@ -1,0 +1,7 @@
+pass-1 peakKiB 834.87 -> 1080.70 MiB, 2 pairs, change +29.44%
+pass-1 rss 456.03 -> 942.23 MiB, 2 pairs, change +106.62%
+pass-2 peakKiB 882.02 -> 1532.79 MiB, 2 pairs, change +73.78%
+pass-2 rss 449.09 -> 850.91 MiB, 2 pairs, change +89.47%
+after-gc peakKiB 882.02 -> 1532.79 MiB, 2 pairs, change +73.78%
+after-gc rss 383.96 -> 495.30 MiB, 2 pairs, change +29.00%
+fresh peak 850.31 -> 1131.58 MiB, 6 pairs, change +33.08%

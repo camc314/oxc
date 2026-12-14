@@ -1,0 +1,14 @@
+nofix json 0 head 10732.86
+nofix json 0 nofix 11183.28
+nofix json 1 nofix 11268.82
+nofix json 1 head 11461.72
+nofix json 2 head 11629.21
+nofix json 2 nofix 12817.24
+nofix json 3 nofix 12720.94
+nofix json 3 head 11831.19
+nofix json 4 head 11807.88
+nofix json 4 nofix 11585.19
+nofix json 5 nofix 11397.43
+nofix json 5 head 11081.03
+json head median 11545.46 paired median reduction % 0.0
+json nofix median 11491.31 paired median reduction % -3.53

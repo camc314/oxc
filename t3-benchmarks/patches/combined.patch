@@ -1,0 +1,370 @@
+From 71c87188789cb83918e5c2bd844fc199d32b5302 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 00:04:48 +0000
+Subject: [PATCH 1/3] perf(parser): hash keyword edges before checking the
+ middle
+
+Hash the first two and last two bytes and length for all 2..=11 byte
+candidates. Use a compile-time collision check over all 87 keywords.
+For 2..=4 bytes the two pairs cover the spelling, including overlaps.
+For longer hits compare every interior byte before returning a keyword.
+Most identifiers can miss without packing the complete string. This
+also removes the unsafe variable-width loads, preserving support for
+unpadded decoded escape sequences. Test every keyword and mutations
+at every byte, including same-slot misses.
+
+Against f6bebcc9 on AMD EPYC 9V74, rustc 1.100.1, T3 Code 3e9ce274:
+- Focused lookup using 6,963,499 ASCII word candidates extracted
+  lexically from the corpus, including comments and strings. Both
+  tables gave identical classifications. 12 alternating samples per
+  build had medians 49.81 -> 36.71 ms (-26.3%, 11/12 wins).
+- Rust Parser::new, preloaded sources and allocator reset per file,
+  hashes off, 16 warm passes per binary in ABBA order. Median 433.91
+  -> 400.75 ms, 9/16 wins and median paired reduction only 0.57%.
+- Node 24.22.3 release raw transfer, eight fresh processes per build
+  with 128 warmups, all 8662 files and 163777 statements. Median
+  1579.64 -> 1435.61 ms, 5/8 wins, paired median reduction 3.31%.
+  Native-only transfer in 64-file alternating batches used median
+  562.46 -> 548.09 ms thread CPU across 16 passes. Host variation
+  is high, so do not assume the 9.1% raw median delta generalizes.
+
+Parser crate tests and all-feature Clippy passed. cargo coverage
+parser left tracked snapshots unchanged including Test262, Babel,
+TypeScript and misc. All 52335 Test262 positive and negative cases
+passed. Serialized raw ASTs and metadata matched the main digest for
+the entire corpus and 80 additional probes.
+---
+ crates/oxc_parser/src/lexer/keyword.rs | 125 +++++++++++--------------
+ 1 file changed, 53 insertions(+), 72 deletions(-)
+
+diff --git a/crates/oxc_parser/src/lexer/keyword.rs b/crates/oxc_parser/src/lexer/keyword.rs
+index 5c61732f..9ee29f93 100644
+--- a/crates/oxc_parser/src/lexer/keyword.rs
++++ b/crates/oxc_parser/src/lexer/keyword.rs
+@@ -1,44 +1,32 @@
+-//! Classify a scanned identifier as a keyword or [`Kind::Ident`].
+-//!
+-//! This lookup lets all ASCII letters that can start a keyword share one identifier handler,
+-//! reducing the number of indirect-call targets in byte dispatch. It accepts either a source
+-//! slice or the decoded spelling of an escaped identifier; scanning and decoding happen elsewhere.
+-//!
+-//! Keywords are 2 to 11 bytes long. For those lengths, overlapping, in-bounds loads pack the
+-//! complete spelling into an eight-byte prefix and a three-byte suffix, with the length stored
+-//! alongside the suffix. A multiply-and-shift hash selects one entry in a 512-entry (8 KiB)
+-//! static table. Comparing the full spelling and length rejects non-keywords that hash to the
+-//! same slot. Lookup needs no allocation, padded input, or collision probing.
+-//!
+-//! The table is built at compile time from [`Kind::VARIANTS`], using [`Kind::is_any_keyword`]
+-//! and [`Kind::to_str`] as the source of keyword spellings. The hash gives each current keyword
+-//! a distinct slot; compile-time assertions reject collisions or unsupported keyword lengths.
+-//! Adding a keyword may require a new hash multiplier and an update to the byte-handler table
+-//! if its first letter currently bypasses keyword lookup.
++//! Classify an identifier using a perfect hash of its length and boundary bytes.
++//! The first and last two bytes overlap for short words. Together they cover
++//! all bytes up to length four, so only longer hits require a middle check.
++//! Both loads are in bounds even for unpadded, decoded escaped identifiers.
+ 
+ use super::Kind;
+ 
+ #[derive(Clone, Copy)]
+ struct Entry {
+-    prefix: u64,
+-    suffix_and_len: u32,
++    edges: u32,
++    middle: [u8; 7],
++    len: u8,
+     kind: Kind,
+ }
+ 
+-// Collision-free for the current keywords. Table construction rejects collisions
+-// when keywords change; choose a new multiplier if needed. Update the byte-handler
+-// table if a new keyword starts with a letter currently routed to IDT.
+-const HASH_SEED: u64 = 17_825_894_737_173_976_417;
++#[inline]
++const fn edges(bytes: &[u8]) -> u32 {
++    let len = bytes.len();
++    u32::from_le_bytes([bytes[0], bytes[1], bytes[len - 2], bytes[len - 1]])
++}
+ 
+-// Only nine hash bits are retained, so the result fits usize on every target.
+-const fn slot(prefix: u64, suffix_and_len: u32) -> usize {
+-    ((prefix ^ ((suffix_and_len as u64) << 21)).wrapping_mul(HASH_SEED) >> 55) as usize
++// Collision-free for current keywords. Table construction rejects collisions.
++#[inline]
++const fn slot(edges: u32, len: u8) -> usize {
++    ((edges ^ ((len as u32) << 8)).wrapping_mul(924_334_929) >> 23) as usize
+ }
+ 
+-// Each 16-byte entry stores the complete keyword and its length. Hash matches alone
+-// do not establish equality; non-keywords which share a slot are rejected below.
+ static TABLE: [Entry; 512] = {
+-    let mut table = [Entry { prefix: 0, suffix_and_len: 0, kind: Kind::Ident }; 512];
++    let mut table = [Entry { edges: 0, middle: [0; 7], len: 0, kind: Kind::Ident }; 512];
+     let mut index = 0;
+     while index < Kind::VARIANTS.len() {
+         let kind = Kind::VARIANTS[index];
+@@ -48,26 +36,18 @@ static TABLE: [Entry; 512] = {
+         }
+         let bytes = kind.to_str().as_bytes();
+         assert!(bytes.len() >= 2 && bytes.len() <= 11);
+-        let mut prefix = [0; 8];
+-        let mut suffix_and_len = [0; 4];
+-        // The length check above proves this fits in a byte.
+         #[expect(clippy::cast_possible_truncation)]
+         let len = bytes.len() as u8;
+-        suffix_and_len[3] = len;
+-        let mut byte_index = 0;
+-        while byte_index < bytes.len() {
+-            if byte_index < 8 {
+-                prefix[byte_index] = bytes[byte_index];
+-            } else {
+-                suffix_and_len[byte_index - 8] = bytes[byte_index];
+-            }
+-            byte_index += 1;
++        let edges = edges(bytes);
++        let mut middle = [0; 7];
++        let mut i = 2;
++        while i + 2 < bytes.len() {
++            middle[i - 2] = bytes[i];
++            i += 1;
+         }
+-        let prefix = u64::from_le_bytes(prefix);
+-        let suffix_and_len = u32::from_le_bytes(suffix_and_len);
+-        let slot = slot(prefix, suffix_and_len);
+-        assert!(matches!(table[slot].kind, Kind::Ident), "keyword hash collision");
+-        table[slot] = Entry { prefix, suffix_and_len, kind };
++        let slot = slot(edges, len);
++        assert!(table[slot].len == 0, "keyword hash collision");
++        table[slot] = Entry { edges, middle, len, kind };
+     }
+     table
+ };
+@@ -79,35 +59,36 @@ pub(super) fn match_keyword(bytes: &[u8]) -> Kind {
+     if !(2..12).contains(&len) {
+         return Kind::Ident;
+     }
+-
+-    // Overlapping loads assemble the identifier without padding or reading beyond
+-    // its slice. Decoded escaped identifiers need not have any trailing source bytes.
+-    // SAFETY: The length check proves 2 <= len <= 11. Each branch reads the first
+-    // 2/4/8 bytes and the last 2/4 bytes, all within the slice. Unaligned loads do not
+-    // require the identifier to start at an aligned address.
+-    let (prefix, suffix) = unsafe {
+-        let ptr = bytes.as_ptr();
+-        if len <= 4 {
+-            let first = u64::from(u16::from_le(ptr.cast::<u16>().read_unaligned()));
+-            let last = u64::from(u16::from_le(ptr.add(len - 2).cast::<u16>().read_unaligned()));
+-            (first | (last << ((len - 2) * 8)), 0)
+-        } else if len <= 8 {
+-            let first = u64::from(u32::from_le(ptr.cast::<u32>().read_unaligned()));
+-            let last = u64::from(u32::from_le(ptr.add(len - 4).cast::<u32>().read_unaligned()));
+-            (first | (last << ((len - 4) * 8)), 0)
+-        } else {
+-            let first = u64::from_le(ptr.cast::<u64>().read_unaligned());
+-            let last = u32::from_le(ptr.add(len - 4).cast::<u32>().read_unaligned());
+-            (first, last >> ((12 - len) * 8))
+-        }
+-    };
+-    // The length check above proves len fits in u32.
+     #[expect(clippy::cast_possible_truncation)]
+-    let suffix_and_len = suffix | ((len as u32) << 24);
+-    let entry = TABLE[slot(prefix, suffix_and_len)];
+-    if entry.prefix == prefix && entry.suffix_and_len == suffix_and_len {
++    let short_len = len as u8;
++    let edges = edges(bytes);
++    let entry = &TABLE[slot(edges, short_len)];
++    if entry.edges == edges
++        && entry.len == short_len
++        && (len <= 4 || bytes[2..len - 2] == entry.middle[..len - 4])
++    {
+         entry.kind
+     } else {
+         Kind::Ident
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::{Kind, match_keyword};
++
++    #[test]
++    fn verify_complete_spelling() {
++        for &kind in Kind::VARIANTS.iter().filter(|kind| kind.is_any_keyword()) {
++            let mut bytes = kind.to_str().as_bytes().to_vec();
++            assert_eq!(match_keyword(&bytes), kind);
++            // For longer keywords, mutations to interior bytes hit the same slot.
++            for i in 0..bytes.len() {
++                let original = bytes[i];
++                bytes[i] = b'_';
++                assert_eq!(match_keyword(&bytes), Kind::Ident);
++                bytes[i] = original;
++            }
++        }
++    }
++}
+-- 
+2.56.1
+
+
+From 654041d1f345ff3755567a0f68015e17a479e8c7 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 00:01:13 +0000
+Subject: [PATCH 2/3] perf(parser): refresh the raw buffer cache timer on
+ synchronous reuse
+
+An event-loop timeout cannot run during a synchronous parse. Leave the
+existing unref'ed timer scheduled and refresh its deadline on return.
+Keep cancellation at async checkout. A checked-out buffer is absent
+from the cache, including when a lazy AST outlives the timeout.
+
+On Node 24.22.3 x64 the median for 100,000 prepareRaw/return pairs on
+a 25-character source went from 25.038 to 16.340 ms (16 alternating
+samples, 15 wins). A spy saw one timer and 999 refreshes for 1,000
+synchronous calls, then a new timer after simulated expiry. Concurrent
+async parses still returned the correct independent values.
+
+The effect on an entire parse is small. For the 8,662-file T3 corpus
+at 3e9ce274, 8 fresh raw passes per build had essentially tied medians
+of 1512.68 and 1512.55 ms. Alternating 64-file batches for 12 passes
+gave median main-thread CPU of 1099.76 vs 1081.17 ms, 9 wins, and
+elapsed medians of 1101.47 vs 1098.39 ms. The initial small-file
+improvement did not repeat in a shared-process check.
+
+Full output matched f6bebcc9 for all files and 80 extra probes.
+120061/120062 raw and lazy Vitest cases passed on the first run.
+The antd fixture exceeded 5s and all three matching cases passed on
+rerun with a 30s timeout. oxfmt passed. Refresh reuses the original
+timer's async context, which may extend its lifetime in busy services.
+---
+ napi/parser/src-js/raw-transfer/common.js | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/napi/parser/src-js/raw-transfer/common.js b/napi/parser/src-js/raw-transfer/common.js
+index 01c445a7..8636aa50 100644
+--- a/napi/parser/src-js/raw-transfer/common.js
++++ b/napi/parser/src-js/raw-transfer/common.js
+@@ -39,7 +39,7 @@ if (!rawTransferSupported()) {
+  * @returns {Object} - The return value of `convert`
+  */
+ export function parseSyncRawImpl(filename, sourceText, options, convert) {
+-  const { buffer, sourceStartPos, sourceByteLen } = prepareRaw(sourceText);
++  const { buffer, sourceStartPos, sourceByteLen } = prepareRaw(sourceText, true);
+   parseRawSyncBinding(filename, buffer.buffer, sourceStartPos, sourceByteLen, options);
+   return convert(buffer, sourceText, sourceStartPos, sourceByteLen, options);
+ }
+@@ -184,15 +184,17 @@ const textEncoder = new TextEncoder();
+  * Get a buffer (from cache if possible), and copy source text into it.
+  *
+  * @param {string} sourceText - Source text of file
++ * @param {boolean} sync - Whether the caller is parsing synchronously
+  * @returns {Object} - Object of form `{ buffer, sourceStartPos, sourceByteLen }`.
+  *   - `buffer`: `Uint8Array` containing the AST in raw form.
+  *   - `sourceStartPos`: Position of first byte of source text in buffer
+  *   - `sourceByteLen`: Length of source text in UTF-8 bytes
+  *     (which may not be equal to `sourceText.length` if source contains non-ASCII characters).
+  */
+-export function prepareRaw(sourceText) {
+-  // Cancel timeout for clearing buffers
+-  if (clearBuffersTimeout !== null) {
++export function prepareRaw(sourceText, sync = false) {
++  // A timer cannot fire during a synchronous parse. Keep it so we can refresh it
++  // when returning the buffer, instead of allocating a timer for every file.
++  if (!sync && clearBuffersTimeout !== null) {
+     clearTimeout(clearBuffersTimeout);
+     clearBuffersTimeout = null;
+   }
+@@ -258,7 +260,10 @@ export function isJsAst(buffer) {
+ export function returnBufferToCache(buffer) {
+   buffers.push(buffer);
+ 
+-  if (clearBuffersTimeout !== null) clearTimeout(clearBuffersTimeout);
++  if (clearBuffersTimeout !== null) {
++    clearBuffersTimeout.refresh();
++    return;
++  }
+   clearBuffersTimeout = setTimeout(clearBuffersCache, CLEAR_BUFFERS_TIMEOUT);
+   clearBuffersTimeout.unref();
+ }
+-- 
+2.56.1
+
+
+From c3739b92510395d376ca4995569e9fe52eacc41b Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 00:23:15 +0000
+Subject: [PATCH 3/3] perf(parser): write UTF-8 directly into the cached raw
+ transfer buffer
+
+Create a Buffer view over the fixed external ArrayBuffer once. Write
+the string directly at the existing source offset instead of creating
+a fresh Uint8Array and TextEncoder result on each call. Retain the
+1 GiB bound, committed-memory check and lexer padding. Every UTF-16
+code unit needs at most three UTF-8 bytes, including replacements
+for lone surrogates. A pair needs four bytes total, within that bound.
+
+On Linux x64, Node 24.22.3 and T3 Code 3e9ce274, 24 alternating
+prepareRaw/return passes over all 94,283,665 source bytes improved
+median time from 35.887 to 32.030 ms (20/24 wins). Checked bytes
+against TextEncoder for empty strings, NULs, non-BMP characters, lone
+surrogates and a long three-byte input.
+
+For 12 warmed, 64-file alternating batches, full raw median thread CPU
+went 1157.47 -> 1131.61 ms and elapsed 1169.10 -> 1150.12 ms. The
+fresh-process benchmark was mixed, with medians 1480.36 -> 1521.07 ms
+and a 0.28% median paired improvement over eight runs. Treat this as
+a source-copy win. It does not establish a full-parse speedup.
+
+All 120062 raw and lazy Vitest tests passed with the tokens build.
+The release raw output digest matched f6bebcc9 on all 8662 corpus
+files and 80 probes. oxfmt passed. Only Node on Linux was measured.
+---
+ napi/parser/src-js/raw-transfer/common.js | 12 +++++-------
+ 1 file changed, 5 insertions(+), 7 deletions(-)
+
+diff --git a/napi/parser/src-js/raw-transfer/common.js b/napi/parser/src-js/raw-transfer/common.js
+index 8636aa50..dbb18be8 100644
+--- a/napi/parser/src-js/raw-transfer/common.js
++++ b/napi/parser/src-js/raw-transfer/common.js
+@@ -178,8 +178,6 @@ const buffers = [],
+   oldBuffers = [];
+ let clearBuffersTimeout = null;
+ 
+-const textEncoder = new TextEncoder();
+-
+ /**
+  * Get a buffer (from cache if possible), and copy source text into it.
+  *
+@@ -218,7 +216,7 @@ export function prepareRaw(sourceText, sync = false) {
+   // (a source which consists entirely of 3-byte UTF-8 characters).
+   // We can't predict how many bytes will be needed exactly in advance of encoding, so we reserve
+   // the maximum theoretically possible number of bytes required.
+-  // `TextEncoder` cannot write into a `Uint8Array` larger than 1 GiB, so size is capped at 1 GiB.
++  // Keep the 1 GiB source limit.
+   // Leave `SOURCE_PADDING` bytes free after the source text. Rust side writes zero padding there,
+   // which the lexer relies on.
+   const maxSourceByteLen = sourceText.length * 3;
+@@ -232,9 +230,9 @@ export function prepareRaw(sourceText, sync = false) {
+   const committedStartPos = buffer.committedStartView[0];
+   if (sourceStartPos < committedStartPos) commitBuffer(buffer.buffer, sourceStartPos);
+ 
+-  const sourceBuffer = new Uint8Array(buffer.buffer, sourceStartPos, maxSourceByteLen);
+-  const { read, written: sourceByteLen } = textEncoder.encodeInto(sourceText, sourceBuffer);
+-  if (read !== sourceText.length) throw new Error("Failed to write source text into buffer");
++  // The cached Buffer already covers the source region, so no per-file view is needed.
++  // The three-byte bound above guarantees enough room even for lone surrogates.
++  const sourceByteLen = buffer.write(sourceText, sourceStartPos, maxSourceByteLen, "utf8");
+ 
+   return { buffer, sourceStartPos, sourceByteLen };
+ }
+@@ -304,7 +302,7 @@ function clearBuffersCache() {
+  */
+ function createBuffer() {
+   const arrayBuffer = createBufferBinding();
+-  const buffer = new Uint8Array(arrayBuffer, 0, BUFFER_SIZE);
++  const buffer = Buffer.from(arrayBuffer, 0, BUFFER_SIZE);
+   buffer.int32 = new Int32Array(arrayBuffer, 0, BUFFER_SIZE / 4);
+   buffer.float64 = new Float64Array(arrayBuffer, 0, BUFFER_SIZE / 8);
+   buffer.committedStartView = new Int32Array(arrayBuffer, COMMITTED_START_POINTER_POS, 1);
+-- 
+2.56.1
+

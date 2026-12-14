@@ -1,0 +1,9 @@
+apps/oxlint/src-js/generated/deserialize.js verified three aliases, saved bytes 1249
+napi/parser/src-js/generated/deserialize/js.js verified three aliases, saved bytes 367
+napi/parser/src-js/generated/deserialize/js_parent.js verified three aliases, saved bytes 403
+napi/parser/src-js/generated/deserialize/js_range.js verified three aliases, saved bytes 550
+napi/parser/src-js/generated/deserialize/js_range_parent.js verified three aliases, saved bytes 586
+napi/parser/src-js/generated/deserialize/ts.js verified three aliases, saved bytes 568
+napi/parser/src-js/generated/deserialize/ts_parent.js verified three aliases, saved bytes 604
+napi/parser/src-js/generated/deserialize/ts_range.js verified three aliases, saved bytes 751
+napi/parser/src-js/generated/deserialize/ts_range_parent.js verified three aliases, saved bytes 787

@@ -1,0 +1,18 @@
+timer raw 0 head 1635.48
+timer raw 0 timer 1540.24
+timer raw 1 timer 1342.5
+timer raw 1 head 1436.51
+timer raw 2 head 1578.41
+timer raw 2 timer 1275.26
+timer raw 3 timer 1706.84
+timer raw 3 head 1446.94
+timer raw 4 head 1424.88
+timer raw 4 timer 1543.2
+timer raw 5 timer 1534.92
+timer raw 5 head 1720.64
+timer raw 6 head 1783.62
+timer raw 6 timer 1422.34
+timer raw 7 timer 1490.18
+timer raw 7 head 1391.12
+raw head median 1512.68 paired median reduction % 0.0
+raw timer median 1512.55 paired median reduction % 6.18

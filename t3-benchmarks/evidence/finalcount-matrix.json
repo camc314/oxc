@@ -1,0 +1,218 @@
+{
+  "tokenmain": {
+    "tokenmain": {
+      "controlMedian": 3139.6027095,
+      "median": 3139.6027095,
+      "ratio": 0.0,
+      "paired": 0.0,
+      "q1": 0.0,
+      "q3": 0.0,
+      "wins": 0,
+      "pairs": 8,
+      "blockMedian": 0.0,
+      "blockWins": 0,
+      "blocks": 4
+    },
+    "tokenarray": {
+      "controlMedian": 2991.721295,
+      "median": 3139.6027095,
+      "ratio": -4.943021087798227,
+      "paired": -12.700015715049018,
+      "q1": -21.072533222215498,
+      "q3": -4.084471845469478,
+      "wins": 2,
+      "pairs": 8,
+      "blockMedian": -10.708759940440459,
+      "blockWins": 1,
+      "blocks": 4
+    },
+    "tokenmemberonly": {
+      "controlMedian": 3228.037886,
+      "median": 3139.6027095,
+      "ratio": 2.7395953710315335,
+      "paired": -6.974222055919599,
+      "q1": -12.930824289955572,
+      "q3": -1.8993928025581253,
+      "wins": 2,
+      "pairs": 8,
+      "blockMedian": -4.399767619330669,
+      "blockWins": 2,
+      "blocks": 4
+    },
+    "tokenmembers": {
+      "controlMedian": 2797.9615345,
+      "median": 3139.6027095,
+      "ratio": -12.210359963402851,
+      "paired": -16.974591075154933,
+      "q1": -27.698747517979584,
+      "q3": -9.389621789711633,
+      "wins": 1,
+      "pairs": 8,
+      "blockMedian": -17.801276783427753,
+      "blockWins": 0,
+      "blocks": 4
+    }
+  },
+  "tokenarray": {
+    "tokenmain": {
+      "controlMedian": 3139.6027095,
+      "median": 2991.721295,
+      "ratio": 4.710195148339357,
+      "paired": 11.266253577406864,
+      "q1": 3.827541648799543,
+      "q3": 16.977418240022207,
+      "wins": 6,
+      "pairs": 8,
+      "blockMedian": 9.398058092239298,
+      "blockWins": 3,
+      "blocks": 4
+    },
+    "tokenarray": {
+      "controlMedian": 2991.721295,
+      "median": 2991.721295,
+      "ratio": 0.0,
+      "paired": 0.0,
+      "q1": 0.0,
+      "q3": 0.0,
+      "wins": 0,
+      "pairs": 8,
+      "blockMedian": 0.0,
+      "blockWins": 0,
+      "blocks": 4
+    },
+    "tokenmemberonly": {
+      "controlMedian": 3228.037886,
+      "median": 2991.721295,
+      "ratio": 7.3207502311204316,
+      "paired": 4.650684400333743,
+      "q1": -7.02509768469283,
+      "q3": 18.834795108255783,
+      "wins": 6,
+      "pairs": 8,
+      "blockMedian": -0.5105305129216808,
+      "blockWins": 2,
+      "blocks": 4
+    },
+    "tokenmembers": {
+      "controlMedian": 2797.9615345,
+      "median": 2991.721295,
+      "ratio": -6.925033032472516,
+      "paired": -8.714678568018186,
+      "q1": -22.064343914090582,
+      "q3": 4.755529938060296,
+      "wins": 3,
+      "pairs": 8,
+      "blockMedian": -6.73949306719026,
+      "blockWins": 1,
+      "blocks": 4
+    }
+  },
+  "tokenmemberonly": {
+    "tokenmain": {
+      "controlMedian": 3139.6027095,
+      "median": 3228.037886,
+      "ratio": -2.8167632876735516,
+      "paired": 6.5146757799225234,
+      "q1": 1.6815941269260228,
+      "q3": 11.449418951409598,
+      "wins": 6,
+      "pairs": 8,
+      "blockMedian": 4.02835132492339,
+      "blockWins": 2,
+      "blocks": 4
+    },
+    "tokenarray": {
+      "controlMedian": 2991.721295,
+      "median": 3228.037886,
+      "ratio": -7.899017578774847,
+      "paired": -4.881674857924489,
+      "q1": -23.241488569297225,
+      "q3": 5.330193404130612,
+      "wins": 2,
+      "pairs": 8,
+      "blockMedian": 0.25051891857852393,
+      "blockWins": 2,
+      "blocks": 4
+    },
+    "tokenmemberonly": {
+      "controlMedian": 3228.037886,
+      "median": 3228.037886,
+      "ratio": 0.0,
+      "paired": 0.0,
+      "q1": 0.0,
+      "q3": 0.0,
+      "wins": 0,
+      "pairs": 8,
+      "blockMedian": 0.0,
+      "blockWins": 0,
+      "blocks": 4
+    },
+    "tokenmembers": {
+      "controlMedian": 2797.9615345,
+      "median": 3228.037886,
+      "ratio": -15.371060187818308,
+      "paired": -13.077124659291561,
+      "q1": -23.46897781284484,
+      "q3": -2.7993244451832213,
+      "wins": 2,
+      "pairs": 8,
+      "blockMedian": -14.084649830070616,
+      "blockWins": 1,
+      "blocks": 4
+    }
+  },
+  "tokenmembers": {
+    "tokenmain": {
+      "controlMedian": 3139.6027095,
+      "median": 2797.9615345,
+      "ratio": 10.881669007554407,
+      "paired": 14.371260237067013,
+      "q1": 8.474893453697405,
+      "q3": 21.570067649761878,
+      "wins": 7,
+      "pairs": 8,
+      "blockMedian": 15.111066484951724,
+      "blockWins": 4,
+      "blocks": 4
+    },
+    "tokenarray": {
+      "controlMedian": 2991.721295,
+      "median": 2797.9615345,
+      "ratio": 6.476531113503992,
+      "paired": 7.72068833140554,
+      "q1": -5.686789834322171,
+      "q3": 18.037966716549093,
+      "wins": 5,
+      "pairs": 8,
+      "blockMedian": 6.0123705865480765,
+      "blockWins": 3,
+      "blocks": 4
+    },
+    "tokenmemberonly": {
+      "controlMedian": 3228.037886,
+      "median": 2797.9615345,
+      "ratio": 13.323150678163998,
+      "paired": 11.112382962536394,
+      "q1": 2.669411296904828,
+      "q3": 19.00308536864774,
+      "wins": 6,
+      "pairs": 8,
+      "blockMedian": 12.230545640539148,
+      "blockWins": 3,
+      "blocks": 4
+    },
+    "tokenmembers": {
+      "controlMedian": 2797.9615345,
+      "median": 2797.9615345,
+      "ratio": 0.0,
+      "paired": 0.0,
+      "q1": 0.0,
+      "q3": 0.0,
+      "wins": 0,
+      "pairs": 8,
+      "blockMedian": 0.0,
+      "blockWins": 0,
+      "blocks": 4
+    }
+  }
+}

@@ -1,0 +1,642 @@
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..72bb5372 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -19,6 +19,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ const NodeProto = Object.create(Object.prototype, {
+   loc: {
+     // Note: Not configurable
+@@ -6450,26 +6474,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecDirective(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..7afe2fe0 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -14,6 +14,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -4893,26 +4917,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..7476e243 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -15,6 +15,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -5484,26 +5508,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..8d1cec52 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -14,6 +14,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -5448,26 +5472,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..195f42f4 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -15,6 +15,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -6050,26 +6074,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..559f6bd7 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -14,6 +14,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -5163,26 +5187,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..3cf82885 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -15,6 +15,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -5792,26 +5816,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..ed6441d5 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -14,6 +14,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -5745,26 +5769,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..417ccabb 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -15,6 +15,30 @@ const { fromCharCode } = String,
+   stringDecodeArrays = Array(65).fill(null);
+ for (let i = 0; i <= 64; i++) stringDecodeArrays[i] = Array(i).fill(0);
+ 
++// Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++function deserializeStrSlow(pos, len, end, isInSourceRegion) {
++  // Use `utf8Slice` for strings longer than 64 bytes
++  if (len > 64) return utf8Slice.call(uint8, pos, end);
++  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++  if (isInSourceRegion) {
++    // Check if all bytes are ASCII, use `utf8Slice` if not
++    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++    // String is all ASCII, so slice from `sourceTextLatin`
++    return sourceTextLatin.substr(pos - sourceStartPos, len);
++  }
++  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++  // Copy bytes into temp array.
++  // If any byte is non-ASCII, use `utf8Slice`.
++  let arr = stringDecodeArrays[len];
++  for (let i = 0; i < len; i++) {
++    let b = uint8[pos + i];
++    if (b >= 128) return utf8Slice.call(uint8, pos, end);
++    arr[i] = b;
++  }
++  // Call `fromCharCode` with temp array
++  return fromCharCode.apply(null, arr);
++}
++
+ export function deserialize(buffer, sourceText, sourceStartPos, sourceByteLen) {
+   return deserializeWith(
+     buffer,
+@@ -6385,26 +6409,7 @@ function deserializeStr(pos) {
+     isInSourceRegion = pos >= sourceStartPos;
+   if (isInSourceRegion && end <= firstNonAsciiPos)
+     return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  // Use `utf8Slice` for strings longer than 64 bytes
+-  if (len > 64) return utf8Slice.call(uint8, pos, end);
+-  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-  if (isInSourceRegion) {
+-    // Check if all bytes are ASCII, use `utf8Slice` if not
+-    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-    // String is all ASCII, so slice from `sourceTextLatin`
+-    return sourceTextLatin.substr(pos - sourceStartPos, len);
+-  }
+-  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-  // Copy bytes into temp array.
+-  // If any byte is non-ASCII, use `utf8Slice`.
+-  let arr = stringDecodeArrays[len];
+-  for (let i = 0; i < len; i++) {
+-    let b = uint8[pos + i];
+-    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-    arr[i] = b;
+-  }
+-  // Call `fromCharCode` with temp array
+-  return fromCharCode.apply(null, arr);
++  return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ }
+ 
+ function deserializeVecComment(pos) {
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..dd0291f2 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -172,6 +172,36 @@ fn generate_deserializers(
+             stringDecodeArrays[i] = new Array(i).fill(0);
+         }}
+ 
++        // Keep the ASCII source-slice fast path small enough to inline in hot node readers.
++        function deserializeStrSlow(pos, len, end, isInSourceRegion) {{
++            // Use `utf8Slice` for strings longer than 64 bytes
++            if (len > STRING_DECODE_CROSSOVER) return utf8Slice.call(uint8, pos, end);
++
++            // If string is in source region, use slice of `sourceTextLatin` if all ASCII
++            if (isInSourceRegion) {{
++                // Check if all bytes are ASCII, use `utf8Slice` if not
++                for (let i = pos; i < end; i++) {{
++                    if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
++                }}
++
++                // String is all ASCII, so slice from `sourceTextLatin`
++                return sourceTextLatin.substr(pos - sourceStartPos, len);
++            }}
++
++            // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
++            // Copy bytes into temp array.
++            // If any byte is non-ASCII, use `utf8Slice`.
++            const arr = stringDecodeArrays[len];
++            for (let i = 0; i < len; i++) {{
++                const b = uint8[pos + i];
++                if (b >= 128) return utf8Slice.call(uint8, pos, end);
++                arr[i] = b;
++            }}
++
++            // Call `fromCharCode` with temp array
++            return fromCharCode.apply(null, arr);
++        }}
++
+         /* IF LINTER */
+         const NodeProto = Object.create(Object.prototype, {{
+             loc: {{
+@@ -1058,32 +1088,7 @@ static STR_DESERIALIZER_BODY: &str = "
+         return sourceTextLatin.substr(pos - sourceStartPos, len);
+     }
+ 
+-    // Use `utf8Slice` for strings longer than 64 bytes
+-    if (len > STRING_DECODE_CROSSOVER) return utf8Slice.call(uint8, pos, end);
+-
+-    // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+-    if (isInSourceRegion) {
+-        // Check if all bytes are ASCII, use `utf8Slice` if not
+-        for (let i = pos; i < end; i++) {
+-            if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+-        }
+-
+-        // String is all ASCII, so slice from `sourceTextLatin`
+-        return sourceTextLatin.substr(pos - sourceStartPos, len);
+-    }
+-
+-    // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+-    // Copy bytes into temp array.
+-    // If any byte is non-ASCII, use `utf8Slice`.
+-    const arr = stringDecodeArrays[len];
+-    for (let i = 0; i < len; i++) {
+-        const b = uint8[pos + i];
+-        if (b >= 128) return utf8Slice.call(uint8, pos, end);
+-        arr[i] = b;
+-    }
+-
+-    // Call `fromCharCode` with temp array
+-    return fromCharCode.apply(null, arr);
++    return deserializeStrSlow(pos, len, end, isInSourceRegion);
+ ";
+ 
+ /// Decode canonical WTF-8 into a JavaScript string, including lone surrogates.

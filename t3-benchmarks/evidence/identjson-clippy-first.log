@@ -1,0 +1,19 @@
+    Checking oxc_data_structures v0.162.0 (/workspace/lower/crates/oxc_data_structures)
+    Checking oxc_estree v0.162.0 (/workspace/lower/crates/oxc_estree)
+warning: used `assert!` to check that a value is empty
+   --> crates/oxc_estree/src/serialize/mod.rs:343:17
+    |
+343 |                 assert!(pretty.into_string().is_empty());
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#assert_is_empty
+    = note: `-W clippy::assert-is-empty` implied by `-W clippy::pedantic`
+    = help: to override `-W clippy::pedantic` add `#[allow(clippy::assert_is_empty)]`
+help: use `assert_eq!` to show the value on failure
+    |
+343 -                 assert!(pretty.into_string().is_empty());
+343 +                 assert_eq!(pretty.into_string(), "");
+    |
+
+warning: `oxc_estree` (lib test) generated 1 warning (run `cargo clippy --fix --lib -p oxc_estree --tests -- ` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized] target(s) in 0.56s

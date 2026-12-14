@@ -1,0 +1,14 @@
+extjson json 0 head 16160.25
+extjson json 0 extjson 16207.7
+extjson json 1 extjson 12817.28
+extjson json 1 head 13627.21
+extjson json 2 head 15123.56
+extjson json 2 extjson 12501.92
+extjson json 3 extjson 12286.73
+extjson json 3 head 12896.15
+extjson json 4 head 12842.97
+extjson json 4 extjson 13004.36
+extjson json 5 extjson 13425.54
+extjson json 5 head 14340.46
+json head median 13983.83 paired median reduction % 0.0
+json extjson median 12910.82 paired median reduction % 5.33

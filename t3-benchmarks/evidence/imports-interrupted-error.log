@@ -1,0 +1,5 @@
+
+thread '<unnamed>' (41603) panicked at crates/oxc_allocator/src/arena/utils.rs:113:5:
+out of memory
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+group-run.sh: line 3: 41603 Aborted                 node --expose-gc imports.mjs head group > ../runs/imports.log

@@ -1,0 +1,134 @@
+diff --git a/crates/oxc_parser/src/lexer/identifier.rs b/crates/oxc_parser/src/lexer/identifier.rs
+index 20c42fff..e5ed433b 100644
+--- a/crates/oxc_parser/src/lexer/identifier.rs
++++ b/crates/oxc_parser/src/lexer/identifier.rs
+@@ -27,7 +27,74 @@ pub(super) fn is_identifier_start_ascii_byte(byte: u8) -> bool {
+     ASCII_ID_START_TABLE.matches(byte)
+ }
+ 
++/// One bit per byte which is not an ASCII identifier continuation.
++#[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
++#[inline]
++fn identifier_end_mask(chunk: &[u8; 16]) -> u32 {
++    use std::arch::x86_64::{
++        __m128i, _mm_add_epi8, _mm_cmpeq_epi8, _mm_cmpgt_epi8, _mm_loadu_si128, _mm_movemask_epi8,
++        _mm_or_si128, _mm_set1_epi8,
++    };
++
++    // Bias each inclusive lower bound to -128. In wrapping byte arithmetic the
++    // next N values are exactly the signed bytes less than -128 + N.
++    const LETTER_BIAS: i8 = i8::MIN.wrapping_sub(b'a'.cast_signed());
++    const DIGIT_BIAS: i8 = i8::MIN.wrapping_sub(b'0'.cast_signed());
++
++    // SAFETY: SSE2 is enabled at compile time. The unaligned load reads
++    // exactly the 16 bytes of the supplied array.
++    let mask = unsafe {
++        #[expect(clippy::cast_ptr_alignment)]
++        let bytes = _mm_loadu_si128(chunk.as_ptr().cast::<__m128i>());
++        let lower = _mm_or_si128(bytes, _mm_set1_epi8(0x20));
++        let letters = _mm_cmpgt_epi8(
++            _mm_set1_epi8(i8::MIN + 26),
++            _mm_add_epi8(lower, _mm_set1_epi8(LETTER_BIAS)),
++        );
++        let digits = _mm_cmpgt_epi8(
++            _mm_set1_epi8(i8::MIN + 10),
++            _mm_add_epi8(bytes, _mm_set1_epi8(DIGIT_BIAS)),
++        );
++        let dollar = _mm_cmpeq_epi8(bytes, _mm_set1_epi8(b'$'.cast_signed()));
++        let underscore = _mm_cmpeq_epi8(bytes, _mm_set1_epi8(b'_'.cast_signed()));
++        _mm_movemask_epi8(_mm_or_si128(
++            _mm_or_si128(letters, digits),
++            _mm_or_si128(dollar, underscore),
++        ))
++    };
++    mask.cast_unsigned() ^ 0xFFFF
++}
++
+ impl<'a, C: Config> Lexer<'a, C> {
++    /// Consume ASCII continuation bytes, leaving the next byte unconsumed.
++    /// At EOF return a space, which also terminates all three kinds of identifier.
++    #[inline]
++    fn scan_identifier_tail(&mut self, start: SourcePosition<'a>) -> u8 {
++        #[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
++        let start = {
++            let mut pos = start;
++            while let Some(chunk) = self.source.str_from_pos_to_end(pos).as_bytes().first_chunk() {
++                let mask = identifier_end_mask(chunk);
++                if mask != 0 {
++                    let i = mask.trailing_zeros() as usize;
++                    // SAFETY: The mask has only 16 bits and all earlier bytes were
++                    // ASCII. This leaves us at a character boundary within the chunk.
++                    self.source.set_position(unsafe { pos.add(i) });
++                    return chunk[i];
++                }
++                // SAFETY: All 16 bytes exist and are ASCII.
++                pos = unsafe { pos.add(16) };
++            }
++            pos
++        };
++        byte_search! {
++            lexer: self,
++            table: NOT_ASCII_ID_CONTINUE_TABLE,
++            start: start,
++            handle_eof: b' ',
++        }
++    }
++
+     /// Consume an identifier starting with an ASCII byte and return its kind and end position.
+     /// `CHECK_KEYWORD` may be false only for starting bytes that cannot begin a keyword.
+     ///
+@@ -49,20 +116,7 @@ impl<'a, C: Config> Lexer<'a, C> {
+         // SAFETY: Caller guarantees not at EOF, and next byte is ASCII.
+         let after_first = unsafe { start_pos.add(1) };
+ 
+-        // Consume bytes which are part of identifier
+-        let next_byte = byte_search! {
+-            lexer: self,
+-            table: NOT_ASCII_ID_CONTINUE_TABLE,
+-            start: after_first,
+-            handle_eof: {
+-                if CHECK_KEYWORD {
+-                    // SAFETY: The source is at EOF, after the saved identifier start.
+-                    let id = unsafe { self.source.str_from_pos_to_current_unchecked(start_pos) };
+-                    return (keyword::match_keyword(id.as_bytes()), self.source.position());
+-                }
+-                return (Kind::Ident, self.source.position());
+-            },
+-        };
++        let next_byte = self.scan_identifier_tail(after_first);
+ 
+         // Keep decoding and keyword lookup in one cold call so IDT and KWD can both tail-call it.
+         // For IDT the keyword lookup always gives `Kind::Ident`, but skipping it would make the
+@@ -110,14 +164,7 @@ impl<'a, C: Config> Lexer<'a, C> {
+         // SAFETY: Caller guarantees not at EOF, and next byte is ASCII.
+         let after_first = unsafe { start_pos.add(1) };
+ 
+-        // Consume bytes which are part of identifier
+-        let next_byte = byte_search! {
+-            lexer: self,
+-            table: NOT_ASCII_ID_CONTINUE_TABLE,
+-            start: after_first,
+-            // A byte which ends an identifier, so that EOF takes the common path below
+-            handle_eof: b' ',
+-        };
++        let next_byte = self.scan_identifier_tail(after_first);
+ 
+         // Unicode characters and escapes are uncommon. Handle both in one cold call.
+         if !next_byte.is_ascii() || next_byte == b'\\' {
+@@ -328,15 +375,7 @@ impl<'a, C: Config> Lexer<'a, C> {
+         // SAFETY: Not at EOF, so can advance 1 byte without going out of bounds
+         let after_first = unsafe { start_pos.add(1) };
+ 
+-        // Consume bytes which are part of identifier
+-        let next_byte = byte_search! {
+-            lexer: self,
+-            table: NOT_ASCII_ID_CONTINUE_TABLE,
+-            start: after_first,
+-            handle_eof: {
+-                return Kind::PrivateIdentifier;
+-            },
+-        };
++        let next_byte = self.scan_identifier_tail(after_first);
+ 
+         // Found a matching byte.
+         // Either end of identifier found, or a Unicode char, or `\` escape.

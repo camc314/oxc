@@ -1,0 +1,22 @@
+sharedids raw 0 head 1738.86
+sharedids raw 0 sharedids 1767.32
+sharedids raw 1 sharedids 1687.25
+sharedids raw 1 head 1319.8
+sharedids raw 2 head 1397.16
+sharedids raw 2 sharedids 1699.19
+sharedids raw 3 sharedids 1626.96
+sharedids raw 3 head 1876.32
+sharedids raw 4 head 2021.34
+sharedids raw 4 sharedids 1436.9
+sharedids raw 5 sharedids 1548.12
+sharedids raw 5 head 1601.1
+sharedids raw 6 head 1755.37
+sharedids raw 6 sharedids 1494.89
+sharedids raw 7 sharedids 1263.55
+sharedids raw 7 head 1480.53
+sharedids raw 8 head 1430.02
+sharedids raw 8 sharedids 1478.8
+sharedids raw 9 sharedids 1397.68
+sharedids raw 9 head 1492.17
+raw head median 1546.64 paired median reduction % 0.0
+raw sharedids median 1521.51 paired median reduction % 4.82

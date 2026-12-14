@@ -1,0 +1,42 @@
+{
+  "files": 8662,
+  "statements": 163777,
+  "directives": 4,
+  "all": 15285009,
+  "one": 8418824,
+  "strings": 564566,
+  "plain": 554000,
+  "long": 192226,
+  "chars": 9113252,
+  "longChars": 6407603,
+  "max": 17174,
+  "bulk": 15887,
+  "bulkBytes": 521347,
+  "exportsByKind": {
+    "none": {
+      "files": 2820,
+      "entries": 0,
+      "groups": 0
+    },
+    "local": {
+      "files": 5577,
+      "entries": 33341,
+      "groups": 33154
+    },
+    "indirect": {
+      "files": 42,
+      "entries": 276,
+      "groups": 96
+    },
+    "mixed": {
+      "files": 215,
+      "entries": 2609,
+      "groups": 2320
+    },
+    "star": {
+      "files": 8,
+      "entries": 98,
+      "groups": 98
+    }
+  }
+}

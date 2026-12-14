@@ -1,0 +1,28 @@
+radixlimit raw 0 head 1288.3
+radixlimit raw 0 radixlimit 1364.59
+radixlimit raw 1 radixlimit 1686.49
+radixlimit raw 1 head 1543.89
+radixlimit raw 2 head 1466.9
+radixlimit raw 2 radixlimit 1562.89
+radixlimit raw 3 radixlimit 1737.99
+radixlimit raw 3 head 1808.73
+radixlimit raw 4 head 1730.03
+radixlimit raw 4 radixlimit 1662.42
+radixlimit raw 5 radixlimit 1714.28
+radixlimit raw 5 head 1751.54
+raw head median 1636.96 paired median reduction % 0.0
+raw radixlimit median 1674.46 paired median reduction % -1.9
+radixlimit json 0 head 11586.03
+radixlimit json 0 radixlimit 11070.84
+radixlimit json 1 radixlimit 11750.11
+radixlimit json 1 head 10646.57
+radixlimit json 2 head 11812.19
+radixlimit json 2 radixlimit 11108.91
+radixlimit json 3 radixlimit 10681.82
+radixlimit json 3 head 10894.98
+radixlimit json 4 head 12220.3
+radixlimit json 4 radixlimit 11809.38
+radixlimit json 5 radixlimit 11669.35
+radixlimit json 5 head 11763.13
+json head median 11674.58 paired median reduction % 0.0
+json radixlimit median 11389.13 paired median reduction % 2.66

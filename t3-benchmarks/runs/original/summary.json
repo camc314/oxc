@@ -1,0 +1,398 @@
+{
+  "revision": "3e9ce2748b9bccd10cd839a2ccbf1d28728054cd",
+  "files": 8662,
+  "bytes": 94283665,
+  "versions": {
+    "@babel/parser": "8.1.5",
+    "@sveltejs/acorn-typescript": "1.0.13",
+    "@swc-next/parser": "0.10.0",
+    "@swc/core": "1.16.30",
+    "acorn": "8.19.0",
+    "oxc-parser": "0.162.0",
+    "yuku": "0.30.1"
+  },
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "rows": [
+    {
+      "name": "yuku",
+      "passed": 8662,
+      "median": {
+        "round": 4,
+        "totalMs": 1933.080377,
+        "path": "passes/4-4.json",
+        "statements": 163777,
+        "failedFiles": []
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 4135.178744999999,
+          "path": "passes/4-1.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 2,
+          "totalMs": 1506.987724,
+          "path": "passes/4-2.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 3,
+          "totalMs": 2229.913688,
+          "path": "passes/4-3.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 4,
+          "totalMs": 1933.080377,
+          "path": "passes/4-4.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 5,
+          "totalMs": 1722.28703,
+          "path": "passes/4-5.json",
+          "statements": 163777,
+          "failedFiles": []
+        }
+      ]
+    },
+    {
+      "name": "@swc-next/parser",
+      "passed": 8662,
+      "median": {
+        "round": 3,
+        "totalMs": 2560.144013,
+        "path": "passes/3-3.json",
+        "statements": 163777,
+        "failedFiles": []
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 3444.066506,
+          "path": "passes/3-1.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 2,
+          "totalMs": 2141.252373,
+          "path": "passes/3-2.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 3,
+          "totalMs": 2560.144013,
+          "path": "passes/3-3.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 4,
+          "totalMs": 2868.615844,
+          "path": "passes/3-4.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 5,
+          "totalMs": 2367.393016,
+          "path": "passes/3-5.json",
+          "statements": 163777,
+          "failedFiles": []
+        }
+      ]
+    },
+    {
+      "name": "oxc-parser (raw transfer)",
+      "passed": 8662,
+      "median": {
+        "round": 1,
+        "totalMs": 2923.3470610000004,
+        "path": "passes/6-1.json",
+        "statements": 163777,
+        "failedFiles": []
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 2923.3470610000004,
+          "path": "passes/6-1.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 2,
+          "totalMs": 2467.904144,
+          "path": "passes/6-2.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 3,
+          "totalMs": 2749.051402,
+          "path": "passes/6-3.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 4,
+          "totalMs": 2990.541193,
+          "path": "passes/6-4.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 5,
+          "totalMs": 3627.1697099999997,
+          "path": "passes/6-5.json",
+          "statements": 163777,
+          "failedFiles": []
+        }
+      ]
+    },
+    {
+      "name": "@babel/parser",
+      "passed": 8662,
+      "median": {
+        "round": 2,
+        "totalMs": 10132.983732,
+        "path": "passes/1-2.json",
+        "statements": 163773,
+        "failedFiles": []
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 7320.8403450000005,
+          "path": "passes/1-1.json",
+          "statements": 163773,
+          "failedFiles": []
+        },
+        {
+          "round": 2,
+          "totalMs": 10132.983732,
+          "path": "passes/1-2.json",
+          "statements": 163773,
+          "failedFiles": []
+        },
+        {
+          "round": 3,
+          "totalMs": 10671.993341,
+          "path": "passes/1-3.json",
+          "statements": 163773,
+          "failedFiles": []
+        },
+        {
+          "round": 4,
+          "totalMs": 9429.479121999999,
+          "path": "passes/1-4.json",
+          "statements": 163773,
+          "failedFiles": []
+        },
+        {
+          "round": 5,
+          "totalMs": 10847.587087,
+          "path": "passes/1-5.json",
+          "statements": 163773,
+          "failedFiles": []
+        }
+      ]
+    },
+    {
+      "name": "oxc-parser",
+      "passed": 8662,
+      "median": {
+        "round": 3,
+        "totalMs": 13599.576579,
+        "path": "passes/5-3.json",
+        "statements": 163777,
+        "failedFiles": []
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 13904.457437000001,
+          "path": "passes/5-1.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 2,
+          "totalMs": 10555.285794,
+          "path": "passes/5-2.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 3,
+          "totalMs": 13599.576579,
+          "path": "passes/5-3.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 4,
+          "totalMs": 16469.599546999998,
+          "path": "passes/5-4.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 5,
+          "totalMs": 12252.517388,
+          "path": "passes/5-5.json",
+          "statements": 163777,
+          "failedFiles": []
+        }
+      ]
+    },
+    {
+      "name": "@swc/core",
+      "passed": 8662,
+      "median": {
+        "round": 5,
+        "totalMs": 16215.046733000001,
+        "path": "passes/2-5.json",
+        "statements": 163777,
+        "failedFiles": []
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 17568.853841,
+          "path": "passes/2-1.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 2,
+          "totalMs": 16012.586736000001,
+          "path": "passes/2-2.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 3,
+          "totalMs": 16991.366572,
+          "path": "passes/2-3.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 4,
+          "totalMs": 15815.813243,
+          "path": "passes/2-4.json",
+          "statements": 163777,
+          "failedFiles": []
+        },
+        {
+          "round": 5,
+          "totalMs": 16215.046733000001,
+          "path": "passes/2-5.json",
+          "statements": 163777,
+          "failedFiles": []
+        }
+      ]
+    },
+    {
+      "name": "acorn",
+      "passed": 8656,
+      "median": {
+        "round": 3,
+        "totalMs": 31958.299867,
+        "path": "passes/0-3.json",
+        "statements": 163529,
+        "failedFiles": [
+          519,
+          628,
+          629,
+          1471,
+          1634,
+          7949
+        ]
+      },
+      "runs": [
+        {
+          "round": 1,
+          "totalMs": 26477.700298,
+          "path": "passes/0-1.json",
+          "statements": 163529,
+          "failedFiles": [
+            519,
+            628,
+            629,
+            1471,
+            1634,
+            7949
+          ]
+        },
+        {
+          "round": 2,
+          "totalMs": 29065.504241000002,
+          "path": "passes/0-2.json",
+          "statements": 163529,
+          "failedFiles": [
+            519,
+            628,
+            629,
+            1471,
+            1634,
+            7949
+          ]
+        },
+        {
+          "round": 3,
+          "totalMs": 31958.299867,
+          "path": "passes/0-3.json",
+          "statements": 163529,
+          "failedFiles": [
+            519,
+            628,
+            629,
+            1471,
+            1634,
+            7949
+          ]
+        },
+        {
+          "round": 4,
+          "totalMs": 35674.730445,
+          "path": "passes/0-4.json",
+          "statements": 163529,
+          "failedFiles": [
+            519,
+            628,
+            629,
+            1471,
+            1634,
+            7949
+          ]
+        },
+        {
+          "round": 5,
+          "totalMs": 42441.940937,
+          "path": "passes/0-5.json",
+          "statements": 163529,
+          "failedFiles": [
+            519,
+            628,
+            629,
+            1471,
+            1634,
+            7949
+          ]
+        }
+      ]
+    }
+  ]
+}

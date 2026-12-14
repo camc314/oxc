@@ -1,0 +1,105 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/lower/napi/parser
+
+ ✓ test/parse-raw.test.ts (179603 tests) 242958ms
+   ✓ test262 (47645)
+     ✓ language/white-space/S7.2_A2.1_T2.js 300ms
+     ✓ language/white-space/S7.2_A2.5_T2.js 302ms
+     ✓ language/identifiers/start-unicode-15.0.0.js 304ms
+     ✓ language/identifiers/start-unicode-15.1.0-class-escaped.js 310ms
+     ✓ language/identifiers/start-unicode-15.1.0-class.js 314ms
+     ✓ language/identifiers/start-unicode-15.1.0-escaped.js 317ms
+     ✓ language/identifiers/start-unicode-16.0.0-class.js 417ms
+     ✓ language/identifiers/start-unicode-16.0.0-escaped.js 458ms
+     ✓ language/identifiers/start-unicode-16.0.0.js 490ms
+     ✓ language/identifiers/start-unicode-17.0.0.js 307ms
+     ✓ language/identifiers/start-unicode-5.2.0-class-escaped.js 341ms
+     ✓ language/expressions/class/elements/async-gen-private-method-static/yield-star-next-then-non-callable-undefined-fulfillpromise.js 384ms
+     ✓ language/expressions/class/elements/async-gen-private-method-static/yield-star-next-then-returns-abrupt.js 384ms
+     ✓ language/expressions/class/elements/async-gen-private-method-static/yield-star-sync-next.js 396ms
+   ✓ range & parent test262 (47645)
+     ✓ language/identifiers/start-unicode-15.1.0.js 489ms
+     ✓ language/identifiers/start-unicode-16.0.0-class-escaped.js 371ms
+     ✓ language/identifiers/start-unicode-17.0.0-class-escaped.js 338ms
+     ✓ language/expressions/class/elements/async-gen-private-method-static/yield-star-next-then-non-callable-string-fulfillpromise.js 392ms
+   ✓ lazy test262 (47645)
+     ✓ language/statements/function/dstr/ary-ptrn-rest-id-elision.js 303ms
+     ✓ language/identifiers/start-unicode-10.0.0.js 351ms
+     ✓ language/identifiers/start-unicode-11.0.0-class-escaped.js 359ms
+     ✓ language/identifiers/start-unicode-11.0.0-class.js 363ms
+     ✓ language/identifiers/start-unicode-11.0.0-escaped.js 366ms
+   ✓ TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeAndMemberIdentity/objectTypesIdentityWithGenericCallSignaturesOptionalParams.ts.md 391ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeAndMemberIdentity/objectTypesIdentityWithGenericCallSignaturesOptionalParams2.ts.md 398ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeAndMemberIdentity/objectTypesIdentityWithGenericCallSignaturesOptionalParams3.ts.md 400ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeAndMemberIdentity/objectTypesIdentityWithGenericConstructSignaturesDifferingByConstraints.ts.md 316ms
+   ✓ range & parent TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/conformance/types/members/duplicateStringIndexers.ts.md 337ms
+     ✓ tsc/testdata/tests/cases/conformance/types/members/indexSignatures1.ts.md 383ms
+     ✓ tsc/testdata/tests/cases/conformance/types/members/objectTypeHidingMembersOfExtendedObject.ts.md 315ms
+     ✓ tsc/testdata/tests/cases/conformance/types/members/objectTypeHidingMembersOfObject.ts.md 305ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/VariableStatements/usingDeclarations/usingDeclarationsWithLegacyClassDecorators.2.ts.md 336ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/VariableStatements/usingDeclarations/usingDeclarationsWithLegacyClassDecorators.3.ts.md 378ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/VariableStatements/usingDeclarations/usingDeclarationsWithLegacyClassDecorators.4.ts.md 379ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/VariableStatements/usingDeclarations/usingDeclarationsWithLegacyClassDecorators.5.ts.md 381ms
+     ✓ tsc/testdata/tests/cases/conformance/parser/ecmascript5/VariableDeclarations/parserVariableDeclaration1.ts.md 306ms
+     ✓ tsc/testdata/tests/cases/conformance/parser/ecmascript5/VariableDeclarations/parserVariableDeclaration10.ts.md 307ms
+   ✓ lazy TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithFunctionTypedArguments5.ts.md 2918ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithGenericSignatureArguments.ts.md 2696ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithGenericSignatureArguments2.ts.md 2697ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithGenericSignatureArguments3.ts.md 2435ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectLiteralArgs.ts.md 1173ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgs.ts.md 1127ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgs2.ts.md 1128ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgsAndConstraints.ts.md 987ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgsAndConstraints3.ts.md 2273ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgsAndConstraints4.ts.md 2172ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgsAndConstraints5.ts.md 2171ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/typeInference/genericCallWithObjectTypeArgsAndIndexers.ts.md 1991ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/for-ofStatements/ES5For-ofTypeCheck13.ts.md 432ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/for-ofStatements/ES5For-ofTypeCheck14.ts.md 443ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/for-ofStatements/ES5For-ofTypeCheck2.ts.md 441ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/for-ofStatements/ES5For-ofTypeCheck3.ts.md 441ms
+     ✓ tsc/testdata/tests/cases/conformance/statements/for-ofStatements/ES5For-ofTypeCheck4.ts.md 393ms
+     ✓ tsc/testdata/tests/cases/conformance/classes/members/privateNames/privateNameEnum.ts.md 305ms
+     ✓ tsc/testdata/tests/cases/conformance/classes/members/privateNames/privateNameField.ts.md 304ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 1617ms
+     ✓ target/App.tsx 1840ms
+     ✓ target/RadixUIAdoptionSection.jsx 1843ms
+     ✓ target/pdf.mjs 2114ms
+     ✓ target/antd.js 4505ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 382ms
+     ✓ target/App.tsx 430ms
+     ✓ target/RadixUIAdoptionSection.jsx 431ms
+     ✓ target/pdf.mjs 572ms
+     ✓ target/antd.js 1542ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 899ms
+     ✓ target/App.tsx 1001ms
+     ✓ target/RadixUIAdoptionSection.jsx 1001ms
+     ✓ target/pdf.mjs 1182ms
+     ✓ target/antd.js 3161ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 4273ms
+       ✓ target/App.tsx 313ms
+       ✓ target/pdf.mjs 2751ms
+       ✓ target/antd.js 2773ms
+     ✓ does not exhaust memory when called huge number of times in succession 418ms
+
+ Test Files  1 passed (1)
+      Tests  179603 passed (179603)
+   Start at  07:17:29
+   Duration  268.19s (tests 95%, import 5%)
+

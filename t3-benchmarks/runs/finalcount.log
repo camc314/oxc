@@ -1,0 +1,36 @@
+finalcount raw 0 tokenmain 3873.1
+finalcount raw 0 tokenarray 2796.29
+finalcount raw 0 tokenmemberonly 3411.85
+finalcount raw 0 tokenmembers 2726.39
+finalcount raw 1 tokenmembers 3286.68
+finalcount raw 1 tokenmemberonly 4039.71
+finalcount raw 1 tokenarray 2711.14
+finalcount raw 1 tokenmain 3140.71
+finalcount raw 2 tokenarray 3484.31
+finalcount raw 2 tokenmemberonly 3502.14
+finalcount raw 2 tokenmembers 2890.89
+finalcount raw 2 tokenmain 3948.13
+finalcount raw 3 tokenmain 2955.25
+finalcount raw 3 tokenmembers 2869.53
+finalcount raw 3 tokenmemberonly 2831.48
+finalcount raw 3 tokenarray 3711.52
+finalcount raw 4 tokenmemberonly 3321.71
+finalcount raw 4 tokenmembers 2516.0
+finalcount raw 4 tokenmain 3138.49
+finalcount raw 4 tokenarray 3187.16
+finalcount raw 5 tokenarray 2616.32
+finalcount raw 5 tokenmain 2932.58
+finalcount raw 5 tokenmembers 2629.56
+finalcount raw 5 tokenmemberonly 2761.3
+finalcount raw 6 tokenmembers 2692.7
+finalcount raw 6 tokenmain 3022.38
+finalcount raw 6 tokenarray 2210.05
+finalcount raw 6 tokenmemberonly 2805.11
+finalcount raw 7 tokenmemberonly 3134.37
+finalcount raw 7 tokenarray 4063.01
+finalcount raw 7 tokenmain 4304.96
+finalcount raw 7 tokenmembers 3537.18
+raw tokenmain median 3139.6 paired median reduction % 0.0
+raw tokenarray median 2991.72 paired median reduction % 11.27
+raw tokenmemberonly median 3228.04 paired median reduction % 6.51
+raw tokenmembers median 2797.96 paired median reduction % 14.37

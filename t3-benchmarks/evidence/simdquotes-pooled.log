@@ -1,0 +1,4 @@
+simdquotes raw 20 1708.59 1703.166 0.317 -0.368 10
+simdquotes native-cpu 32 627.986 634.604 -1.054 3.986 25
+simdquotes native-elapsed 32 627.133 638.695 -1.844 3.458 22
+runs/rust-simdquotes.log simdquotes 16 433.75 404.447 6.756 6.714 11

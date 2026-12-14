@@ -1,0 +1,402 @@
+From aece77ac870910fb7b89c39f363fd35e542e7e07 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 05:27:46 +0000
+Subject: [PATCH] perf(parser): skip four ASCII bytes per raw prefix check
+
+A non-ASCII file still has an initial region whose Rust byte offsets
+match JS string indices. Align the search to a four-byte boundary,
+then check the high bits of four bytes at a time through the existing
+Int32Array view. Finish with the original scalar check. The word test
+is byte-order independent. The ASCII-only fast path stays unchanged.
+Regenerate all eight parser readers and the linter from oxc_ast_tools.
+
+1278 of the 8662 T3 inputs have non-ASCII bytes. Their initial ASCII
+prefixes total 12062395 bytes, including 10913964 bytes from 664 files
+with prefixes of at least 4 KiB. This targets late non-ASCII input.
+
+The full raw digest matched f6bebcc9 with 80 additional probes.
+2176 parser comparisons with Unicode, malformed input, parent and range
+options passed. All nine readers have the identical helper. Tested it on
+38024 cases, lengths 0..96, every alignment and every first high byte.
+All 458494 instrumented loads stayed inside the specified region.
+Formatting, Clippy, the AST tools test and all 239753 parser binding
+tests passed with raw, lazy, range and token coverage enabled.
+
+Node 24.22.3 Linux x64. For a leading block comment followed by a
+declaration, reuse the native buffer and measure full JS decoding.
+Alternate for 16 pairs in each order. Median microseconds per call.
+
+  late, 16            0.45 ->    0.45   14/32
+  late, 4,096         3.43 ->    1.95   31/32
+  late, 65,536       50.81 ->   27.43   32/32
+  late, 524,288     543.96 ->  348.88   30/32
+  early, 4,096        0.30 ->    0.29   19/32
+  early, 65,536       2.20 ->    2.19   17/32
+  early, 524,288    222.68 ->  229.31   15/32
+  ascii, 4,096        0.13 ->    0.12   21/32
+  ascii, 65,536       0.17 ->    0.17   22/32
+  ascii, 524,288      0.20 ->    0.19   23/32
+
+Full T3 corpus with two opposite starting orders. Median times in ms,
+paired median reduction and wins against main:
+
+  Fresh full raw      1811.31 -> 1563.04   -0.19%  6/12
+  Same-buffer CPU      595.93 ->  635.11   -6.98%  5/12
+  Same-buffer elapsed  625.51 ->  601.56   -0.19%  5/12
+
+The fresh medians exaggerate any benefit. The trial won 2/6 in the
+first order and 4/6 in the second. Treat this as a focused improvement
+for decoding sources with a long ASCII prefix and late Unicode. Early
+Unicode at 512 KiB slowed by 2.98%. No general raw speedup established.
+
+Restricting to the 664 real files with at least a 4 KiB prefix, same
+buffer decode elapsed fell 166.86 -> 165.63 ms (10/16 wins, 3.42%
+paired). CPU rose 175.77 -> 183.05 ms (8/16, 0.53% paired reduction).
+Real AST work leaves much less time in this scan than the stress test.
+---
+ apps/oxlint/src-js/generated/deserialize.js       | 15 +++++++++++----
+ napi/parser/src-js/generated/deserialize/js.js    | 15 +++++++++++----
+ .../src-js/generated/deserialize/js_parent.js     | 15 +++++++++++----
+ .../src-js/generated/deserialize/js_range.js      | 15 +++++++++++----
+ .../generated/deserialize/js_range_parent.js      | 15 +++++++++++----
+ napi/parser/src-js/generated/deserialize/ts.js    | 15 +++++++++++----
+ .../src-js/generated/deserialize/ts_parent.js     | 15 +++++++++++----
+ .../src-js/generated/deserialize/ts_range.js      | 15 +++++++++++----
+ .../generated/deserialize/ts_range_parent.js      | 15 +++++++++++----
+ tasks/ast_tools/src/generators/raw_transfer.rs    | 15 ++++++++++++---
+ 10 files changed, 111 insertions(+), 39 deletions(-)
+
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..30da4c56 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -47,10 +47,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -58,6 +56,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..56c2f6ad 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -38,10 +38,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -49,6 +47,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..373d88b3 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -39,10 +39,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -50,6 +48,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..74b7d140 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -38,10 +38,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -49,6 +47,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..09ecaefd 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -39,10 +39,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -50,6 +48,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..c770f223 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -38,10 +38,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -49,6 +47,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..e3e89531 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -39,10 +39,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -50,6 +48,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..9a941762 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -38,10 +38,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -49,6 +47,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..a1b53a7f 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -39,10 +39,8 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+     firstNonAsciiPos = sourceStartPos + sourceByteLen;
+     sourceTextLatin = sourceText;
+   } else {
+-    let i = sourceStartPos,
+-      sourceEndPos = sourceStartPos + sourceByteLen;
+-    for (; i < sourceEndPos && uint8[i] < 128; i++);
+-    firstNonAsciiPos = i;
++    let sourceEndPos = sourceStartPos + sourceByteLen;
++    firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+     sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+   }
+   let data = deserialize(int32[536870892]);
+@@ -50,6 +48,15 @@ function deserializeWith(buffer, sourceTextInput, sourceStartPosInput, sourceByt
+   return data;
+ }
+ 
++function findFirstNonAscii(i, end) {
++  // Align to the Int32Array view without reading outside the source.
++  for (; i < end && i & 3; i++) if (uint8[i] >= 128) return i;
++  // The high bit is clear in every byte of an ASCII word, in either byte order.
++  for (; i + 4 <= end && !(int32[i >> 2] & 0x80808080); i += 4);
++  for (; i < end && uint8[i] < 128; i++);
++  return i;
++}
++
+ export function resetBuffer() {
+   // Clear buffer and source text strings to allow them to be garbage collected
+   uint8 = int32 = float64 = sourceText = sourceTextLatin = void 0;
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..7ecb4d45 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -214,10 +214,8 @@ fn generate_deserializers(
+                 firstNonAsciiPos = sourceStartPos + sourceByteLen;
+                 sourceTextLatin = sourceText;
+             }} else {{
+-                let i = sourceStartPos;
+                 const sourceEndPos = sourceStartPos + sourceByteLen;
+-                for (; i < sourceEndPos && uint8[i] < 128; i++);
+-                firstNonAsciiPos = i;
++                firstNonAsciiPos = findFirstNonAscii(sourceStartPos, sourceEndPos);
+ 
+                 sourceTextLatin = latin1Slice.call(uint8, sourceStartPos, sourceEndPos);
+             }}
+@@ -227,6 +225,17 @@ fn generate_deserializers(
+             return data;
+         }}
+ 
++        function findFirstNonAscii(i, end) {{
++            // Align to the Int32Array view without reading outside the source.
++            for (; i < end && (i & 3) !== 0; i++) {{
++                if (uint8[i] >= 128) return i;
++            }}
++            // The high bit is clear in every byte of an ASCII word, in either byte order.
++            for (; i + 4 <= end && (int32[i >> 2] & 0x80808080) === 0; i += 4);
++            for (; i < end && uint8[i] < 128; i++);
++            return i;
++        }}
++
+         export function resetBuffer() {{
+             // Clear buffer and source text strings to allow them to be garbage collected
+             uint8 = int32 = float64 = sourceText = sourceTextLatin = undefined;
+-- 
+2.56.1
+

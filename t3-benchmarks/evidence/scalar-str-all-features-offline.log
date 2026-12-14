@@ -1,0 +1,4 @@
+error: failed to download `dyn-clone v1.0.20`
+
+Caused by:
+  attempting to make an HTTP request, but --offline was specified

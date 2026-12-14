@@ -1,0 +1,7 @@
+runs/rust-idscan.log idscan 16 569.21 535.765 5.876 0.733 9
+runs/rust-idscan-back.log idscan 16 559.004 450.207 19.463 8.201 11
+runs/rust-idscan-pooled.log idscan 32 559.004 482.615 13.665 6.865 20
+idscan raw 20 1957.222 2028.352 -3.634 -1.227 9
+idscan native-cpu 32 666.208 656.83 1.408 1.577 20
+idscan native-elapsed 32 675.469 652.972 3.331 3.16 23
+idscan head raw 20 9 -25.78 -13.90 -1.23 3.87 25.72

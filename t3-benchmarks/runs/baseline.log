@@ -1,0 +1,24 @@
+baseline raw 0 npm 2872.44
+baseline raw 0 head 1357.44
+baseline raw 1 head 1442.94
+baseline raw 1 npm 2529.0
+baseline raw 2 npm 2145.18
+baseline raw 2 head 1404.69
+baseline raw 3 head 1300.67
+baseline raw 3 npm 2503.97
+baseline raw 4 npm 2398.11
+baseline raw 4 head 1553.69
+raw npm median 2503.97 paired median reduction % 0.0
+raw head median 1404.69 paired median reduction % 42.94
+baseline json 0 npm 11026.61
+baseline json 0 head 10432.57
+baseline json 1 head 10454.94
+baseline json 1 npm 10654.99
+baseline json 2 npm 11366.09
+baseline json 2 head 11516.23
+baseline json 3 head 11899.47
+baseline json 3 npm 10960.55
+baseline json 4 npm 10022.29
+baseline json 4 head 10788.2
+json npm median 10960.55 paired median reduction % 0.0
+json head median 10788.2 paired median reduction % -1.32

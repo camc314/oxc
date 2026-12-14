@@ -1,0 +1,14 @@
+scalar json 0 head 10669.97
+scalar json 0 scalar 11335.41
+scalar json 1 scalar 13513.19
+scalar json 1 head 13996.52
+scalar json 2 head 15375.22
+scalar json 2 scalar 11973.85
+scalar json 3 scalar 11879.33
+scalar json 3 head 11689.53
+scalar json 4 head 12325.33
+scalar json 4 scalar 12918.11
+scalar json 5 scalar 11766.78
+scalar json 5 head 12783.5
+json head median 12554.42 paired median reduction % 0.0
+json scalar median 11926.59 paired median reduction % 0.91

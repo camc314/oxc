@@ -1,0 +1,571 @@
+From c616660cb464d1ec2376664388224cd6654129df Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 03:18:23 +0000
+Subject: [PATCH] perf(parser): share identical raw identifier deserializers
+
+Compare the complete generated struct bodies before minifying the raw
+transfer JS. Where they are identical, use an alias of the first
+function, preserving existing references. IdentifierName,
+IdentifierReference, BindingIdentifier and LabelIdentifier have the
+same reader in every current variant. This avoids making V8 compile
+four copies and collect separate feedback for them. Each call still
+creates a fresh object and any mutable child arrays.
+
+Use the exact f6bebcc9 release library for both JS trees and alternate
+versions over the 8662-file T3 corpus. Repeat with the opposite starting
+order. The 12-pass raw batch CPU medians were 1147.64 -> 1104.80 and
+1286.23 -> 1247.00 ms, 19/24 wins with a 1.99% paired median reduction.
+Elapsed time won 18/24 (1.72% paired). Decode an identical buffer in
+both variants for each file and the paired CPU reduction was 2.50%,
+15/24 wins. Limit the speed claim to warmed-up raw transfer.
+
+Fresh process medians were 1529.17 -> 1524.33 ms across 20 pairs,
+9 wins with a 0.83% paired slowdown. The repeat reversed the first
+positive result. No evidence of a consistent cold-start advantage.
+
+The full digest matched including 80 extra probes. Re-expanding each
+alias recovered byte-identical sources for all eight parser readers and
+the linter reader, saving 5865 source bytes. Generator formatting,
+Clippy and tests passed.
+An additional 160 synchronous and asynchronous raw AST checks matched
+with every combination of JS or TS fields, ranges and parent links.
+---
+ apps/oxlint/src-js/generated/deserialize.js   | 53 ++-----------------
+ .../parser/src-js/generated/deserialize/js.js | 29 ++--------
+ .../src-js/generated/deserialize/js_parent.js | 32 ++---------
+ .../src-js/generated/deserialize/js_range.js  | 35 ++----------
+ .../generated/deserialize/js_range_parent.js  | 38 ++-----------
+ .../parser/src-js/generated/deserialize/ts.js | 38 ++-----------
+ .../src-js/generated/deserialize/ts_parent.js | 41 ++------------
+ .../src-js/generated/deserialize/ts_range.js  | 44 ++-------------
+ .../generated/deserialize/ts_range_parent.js  | 47 ++--------------
+ .../ast_tools/src/generators/raw_transfer.rs  | 33 +++++++++---
+ 10 files changed, 52 insertions(+), 338 deletions(-)
+
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..7f6d07f8 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -213,56 +213,9 @@ function deserializeIdentifierName(pos) {
+   );
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  let node$0, start, end;
+-  return (
+-    (node$0 = Object.create(NodeProto)),
+-    (node$0.type = "Identifier"),
+-    (node$0.decorators = []),
+-    (node$0.name = deserializeStr(pos + 16)),
+-    (node$0.optional = false),
+-    (node$0.typeAnnotation = null),
+-    (node$0.start = start = int32[pos >> 2]),
+-    (node$0.end = end = int32[(pos >> 2) + 1]),
+-    (node$0.range = [start, end]),
+-    (node$0.parent = parent),
+-    node$0
+-  );
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  let node$0, start, end;
+-  return (
+-    (node$0 = Object.create(NodeProto)),
+-    (node$0.type = "Identifier"),
+-    (node$0.decorators = []),
+-    (node$0.name = deserializeStr(pos + 16)),
+-    (node$0.optional = false),
+-    (node$0.typeAnnotation = null),
+-    (node$0.start = start = int32[pos >> 2]),
+-    (node$0.end = end = int32[(pos >> 2) + 1]),
+-    (node$0.range = [start, end]),
+-    (node$0.parent = parent),
+-    node$0
+-  );
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  let node$0, start, end;
+-  return (
+-    (node$0 = Object.create(NodeProto)),
+-    (node$0.type = "Identifier"),
+-    (node$0.decorators = []),
+-    (node$0.name = deserializeStr(pos + 16)),
+-    (node$0.optional = false),
+-    (node$0.typeAnnotation = null),
+-    (node$0.start = start = int32[pos >> 2]),
+-    (node$0.end = end = int32[(pos >> 2) + 1]),
+-    (node$0.range = [start, end]),
+-    (node$0.parent = parent),
+-    node$0
+-  );
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   let node$0, start, end;
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..fd765125 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -188,32 +188,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   return {
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..8bee308f 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -193,35 +193,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-    parent,
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-    parent,
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-    parent,
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   return {
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..28328f86 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -194,38 +194,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   let start, end;
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..d6c560d8 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -199,41 +199,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-    parent,
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-    parent,
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    name: deserializeStr(pos + 16),
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-    parent,
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   let start, end;
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..7648aa24 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -191,41 +191,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   return {
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..425553f0 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -196,44 +196,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-    parent,
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-    parent,
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: int32[pos >> 2],
+-    end: int32[(pos >> 2) + 1],
+-    parent,
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   return {
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..6b26637e 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -197,47 +197,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   let start, end;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..5cc83fae 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -202,50 +202,9 @@ function deserializeIdentifierName(pos) {
+   };
+ }
+ 
+-function deserializeIdentifierReference(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-    parent,
+-  };
+-}
+-
+-function deserializeBindingIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-    parent,
+-  };
+-}
+-
+-function deserializeLabelIdentifier(pos) {
+-  let start, end;
+-  return {
+-    type: "Identifier",
+-    decorators: [],
+-    name: deserializeStr(pos + 16),
+-    optional: false,
+-    typeAnnotation: null,
+-    start: (start = int32[pos >> 2]),
+-    end: (end = int32[(pos >> 2) + 1]),
+-    range: [start, end],
+-    parent,
+-  };
+-}
++const deserializeIdentifierReference = deserializeIdentifierName,
++  deserializeBindingIdentifier = deserializeIdentifierName,
++  deserializeLabelIdentifier = deserializeIdentifierName;
+ 
+ function deserializeThisExpression(pos) {
+   let start, end;
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..17abf748 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -6,7 +6,7 @@ use cow_utils::CowUtils;
+ use lazy_regex::{Captures, Lazy, Regex, lazy_regex, regex::Replacer};
+ use proc_macro2::TokenStream;
+ use quote::quote;
+-use rustc_hash::FxHashSet;
++use rustc_hash::{FxHashMap, FxHashSet};
+ 
+ use oxc_allocator::{Allocator, ArenaBox, ArenaVec, GetAllocator, ReplaceWith};
+ use oxc_ast::{
+@@ -289,10 +289,18 @@ fn generate_deserializers(
+         }
+     }
+ 
++    let mut struct_bodies = FxHashMap::default();
+     for type_def in &schema.types {
+         match type_def {
+             TypeDef::Struct(struct_def) => {
+-                generate_struct(struct_def, &mut code, span_type_id, estree_derive_id, schema);
++                generate_struct(
++                    struct_def,
++                    &mut code,
++                    &mut struct_bodies,
++                    span_type_id,
++                    estree_derive_id,
++                    schema,
++                );
+             }
+             TypeDef::Enum(enum_def) => {
+                 generate_enum(enum_def, &mut code, estree_derive_id, schema);
+@@ -419,6 +427,7 @@ enum DeserializerType {
+ fn generate_struct(
+     struct_def: &StructDef,
+     code: &mut String,
++    struct_bodies: &mut FxHashMap<String, String>,
+     span_type_id: TypeId,
+     estree_derive_id: DeriveId,
+     schema: &Schema,
+@@ -558,12 +567,20 @@ fn generate_struct(
+         )
+     });
+ 
+-    #[rustfmt::skip]
+-    write_it!(code, "
+-        function {fn_name}(pos) {{
+-            {body}
+-        }}
+-    ");
++    // Several identifier types have the same field layout. Share the JS
++    // function only if the entire generated body matches, including offsets
++    // and the code for optional features such as parent links.
++    if let Some(existing) = struct_bodies.get(&body) {
++        write_it!(code, "const {fn_name} = {existing};");
++    } else {
++        #[rustfmt::skip]
++        write_it!(code, "
++            function {fn_name}(pos) {{
++                {body}
++            }}
++        ");
++        struct_bodies.insert(body, fn_name);
++    }
+ }
+ 
+ struct StructDeserializerGenerator<'s> {
+-- 
+2.56.1
+

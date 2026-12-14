@@ -1,0 +1,123 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling siphasher v1.0.3
+   Compiling phf_shared v0.14.0
+   Compiling syn v3.0.5
+   Compiling zmij_ecma v1.0.23
+   Compiling itoa v1.0.18
+   Compiling allocator-api2 v0.2.21
+   Compiling rustversion v1.0.22
+   Compiling oxc_data_structures v0.162.0 (/workspace/vectors/crates/oxc_data_structures)
+   Compiling oxc_estree v0.162.0 (/workspace/vectors/crates/oxc_estree)
+   Compiling hashbrown v0.17.1
+   Compiling phf v0.14.0
+   Compiling zmij v1.0.21
+   Compiling rustc-hash v2.1.3
+   Compiling fastrand v2.4.1
+   Compiling phf_generator v0.14.0
+   Compiling castaway v0.2.4
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.4
+   Compiling static_assertions v1.1.0
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling oxc_ast_macros v0.162.0 (/workspace/vectors/crates/oxc_ast_macros)
+   Compiling unicode-width v0.2.2
+   Compiling cow-utils v0.1.3
+   Compiling unicode-linebreak v0.1.5
+   Compiling smawk v0.3.3
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling textwrap v0.16.2
+   Compiling bitflags v2.13.1
+   Compiling phf_macros v0.14.0
+   Compiling percent-encoding v2.3.2
+   Compiling nonmax v0.5.5
+   Compiling unicode-id-start v1.4.0
+   Compiling bytecount v0.6.9
+   Compiling unicode-segmentation v1.13.3
+   Compiling oxc_allocator v0.162.0 (/workspace/vectors/crates/oxc_allocator)
+   Compiling compact_str v0.10.0
+   Compiling smallvec v1.16.0
+   Compiling oxc_span v0.162.0 (/workspace/vectors/crates/oxc_span)
+   Compiling oxc_index v5.0.1
+   Compiling oxc_str v0.162.0 (/workspace/vectors/crates/oxc_str)
+   Compiling oxc_diagnostics v0.162.0 (/workspace/vectors/crates/oxc_diagnostics)
+   Compiling oxc_syntax v0.162.0 (/workspace/vectors/crates/oxc_syntax)
+   Compiling num-integer v0.1.46
+   Compiling num-bigint v0.5.1
+   Compiling oxc_regular_expression v0.162.0 (/workspace/vectors/crates/oxc_regular_expression)
+   Compiling seq-macro v0.3.6
+   Compiling simdutf8 v0.1.5
+   Compiling oxc_ast v0.162.0 (/workspace/vectors/crates/oxc_ast)
+   Compiling oxc_ast_visit v0.162.0 (/workspace/vectors/crates/oxc_ast_visit)
+   Compiling oxc_ecmascript v0.162.0 (/workspace/vectors/crates/oxc_ecmascript)
+   Compiling oxc_parser v0.162.0 (/workspace/vectors/crates/oxc_parser)
+   Compiling t3estree v0.1.0 (/workspace/estbench)
+    Finished `release` profile [optimized] target(s) in 53.34s
+   Compiling oxc_data_structures v0.162.0 (/workspace/spans/crates/oxc_data_structures)
+   Compiling oxc_ast_macros v0.162.0 (/workspace/spans/crates/oxc_ast_macros)
+   Compiling oxc_estree v0.162.0 (/workspace/spans/crates/oxc_estree)
+   Compiling oxc_allocator v0.162.0 (/workspace/spans/crates/oxc_allocator)
+   Compiling oxc_span v0.162.0 (/workspace/spans/crates/oxc_span)
+   Compiling oxc_str v0.162.0 (/workspace/spans/crates/oxc_str)
+   Compiling oxc_diagnostics v0.162.0 (/workspace/spans/crates/oxc_diagnostics)
+   Compiling oxc_syntax v0.162.0 (/workspace/spans/crates/oxc_syntax)
+   Compiling oxc_regular_expression v0.162.0 (/workspace/spans/crates/oxc_regular_expression)
+   Compiling oxc_ast v0.162.0 (/workspace/spans/crates/oxc_ast)
+   Compiling oxc_ast_visit v0.162.0 (/workspace/spans/crates/oxc_ast_visit)
+   Compiling oxc_ecmascript v0.162.0 (/workspace/spans/crates/oxc_ecmascript)
+   Compiling oxc_parser v0.162.0 (/workspace/spans/crates/oxc_parser)
+   Compiling t3estree v0.1.0 (/workspace/estbench)
+    Finished `release` profile [optimized] target(s) in 52.60s
+vectors false 912.214343 1251033389
+vectors true 1445.351729 1498854290
+vectors false 1023.979497 1251033389
+vectors true 1388.208277 1498854290
+vectors false 1045.0994799999999 1251033389
+vectors true 1121.924475 1498854290
+spans false 857.264678 1251033389
+spans true 874.53106 1498854290
+spans false 785.0957539999999 1251033389
+spans true 1256.4679720000001 1498854290
+spans false 797.883526 1251033389
+spans true 962.7608439999999 1498854290
+spans false 861.1961849999999 1251033389
+spans true 861.153037 1498854290
+spans false 780.7447960000001 1251033389
+spans true 988.458558 1498854290
+spans false 819.082622 1251033389
+spans true 897.210091 1498854290
+vectors false 1185.7391189999998 1251033389
+vectors true 1539.464501 1498854290
+vectors false 1198.333206 1251033389
+vectors true 1086.7487680000002 1498854290
+vectors false 964.269476 1251033389
+vectors true 1371.787204 1498854290
+vectors false 1201.606237 1251033389
+vectors true 1142.925368 1498854290
+vectors false 913.196104 1251033389
+vectors true 1069.133033 1498854290
+vectors false 1122.4190649999998 1251033389
+vectors true 1044.4895350000002 1498854290
+spans false 928.417457 1251033389
+spans true 1254.287068 1498854290
+spans false 774.629856 1251033389
+spans true 984.371507 1498854290
+spans false 891.637799 1251033389
+spans true 931.9417490000001 1498854290
+spans false 763.936614 1251033389
+spans true 870.9744430000001 1498854290
+spans false 818.8457649999999 1251033389
+spans true 864.541483 1498854290
+spans false 789.492838 1251033389
+spans true 894.011607 1498854290
+vectors false 894.436184 1251033389
+vectors true 1040.954202 1498854290
+vectors false 947.5366819999999 1251033389
+vectors true 1170.960405 1498854290
+vectors false 1001.176512 1251033389
+vectors true 1087.731221 1498854290

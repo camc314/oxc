@@ -1,0 +1,10 @@
+walk-normal raw 0 tokenmain 3108.44
+walk-normal raw 0 tokenarray 3250.15
+walk-normal raw 1 tokenarray 3325.39
+walk-normal raw 1 tokenmain 3042.7
+walk-normal raw 2 tokenmain 2751.2
+walk-normal raw 2 tokenarray 2710.63
+walk-normal raw 3 tokenarray 2419.0
+walk-normal raw 3 tokenmain 2969.57
+raw tokenmain median 3006.14 paired median reduction % 0.0
+raw tokenarray median 2980.39 paired median reduction % -1.54

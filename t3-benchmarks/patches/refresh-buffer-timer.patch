@@ -1,0 +1,82 @@
+From 54f4a485ddb1a6cbcd655d390f142b17238a1cf1 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 00:01:13 +0000
+Subject: [PATCH] perf(parser): refresh the raw buffer cache timer on
+ synchronous reuse
+
+An event-loop timeout cannot run during a synchronous parse. Leave the
+existing unref'ed timer scheduled and refresh its deadline on return.
+Keep cancellation at async checkout. A checked-out buffer is absent
+from the cache, including when a lazy AST outlives the timeout.
+
+On Node 24.22.3 x64 the median for 100,000 prepareRaw/return pairs on
+a 25-character source went from 25.038 to 16.340 ms (16 alternating
+samples, 15 wins). A spy saw one timer and 999 refreshes for 1,000
+synchronous calls, then a new timer after simulated expiry. Concurrent
+async parses still returned the correct independent values.
+
+The effect on an entire parse is small. For the 8,662-file T3 corpus
+at 3e9ce274, 8 fresh raw passes per build had essentially tied medians
+of 1512.68 and 1512.55 ms. Alternating 64-file batches for 12 passes
+gave median main-thread CPU of 1099.76 vs 1081.17 ms, 9 wins, and
+elapsed medians of 1101.47 vs 1098.39 ms. The initial small-file
+improvement did not repeat in a shared-process check.
+
+Full output matched f6bebcc9 for all files and 80 extra probes.
+120061/120062 raw and lazy Vitest cases passed on the first run.
+The antd fixture exceeded 5s and all three matching cases passed on
+rerun with a 30s timeout. oxfmt passed. Refresh reuses the original
+timer's async context, which may extend its lifetime in busy services.
+---
+ napi/parser/src-js/raw-transfer/common.js | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/napi/parser/src-js/raw-transfer/common.js b/napi/parser/src-js/raw-transfer/common.js
+index 01c445a7..8636aa50 100644
+--- a/napi/parser/src-js/raw-transfer/common.js
++++ b/napi/parser/src-js/raw-transfer/common.js
+@@ -39,7 +39,7 @@ if (!rawTransferSupported()) {
+  * @returns {Object} - The return value of `convert`
+  */
+ export function parseSyncRawImpl(filename, sourceText, options, convert) {
+-  const { buffer, sourceStartPos, sourceByteLen } = prepareRaw(sourceText);
++  const { buffer, sourceStartPos, sourceByteLen } = prepareRaw(sourceText, true);
+   parseRawSyncBinding(filename, buffer.buffer, sourceStartPos, sourceByteLen, options);
+   return convert(buffer, sourceText, sourceStartPos, sourceByteLen, options);
+ }
+@@ -184,15 +184,17 @@ const textEncoder = new TextEncoder();
+  * Get a buffer (from cache if possible), and copy source text into it.
+  *
+  * @param {string} sourceText - Source text of file
++ * @param {boolean} sync - Whether the caller is parsing synchronously
+  * @returns {Object} - Object of form `{ buffer, sourceStartPos, sourceByteLen }`.
+  *   - `buffer`: `Uint8Array` containing the AST in raw form.
+  *   - `sourceStartPos`: Position of first byte of source text in buffer
+  *   - `sourceByteLen`: Length of source text in UTF-8 bytes
+  *     (which may not be equal to `sourceText.length` if source contains non-ASCII characters).
+  */
+-export function prepareRaw(sourceText) {
+-  // Cancel timeout for clearing buffers
+-  if (clearBuffersTimeout !== null) {
++export function prepareRaw(sourceText, sync = false) {
++  // A timer cannot fire during a synchronous parse. Keep it so we can refresh it
++  // when returning the buffer, instead of allocating a timer for every file.
++  if (!sync && clearBuffersTimeout !== null) {
+     clearTimeout(clearBuffersTimeout);
+     clearBuffersTimeout = null;
+   }
+@@ -258,7 +260,10 @@ export function isJsAst(buffer) {
+ export function returnBufferToCache(buffer) {
+   buffers.push(buffer);
+ 
+-  if (clearBuffersTimeout !== null) clearTimeout(clearBuffersTimeout);
++  if (clearBuffersTimeout !== null) {
++    clearBuffersTimeout.refresh();
++    return;
++  }
+   clearBuffersTimeout = setTimeout(clearBuffersCache, CLEAR_BUFFERS_TIMEOUT);
+   clearBuffersTimeout.unref();
+ }
+-- 
+2.56.1
+

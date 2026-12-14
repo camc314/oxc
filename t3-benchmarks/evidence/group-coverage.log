@@ -1,0 +1,6 @@
+   Compiling oxc_parser v0.162.0 (/workspace/oxc/crates/oxc_parser)
+   Compiling oxc v0.162.0 (/workspace/oxc/crates/oxc)
+   Compiling oxc_estree_tokens v0.162.0 (/workspace/oxc/crates/oxc_estree_tokens)
+   Compiling oxc_napi v0.162.0 (/workspace/oxc/crates/oxc_napi)
+   Compiling oxc_parser_napi v0.162.0 (/workspace/oxc/napi/parser)
+    Finished `coverage` profile [optimized] target(s) in 31.36s

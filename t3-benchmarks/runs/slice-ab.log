@@ -1,0 +1,22 @@
+slice raw 0 head 1341.24
+slice raw 0 slice 1293.44
+slice raw 1 slice 1358.02
+slice raw 1 head 1393.04
+slice raw 2 head 1277.06
+slice raw 2 slice 1256.39
+slice raw 3 slice 1416.41
+slice raw 3 head 1253.76
+slice raw 4 head 1305.35
+slice raw 4 slice 1671.35
+slice raw 5 slice 1526.32
+slice raw 5 head 1594.38
+slice raw 6 head 1642.87
+slice raw 6 slice 1435.59
+slice raw 7 slice 1362.74
+slice raw 7 head 1372.6
+slice raw 8 head 1361.2
+slice raw 8 slice 1266.25
+slice raw 9 slice 1415.5
+slice raw 9 head 1485.33
+raw head median 1366.9 paired median reduction % 0.0
+raw slice median 1389.12 paired median reduction % 3.04

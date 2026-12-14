@@ -1,0 +1,50 @@
+diff --git a/crates/oxc_parser/src/lexer/string.rs b/crates/oxc_parser/src/lexer/string.rs
+index d8f60866..9f44a5ad 100644
+--- a/crates/oxc_parser/src/lexer/string.rs
++++ b/crates/oxc_parser/src/lexer/string.rs
+@@ -6,7 +6,7 @@ use crate::{config::LexerConfig as Config, diagnostics};
+ 
+ use super::{
+     FinishTokenMode, Kind, Lexer, SourcePosition, Span, Token, cold_branch,
+-    search::{SafeByteMatchTable, byte_search, safe_byte_match_table},
++    search::{SafeByteMatchTable, safe_byte_match_table},
+ };
+ 
+ const MIN_ESCAPED_STR_LEN: usize = 16;
+@@ -17,7 +17,7 @@ static DOUBLE_QUOTE_STRING_END_TABLE: SafeByteMatchTable =
+ static SINGLE_QUOTE_STRING_END_TABLE: SafeByteMatchTable =
+     safe_byte_match_table!(|b| matches!(b, b'\'' | b'\r' | b'\n' | b'\\'));
+ 
+-/// Find the next quote, escape, or line break after an escape sequence.
++/// Find the next quote, escape, or line break within a quoted string.
+ #[inline(always)]
+ fn find_string_chunk_end<const DELIMITER: u8>(
+     bytes: &[u8],
+@@ -87,14 +87,19 @@ macro_rules! handle_plain_string_literal {
+         // SAFETY: Caller guarantees byte at `$pos` is ASCII, so safe to advance past it.
+         let after_opening_quote = $pos.add(1);
+ 
+-        // Consume bytes which are part of string
+-        let next_byte = byte_search! {
+-            lexer: $lexer,
+-            table: $table,
+-            start: after_opening_quote,
+-            // `$table` does not match 0, so the search only produces it at EOF
+-            handle_eof: 0,
+-        };
++        // Use the same short prefix and bulk search as the chunks after escapes.
++        let remaining = $lexer.source.str_from_pos_to_end(after_opening_quote).as_bytes();
++        let next_byte =
++            if let Some(offset) = find_string_chunk_end::<$delimiter>(remaining, &$table) {
++                // SAFETY: The search returns an in-bounds ASCII byte, so this position
++                // is on a UTF-8 boundary, even if the prefix ended inside a character.
++                $lexer.source.set_position(after_opening_quote.add(offset));
++                remaining[offset]
++            } else {
++                $lexer.source.advance_to_end();
++                // The table does not match zero. Use it as the EOF sentinel.
++                0
++            };
+ 
+         if next_byte == $delimiter {
+             // SAFETY: Macro user guarantees delimiter is ASCII, so consuming it cannot move

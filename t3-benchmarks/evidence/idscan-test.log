@@ -1,0 +1,196 @@
+   Compiling oxc_data_structures v0.162.0 (/workspace/idscan/crates/oxc_data_structures)
+   Compiling oxc_ast_macros v0.162.0 (/workspace/idscan/crates/oxc_ast_macros)
+   Compiling oxc_estree v0.162.0 (/workspace/idscan/crates/oxc_estree)
+   Compiling oxc_allocator v0.162.0 (/workspace/idscan/crates/oxc_allocator)
+   Compiling oxc_span v0.162.0 (/workspace/idscan/crates/oxc_span)
+   Compiling oxc_str v0.162.0 (/workspace/idscan/crates/oxc_str)
+   Compiling oxc_diagnostics v0.162.0 (/workspace/idscan/crates/oxc_diagnostics)
+   Compiling oxc_syntax v0.162.0 (/workspace/idscan/crates/oxc_syntax)
+   Compiling oxc_regular_expression v0.162.0 (/workspace/idscan/crates/oxc_regular_expression)
+   Compiling oxc_ast v0.162.0 (/workspace/idscan/crates/oxc_ast)
+   Compiling oxc_ast_visit v0.162.0 (/workspace/idscan/crates/oxc_ast_visit)
+   Compiling oxc_ecmascript v0.162.0 (/workspace/idscan/crates/oxc_ecmascript)
+   Compiling oxc_parser v0.162.0 (/workspace/idscan/crates/oxc_parser)
+    Finished `test` profile [unoptimized] target(s) in 35.07s
+     Running unittests src/lib.rs (/workspace/oxc/target/debug/build/oxc_parser/2449160098df8b7c/out/oxc_parser-2449160098df8b7c)
+
+running 129 tests
+test js::module::test::test_type_from_js_file ... ok
+test js::module::test::test_parse_import_declaration ... ok
+test lexer::identifier::test::identifier_mask_matches_table_in_every_lane ... ok
+test lexer::number::test::test_decimal_separators_rounding_and_buffer_boundary ... ok
+test lexer::number::test::test_float_precision ... ok
+test lexer::number::test::test_int_precision ... ok
+test lexer::number::test::test_large_number_of_leading_zeros ... ok
+test lexer::number::test::test_nondecimal_rounding ... ok
+test lexer::number::test::test_parse_int_no_sep ... ok
+test lexer::number::test::test_parse_int_with_sep ... ok
+test lexer::number::test::test_decimal ... ok
+test lexer::template::test::template_literal_linebreaks ... ok
+test lexer::token::test::default_token_values ... ok
+test lexer::token::test::new_token ... ok
+test lexer::token::test::pending_token_trivia_state ... ok
+test lexer::trivia_builder::test::annotation_comments_track_application_independently ... ok
+test lexer::trivia_builder::test::block_comment_line_terminators ... ok
+test lexer::trivia_builder::test::comment_attachments ... ok
+test lexer::trivia_builder::test::comment_attachments2 ... ok
+test lexer::trivia_builder::test::comment_attachments3 ... ok
+test lexer::trivia_builder::test::comment_parsing ... ok
+test lexer::trivia_builder::test::comments_around_binary_operands_attach_to_their_adjacent_tokens ... ok
+test lexer::trivia_builder::test::html_close_comments_after_irregular_line_terminators_are_leading ... ok
+test lexer::trivia_builder::test::html_comment_content ... ok
+test lexer::trivia_builder::test::infix_comment_attachment_respects_line_and_unary_boundaries ... ok
+test lexer::trivia_builder::test::leading_comments_after_colon ... ok
+test lexer::trivia_builder::test::leading_comments_after_eq ... ok
+test lexer::trivia_builder::test::leading_comments_after_left_parenthesis ... ok
+test lexer::number::test::test_nondecimal_rounding_extremes ... ok
+test lexer::trivia_builder::test::legal_comment_after_code_is_attached_to_next_token ... ok
+test lexer::trivia_builder::test::no_side_effects_block_comment_after_code_is_attached_to_next_token ... ok
+test lexer::trivia_builder::test::multiple_pure_comments_applied ... ok
+test lexer::trivia_builder::test::legal_line_comment_after_code_is_attached_to_next_token ... ok
+test lexer::trivia_builder::test::no_side_effects_comments_not_applied ... ok
+test lexer::trivia_builder::test::no_side_effects_comment_applied ... ok
+test lexer::trivia_builder::test::no_side_effects_line_comment_after_code_is_attached_to_next_token ... ok
+test lexer::trivia_builder::test::property_key_comment_after_code_is_attached_to_next_literal ... ok
+test lexer::trivia_builder::test::pure_comment_applied_after_lookahead ... ok
+test lexer::trivia_builder::test::pure_comment_applied ... ok
+test lexer::trivia_builder::test::pure_comment_applied_on_member_chain ... ok
+test lexer::trivia_builder::test::trailing_comment_attachment_survives_arrow_lookahead ... ok
+test modifiers::tests::accessibility_multiple_accessibility_modifiers ... ok
+test modifiers::tests::accessibility_non_accessibility_modifiers ... ok
+test modifiers::tests::accessibility_none ... ok
+test modifiers::tests::accessibility_single ... ok
+test lexer::trivia_builder::test::pure_comments_not_applied ... ok
+test modifiers::tests::accessibility_with_other_modifiers ... ok
+test module_record::module_record_tests::dynamic_imports ... ok
+test module_record::module_record_tests::export_default_abstract_class ... ok
+test module_record::module_record_tests::export_declaration ... ok
+test module_record::module_record_tests::export_default_declaration ... ok
+test module_record::module_record_tests::export_default_expression ... ok
+test module_record::module_record_tests::export_default_function_expression ... ok
+test module_record::module_record_tests::export_default_interface ... ok
+test module_record::module_record_tests::export_named_default ... ok
+test module_record::module_record_tests::export_star ... ok
+test module_record::module_record_tests::export_star_as_namespace ... ok
+test module_record::module_record_tests::import_default ... ok
+test module_record::module_record_tests::import_meta ... ok
+test module_record::module_record_tests::import_namespace ... ok
+test module_record::module_record_tests::import_specifier_alias ... ok
+test module_record::module_record_tests::import_without_binding ... ok
+test module_record::module_record_tests::indirect_export_entries ... ok
+test module_record::module_record_tests::mixed_export_entries_preserve_source_order ... ok
+test module_record::module_record_tests::named_exports ... ok
+test module_record::module_record_tests::named_exports_alias ... ok
+test module_record::module_record_tests::named_exports_alias_from ... ok
+test module_record::module_record_tests::named_exports_from ... ok
+test module_record::module_record_tests::reexport_imported_default ... ok
+test module_record::module_record_tests::reexported_import_preserves_type_only_flags ... ok
+test module_record::module_record_tests::import_specifier ... ok
+test module_record::module_record_tests::reexported_namespace_is_indirect ... ok
+test source::tests::from_bytes ... ok
+test source::tests::from_raw_parts ... ok
+test source::tests::from_str ... ok
+test source::tests::from_strs ... ok
+test source::tests::into_raw_parts ... ok
+test source::tests::into_str ... ok
+test source::tests::is_all_whitespace ... ok
+test source::tests::parse_section_records_valid_utf8 ... ok
+test source::tests::read_from_file ... ok
+test source::tests::read_from_file_errors ... ok
+test source::tests::read_from_file_infers_source_type ... ok
+test source::tests::read_from_file_with_source_type ... ok
+test source::tests::read_from_reader ... ok
+test lexer::trivia_builder::test::pure_block_comment_after_code_is_attached_to_next_token ... ok
+test source::tests::read_from_reader_grows_in_place ... ok
+test source::tests::set_source_type ... ok
+test source::tests::read_from_reader_errors ... ok
+test source::tests::with_section_nested - should panic ... ok
+test test::asserted_exponentiation_preserve_parens ... ok
+test test::binary_file ... ok
+test test::directives ... ok
+test test::flow_error ... ok
+test test::hashbang ... ok
+test test::identifier_continuation_pure_annotations ... ok
+test test::memory_leak ... ok
+test test::comments ... ok
+test test::parenthesized_for_in_of_pattern ... ok
+test test::parenthesized_instantiation_expression ... ok
+test test::parenthesized_label ... ok
+test source::tests::as_str ... ok
+test test::parse_expression_rejects_trailing_tokens ... ok
+test test::parse_expression_smoke_test ... ok
+test test::parse_program_smoke_test ... ok
+test test::parser_new_does_not_copy_source_text ... ok
+test test::parenthesized_nested_assignment_target ... ok
+test test::simple_arrow_no_side_effects_annotations ... ok
+test test::parser_options_and_config ... ok
+test test::source_from_bytes_parse ... ok
+test test::source_from_bytes_parse_expression ... ok
+test test::source_parse_expression ... ok
+test test::source_parse ... ok
+test test::source_parse_section ... ok
+test test::source_parse_section_end_out_of_bounds - should panic ... ok
+test test::source_parse_section_bounds ... ok
+test test::source_parse_section_overlap - should panic ... ok
+test test::source_parse_section_start_after_end - should panic ... ok
+test test::source_parse_section_utf8 ... ok
+test test::surrogate_halves_join_across_escape_forms ... ok
+test test::template_raw_normalizes_line_terminators ... ok
+test test::tokens_after_unambiguous_await_reparse ... ok
+test test::tokens_when_lexing_ends_in_error ... ok
+test test::ts_module_declaration ... ok
+test test::tokens_when_template_substitution_fails ... ok
+test test::unambiguous ... ok
+test test::v8_intrinsics ... ok
+test lexer::number::test::test_nondecimal_rounding_boundaries ... ok
+test test::overlong_source ... ok
+
+test result: ok. 129 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.55s
+
+     Running tests/node_ids.rs (/workspace/oxc/target/debug/build/oxc_parser/c97da02a11b6d494/out/node_ids-c97da02a11b6d494)
+
+running 7 tests
+test expression_parser_assigns_nonzero_ids ... ok
+test assigns_ids_to_recovered_nodes ... ok
+test each_parse_starts_a_new_id_sequence ... ok
+test ids_survive_speculation_and_cover_grammar ... ok
+test ids_survive_unambiguous_await_reparsing ... ok
+test assigns_ids_in_all_parser_configs ... ok
+test fatal_errors_return_only_the_root_node ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests oxc_parser
+
+running 20 tests
+test crates/oxc_parser/src/lexer/byte_handlers.rs - lexer::byte_handlers::ascii_byte_handler (line 421) ... ignored
+test crates/oxc_parser/src/lexer/byte_handlers.rs - lexer::byte_handlers::ascii_byte_handler (line 430) ... ignored
+test crates/oxc_parser/src/lexer/search.rs - lexer::search::SafeByteMatchTable (line 41) ... ignored
+test crates/oxc_parser/src/lexer/search.rs - lexer::search::byte_search (line 156) ... ignored
+test crates/oxc_parser/src/lexer/search.rs - lexer::search::byte_search (line 185) ... ignored
+test crates/oxc_parser/src/lexer/search.rs - lexer::search::byte_search (line 211) ... ignored
+test crates/oxc_parser/src/lexer/search.rs - lexer::search::safe_byte_match_table (line 118) ... ignored
+test crates/oxc_parser/src/lexer/source.rs - lexer::source::LexerSource<'a>::next_byte (line 505) ... ignored
+test crates/oxc_parser/src/lexer/token.rs - lexer::token::Token::read_bool (line 342) ... ignored
+test crates/oxc_parser/src/lib.rs - (line 15) ... ignored
+test crates/oxc_parser/src/lib.rs - (line 216) ... ignored
+test crates/oxc_parser/src/lib.rs - Source<'a>::parse_expression (line 649) ... ok
+test crates/oxc_parser/src/modifiers.rs - modifiers::modifier_kinds::ModifierKinds::intersection (line 361) ... ignored
+test crates/oxc_parser/src/lib.rs - Source<'a>::parse (line 417) ... ok
+test crates/oxc_parser/src/lib.rs - Parser<'a,C>::parse_expression (line 386) ... ok
+test crates/oxc_parser/src/source/mod.rs - source::Source<'a>::from_strs (line 141) ... ok
+test crates/oxc_parser/src/lib.rs - Source<'a>::parse_section (line 548) ... ok
+test crates/oxc_parser/src/source/mod.rs - source::Source (line 59) ... ok
+test crates/oxc_parser/src/source/mod.rs - source::Source<'a>::set_source_type (line 343) ... ok
+test crates/oxc_parser/src/source/reader.rs - source::reader::Source<'a>::read_from_reader (line 96) ... ok
+
+test result: ok. 8 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test crates/oxc_parser/src/lib.rs - (line 139) ... ignored
+test crates/oxc_parser/src/lib.rs - (line 40) ... ignored
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.60s; merged doctests compilation took 0.59s

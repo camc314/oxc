@@ -1,0 +1,18 @@
+confirm json 0 edges 12040.56
+confirm json 0 head 11312.34
+confirm json 1 head 11023.33
+confirm json 1 edges 10912.8
+confirm json 2 edges 14085.27
+confirm json 2 head 11210.04
+confirm json 3 head 11869.9
+confirm json 3 edges 11495.85
+confirm json 4 edges 10756.21
+confirm json 4 head 10503.63
+confirm json 5 head 10717.89
+confirm json 5 edges 11248.56
+confirm json 6 edges 11064.44
+confirm json 6 head 10738.24
+confirm json 7 head 11879.73
+confirm json 7 edges 11464.75
+json edges median 11356.66 paired median reduction % 0.0
+json head median 11116.69 paired median reduction % 2.65

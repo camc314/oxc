@@ -1,0 +1,79 @@
+From 738674d9bccd89c8869b7c3b2ccf95ade371fd3a Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 00:23:15 +0000
+Subject: [PATCH] perf(parser): write UTF-8 directly into the cached raw
+ transfer buffer
+
+Create a Buffer view over the fixed external ArrayBuffer once. Write
+the string directly at the existing source offset instead of creating
+a fresh Uint8Array and TextEncoder result on each call. Retain the
+1 GiB bound, committed-memory check and lexer padding. Every UTF-16
+code unit needs at most three UTF-8 bytes, including replacements
+for lone surrogates. A pair needs four bytes total, within that bound.
+
+On Linux x64, Node 24.22.3 and T3 Code 3e9ce274, 24 alternating
+prepareRaw/return passes over all 94,283,665 source bytes improved
+median time from 35.887 to 32.030 ms (20/24 wins). Checked bytes
+against TextEncoder for empty strings, NULs, non-BMP characters, lone
+surrogates and a long three-byte input.
+
+For 12 warmed, 64-file alternating batches, full raw median thread CPU
+went 1157.47 -> 1131.61 ms and elapsed 1169.10 -> 1150.12 ms. The
+fresh-process benchmark was mixed, with medians 1480.36 -> 1521.07 ms
+and a 0.28% median paired improvement over eight runs. Treat this as
+a source-copy win. It does not establish a full-parse speedup.
+
+All 120062 raw and lazy Vitest tests passed with the tokens build.
+The release raw output digest matched f6bebcc9 on all 8662 corpus
+files and 80 probes. oxfmt passed. Only Node on Linux was measured.
+---
+ napi/parser/src-js/raw-transfer/common.js | 12 +++++-------
+ 1 file changed, 5 insertions(+), 7 deletions(-)
+
+diff --git a/napi/parser/src-js/raw-transfer/common.js b/napi/parser/src-js/raw-transfer/common.js
+index 01c445a7..37a56473 100644
+--- a/napi/parser/src-js/raw-transfer/common.js
++++ b/napi/parser/src-js/raw-transfer/common.js
+@@ -178,8 +178,6 @@ const buffers = [],
+   oldBuffers = [];
+ let clearBuffersTimeout = null;
+ 
+-const textEncoder = new TextEncoder();
+-
+ /**
+  * Get a buffer (from cache if possible), and copy source text into it.
+  *
+@@ -216,7 +214,7 @@ export function prepareRaw(sourceText) {
+   // (a source which consists entirely of 3-byte UTF-8 characters).
+   // We can't predict how many bytes will be needed exactly in advance of encoding, so we reserve
+   // the maximum theoretically possible number of bytes required.
+-  // `TextEncoder` cannot write into a `Uint8Array` larger than 1 GiB, so size is capped at 1 GiB.
++  // Keep the 1 GiB source limit.
+   // Leave `SOURCE_PADDING` bytes free after the source text. Rust side writes zero padding there,
+   // which the lexer relies on.
+   const maxSourceByteLen = sourceText.length * 3;
+@@ -230,9 +228,9 @@ export function prepareRaw(sourceText) {
+   const committedStartPos = buffer.committedStartView[0];
+   if (sourceStartPos < committedStartPos) commitBuffer(buffer.buffer, sourceStartPos);
+ 
+-  const sourceBuffer = new Uint8Array(buffer.buffer, sourceStartPos, maxSourceByteLen);
+-  const { read, written: sourceByteLen } = textEncoder.encodeInto(sourceText, sourceBuffer);
+-  if (read !== sourceText.length) throw new Error("Failed to write source text into buffer");
++  // The cached Buffer already covers the source region, so no per-file view is needed.
++  // The three-byte bound above guarantees enough room even for lone surrogates.
++  const sourceByteLen = buffer.write(sourceText, sourceStartPos, maxSourceByteLen, "utf8");
+ 
+   return { buffer, sourceStartPos, sourceByteLen };
+ }
+@@ -299,7 +297,7 @@ function clearBuffersCache() {
+  */
+ function createBuffer() {
+   const arrayBuffer = createBufferBinding();
+-  const buffer = new Uint8Array(arrayBuffer, 0, BUFFER_SIZE);
++  const buffer = Buffer.from(arrayBuffer, 0, BUFFER_SIZE);
+   buffer.int32 = new Int32Array(arrayBuffer, 0, BUFFER_SIZE / 4);
+   buffer.float64 = new Float64Array(arrayBuffer, 0, BUFFER_SIZE / 8);
+   buffer.committedStartView = new Int32Array(arrayBuffer, COMMITTED_START_POINTER_POS, 1);
+-- 
+2.56.1
+

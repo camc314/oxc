@@ -1,0 +1,21 @@
+tokenchar raw 0 tokenmain 2648.77
+tokenchar raw 0 tokenarray 2153.55
+tokenchar raw 0 tokenchar 2573.16
+tokenchar raw 1 tokenchar 2057.11
+tokenchar raw 1 tokenarray 2346.55
+tokenchar raw 1 tokenmain 2294.09
+tokenchar raw 2 tokenarray 2276.61
+tokenchar raw 2 tokenchar 2224.38
+tokenchar raw 2 tokenmain 2445.27
+tokenchar raw 3 tokenmain 2567.58
+tokenchar raw 3 tokenchar 2180.12
+tokenchar raw 3 tokenarray 2391.54
+tokenchar raw 4 tokenchar 2318.12
+tokenchar raw 4 tokenmain 2212.96
+tokenchar raw 4 tokenarray 2262.51
+tokenchar raw 5 tokenarray 2383.93
+tokenchar raw 5 tokenmain 2388.72
+tokenchar raw 5 tokenchar 2310.75
+raw tokenmain median 2417.0 paired median reduction % 0.0
+raw tokenarray median 2311.58 paired median reduction % 3.53
+raw tokenchar median 2267.57 paired median reduction % 6.15

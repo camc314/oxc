@@ -1,0 +1,9 @@
+1956df80f85610eff708828adeab26826d7068e9b1ed4cc9ee3607fd2c60ee87  apps/oxlint/src-js/generated/deserialize.js
+0cddbb42cb5ec9384b99e7889dfea3ac72b81e9fa32cbd3dcdedec8052b467b0  napi/parser/src-js/generated/deserialize/js.js
+c0a8ea277b090d8cbf1ce56efe1194374ef1fea93a9c99b6d2a445f0462ab54c  napi/parser/src-js/generated/deserialize/js_parent.js
+9091c3297ab319d1cd3febcaab8482cb068f7997587f758b4bbef9a939d1269c  napi/parser/src-js/generated/deserialize/js_range.js
+8323e3b99f67a94e380e7de21153210f55212329fe026e6020626f31ef3489d6  napi/parser/src-js/generated/deserialize/js_range_parent.js
+b1ee336916e1e1e50c37d219980c2e89d37430dd694653f669c84577e8f9bc88  napi/parser/src-js/generated/deserialize/ts.js
+5965b75180c9afc194bec187f61bdc45febb4885307862c1fa1e16e8e4f03851  napi/parser/src-js/generated/deserialize/ts_parent.js
+f84b6065bade1620e38c7f061831cf66b997bfd7216a2e81b0dd00c37d940de6  napi/parser/src-js/generated/deserialize/ts_range.js
+ba6a2caa8abe12b2d99cde511ae03231520fb2e657fe0c6130faa4349914a4ef  napi/parser/src-js/generated/deserialize/ts_range_parent.js

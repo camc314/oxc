@@ -1,0 +1,37 @@
+   Compiling oxc_data_structures v0.162.0 (/workspace/encoding/crates/oxc_data_structures)
+   Compiling oxc_estree v0.162.0 (/workspace/encoding/crates/oxc_estree)
+    Finished `test` profile [unoptimized] target(s) in 0.69s
+     Running unittests src/lib.rs (/workspace/oxc/target/debug/build/oxc_estree/00f75c7fb074f248/out/oxc_estree-00f75c7fb074f248)
+
+running 28 tests
+test serialize::blanket::tests::serialize_cow ... ok
+test serialize::blanket::tests::serialize_mut_ref ... ok
+test serialize::blanket::tests::serialize_option ... ok
+test serialize::blanket::tests::serialize_ref ... ok
+test serialize::primitives::tests::serialize_bool ... ok
+test serialize::primitives::tests::serialize_f64 ... ok
+test serialize::primitives::tests::serialize_i128 ... ok
+test serialize::primitives::tests::serialize_i16 ... ok
+test serialize::primitives::tests::serialize_i32 ... ok
+test serialize::primitives::tests::serialize_i64 ... ok
+test serialize::primitives::tests::serialize_i8 ... ok
+test serialize::primitives::tests::serialize_isize ... ok
+test serialize::primitives::tests::serialize_u128 ... ok
+test serialize::primitives::tests::serialize_u16 ... ok
+test serialize::primitives::tests::serialize_u32 ... ok
+test serialize::primitives::tests::serialize_u64 ... ok
+test serialize::primitives::tests::serialize_u8 ... ok
+test serialize::primitives::tests::serialize_unit ... ok
+test serialize::primitives::tests::serialize_usize ... ok
+test serialize::sequences::tests::serialize_sequence ... ok
+test serialize::strings::tests::serialize_json_safe_string ... ok
+test serialize::strings::tests::serialize_lone_surrogates_string ... ok
+test serialize::strings::tests::serialize_string ... ok
+test serialize::strings::tests::serialize_string_slice ... ok
+test serialize::structs::tests::serialize_flattened_struct ... ok
+test serialize::structs::tests::serialize_struct ... ok
+test serialize::structs::tests::serialize_struct_with_or_without_ts ... ok
+test serialize::structs::tests::serialize_struct_with_type ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

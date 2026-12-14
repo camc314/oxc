@@ -1,0 +1,71 @@
+    Checking serde v1.0.229
+    Checking oxc_data_structures v0.162.0 (/workspace/encoding/crates/oxc_data_structures)
+    Checking phf_shared v0.14.0
+   Compiling oxc_ast_macros v0.162.0 (/workspace/encoding/crates/oxc_ast_macros)
+    Checking compact_str v0.10.0
+    Checking oxc_estree v0.162.0 (/workspace/encoding/crates/oxc_estree)
+    Checking oxc_allocator v0.162.0 (/workspace/encoding/crates/oxc_allocator)
+    Checking phf v0.14.0
+    Checking oxc_index v5.0.1
+    Checking thiserror v2.0.20
+    Checking smallvec v1.16.0
+    Checking cobs v0.3.0
+    Checking adler2 v2.0.1
+    Checking miniz_oxide v0.9.1
+    Checking postcard v1.1.3
+    Checking crossbeam-utils v0.8.21
+    Checking oxc-browserslist v5.0.1
+    Checking oxc_span v0.162.0 (/workspace/encoding/crates/oxc_span)
+    Checking aho-corasick v1.1.4
+    Checking unicode-ident v1.0.24
+    Checking oxc_str v0.162.0 (/workspace/encoding/crates/oxc_str)
+    Checking oxc_diagnostics v0.162.0 (/workspace/encoding/crates/oxc_diagnostics)
+    Checking oxc_syntax v0.162.0 (/workspace/encoding/crates/oxc_syntax)
+    Checking regex-syntax v0.8.11
+    Checking oxc_regular_expression v0.162.0 (/workspace/encoding/crates/oxc_regular_expression)
+    Checking oxc_compat v0.162.0 (/workspace/encoding/crates/oxc_compat)
+    Checking proc-macro2 v1.0.107
+    Checking oxc_ast v0.162.0 (/workspace/encoding/crates/oxc_ast)
+    Checking crossbeam-epoch v0.9.20
+    Checking outref v0.5.2
+    Checking vsimd v0.8.0
+    Checking regex-automata v0.4.18
+    Checking base64-simd v0.8.0
+    Checking crossbeam-deque v0.8.6
+    Checking serde_json v1.0.157
+    Checking quote v1.0.47
+    Checking once_cell v1.21.4
+    Checking winnow v1.0.3
+    Checking regex v1.13.1
+    Checking fastrand v2.4.1
+    Checking json-escape-simd v3.1.0
+    Checking is_ci v1.2.0
+    Checking lazy-regex v3.6.1
+    Checking supports-color v3.0.2
+    Checking oxc_sourcemap v11.0.0
+    Checking phf_generator v0.14.0
+    Checking toml_parser v1.1.3+spec-1.1.0
+    Checking syn v3.0.5
+    Checking rayon-core v1.13.0
+    Checking owo-colors v4.3.0
+    Checking toml_datetime v1.1.1+spec-1.1.0
+    Checking serde_spanned v1.1.1
+    Checking toml_writer v1.1.2+spec-1.1.0
+    Checking equivalent v1.0.2
+    Checking indexmap v2.14.2
+    Checking toml v1.1.5+spec-1.1.0
+    Checking prettyplease v0.3.0
+    Checking bpaf v0.9.27
+    Checking rayon v1.12.0
+    Checking phf_codegen v0.14.0
+    Checking convert_case v0.12.0
+    Checking javascript-globals v2.0.0
+    Checking oxc_ast_visit v0.162.0 (/workspace/encoding/crates/oxc_ast_visit)
+    Checking oxc_ecmascript v0.162.0 (/workspace/encoding/crates/oxc_ecmascript)
+    Checking oxc_semantic v0.162.0 (/workspace/encoding/crates/oxc_semantic)
+    Checking oxc_parser v0.162.0 (/workspace/encoding/crates/oxc_parser)
+    Checking oxc_mangler v0.162.0 (/workspace/encoding/crates/oxc_mangler)
+    Checking oxc_codegen v0.162.0 (/workspace/encoding/crates/oxc_codegen)
+    Checking oxc_minifier v0.162.0 (/workspace/encoding/crates/oxc_minifier)
+    Checking oxc_ast_tools v0.0.0 (/workspace/encoding/tasks/ast_tools)
+    Finished `dev` profile [unoptimized] target(s) in 25.52s

@@ -1,0 +1,48 @@
+diff --git a/crates/oxc_parser/src/lexer/whitespace.rs b/crates/oxc_parser/src/lexer/whitespace.rs
+index 3f7bb304..24de0fe4 100644
+--- a/crates/oxc_parser/src/lexer/whitespace.rs
++++ b/crates/oxc_parser/src/lexer/whitespace.rs
+@@ -46,6 +46,28 @@ impl<'a, C: Config> Lexer<'a, C> {
+         Some(byte)
+     }
+ 
++    /// Skip the run of plain spaces at the start of a line. A non-space in
++    /// the first word leaves a short tail for the regular whitespace scanner,
++    /// which also handles tabs, blank lines, irregular whitespace and EOF.
++    #[inline]
++    fn skip_indentation_spaces(&self, mut pos: SourcePosition<'a>) -> SourcePosition<'a> {
++        let bytes = self.source.str_from_pos_to_end(pos).as_bytes();
++        let (words, _) = bytes.as_chunks::<8>();
++        for word in words {
++            // The first byte different from a space contains the first set
++            // bit in this little-endian word, regardless of host endianness.
++            let diff = u64::from_le_bytes(*word) ^ u64::from_le_bytes([b' '; 8]);
++            if diff != 0 {
++                let n = (diff.trailing_zeros() / 8) as usize;
++                // SAFETY: The preceding n < 8 bytes are all ASCII spaces.
++                return unsafe { pos.add(n) };
++            }
++            // SAFETY: This complete word contains eight ASCII spaces.
++            pos = unsafe { pos.add(8) };
++        }
++        pos
++    }
++
+     /// Read the next token, where the first trivia seen since the previous token is the line break
+     /// at `pos`.
+     ///
+@@ -62,11 +84,12 @@ impl<'a, C: Config> Lexer<'a, C> {
+         // SAFETY: Caller guarantees `pos` is the position of an ASCII byte
+         let after_line_break = unsafe { pos.add(1) };
+ 
+-        // Consume indentation, along with any further line breaks
++        let after_indentation = self.skip_indentation_spaces(after_line_break);
++        // Consume remaining indentation, along with any further line breaks
+         let byte = byte_search! {
+             lexer: self,
+             table: NOT_REGULAR_WHITESPACE_OR_LINE_BREAK_TABLE,
+-            start: after_line_break,
++            start: after_indentation,
+             // A byte which does not start a token, so that EOF takes the general path below
+             handle_eof: b' ',
+         };

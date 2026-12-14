@@ -1,0 +1,2 @@
+{ name: 'head', finished: 2524, buffers: 1, checks: 2097 }
+{ name: 'fifo', finished: 2524, buffers: 1, checks: 2097 }

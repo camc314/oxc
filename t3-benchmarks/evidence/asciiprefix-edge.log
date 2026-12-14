@@ -1,0 +1,8 @@
+{
+  checks: 2176,
+  nonAscii: 1278,
+  bytes: 94283665,
+  scanned: 12062395,
+  late: 664,
+  tailBytes: 10913964
+}

@@ -1,0 +1,530 @@
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..54ad465b 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -102,6 +102,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -117,8 +118,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -503,6 +502,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -592,8 +592,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -912,6 +910,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -927,8 +926,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..796d256e 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -85,6 +85,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -100,8 +101,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -415,6 +414,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -504,8 +504,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -704,6 +702,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -719,8 +718,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..505f3b4d 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -89,6 +89,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -104,8 +105,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -436,6 +435,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -525,8 +525,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -760,6 +758,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -775,8 +774,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..d9ca653b 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -89,6 +89,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -104,8 +105,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -441,6 +440,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -530,8 +530,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -769,6 +767,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -784,8 +783,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..4754e300 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -93,6 +93,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -108,8 +109,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -462,6 +461,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -551,8 +551,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -825,6 +823,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -840,8 +839,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..cb0180e7 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -85,6 +85,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -100,8 +101,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -429,6 +428,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -518,8 +518,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -736,6 +734,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -751,8 +750,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..8cf30148 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -89,6 +89,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -104,8 +105,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -450,6 +449,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -539,8 +539,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -792,6 +790,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -807,8 +806,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..8e3f4798 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -89,6 +89,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -104,8 +105,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -455,6 +454,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -544,8 +544,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -801,6 +799,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -816,8 +815,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..fa9ca64e 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -93,6 +93,7 @@ function deserializeProgram(pos) {
+ function deserializeExpression(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -108,8 +109,6 @@ function deserializeExpression(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+@@ -476,6 +475,7 @@ function deserializeObjectMethodKind(pos) {
+ function deserializePropertyKey(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 64) return deserializeIdentifierName(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -565,8 +565,6 @@ function deserializePropertyKey(pos) {
+       return deserializeStaticMemberExpression(pos);
+     case 50:
+       return deserializePrivateFieldExpression(pos);
+-    case 64:
+-      return deserializeIdentifierName(pos);
+     case 65:
+       return deserializeStringLiteral(pos);
+     case 66:
+@@ -857,6 +855,7 @@ function deserializeSpreadElement(pos) {
+ function deserializeArgument(pos) {
+   let tag = uint8[pos];
+   pos = int32[(pos >> 2) + 2];
++  if (tag === 7) return deserializeIdentifierReference(pos);
+   switch (tag) {
+     case 0:
+       return deserializeBooleanLiteral(pos);
+@@ -872,8 +871,6 @@ function deserializeArgument(pos) {
+       return deserializeStringLiteral(pos);
+     case 6:
+       return deserializeTemplateLiteral(pos);
+-    case 7:
+-      return deserializeIdentifierReference(pos);
+     case 8:
+       return deserializeSuper(pos);
+     case 9:
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..a48baaeb 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -918,8 +918,22 @@ fn generate_enum(
+                         .is_some_and(|ty| boxed_inner_type(ty, schema).is_some())
+             });
+ 
++        // These large expression switches disproportionately select identifiers.
++        // Keep the direct branch outside the jump table for these common cases.
++        let mut fast_path = String::new();
+         let mut switch_cases = String::new();
+         for variant in variants {
++            if all_boxed
++                && matches!(
++                    (type_name, variant.name()),
++                    ("Expression" | "Argument", "Identifier") | ("PropertyKey", "StaticIdentifier")
++                )
++            {
++                let inner = boxed_inner_type(variant.field_type(schema).unwrap(), schema).unwrap();
++                let deser = generate_deser_expr(inner, PosExpr::Offset(0), schema);
++                write_it!(fast_path, "if (tag === {}) return {deser};", variant.discriminant);
++                continue;
++            }
+             write_it!(switch_cases, "case {}: ", variant.discriminant);
+ 
+             if let Some(converter_name) = &variant.estree.via {
+@@ -953,6 +967,7 @@ fn generate_enum(
+         format!(
+             "
+             {prelude}
++            {fast_path}
+             switch({tag_expr}) {{
+                 {switch_cases}
+                 default: throw new Error(`Unexpected discriminant ${{{tag_expr}}} for {type_name}`);

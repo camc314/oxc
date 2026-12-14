@@ -1,0 +1,12 @@
+head
+keymembers raw 8 1824.501 1917.615 -5.104 -4.516 3
+keymembers raw-cpu 8 1389.846 1413.645 -1.712 -0.486 3
+keymembers raw-elapsed 8 1416.933 1425.865 -0.63 -0.317 4
+member
+keymembers raw 8 1825.739 1917.615 -5.032 -4.111 3
+keymembers raw-cpu 8 1491.865 1413.645 5.243 1.825 6
+keymembers raw-elapsed 8 1498.725 1425.865 4.861 1.528 5
+edges
+keymembers raw 8 1938.421 1917.615 1.073 -0.138 4
+keymembers raw-cpu 8 1420.156 1413.645 0.458 0.91 5
+keymembers raw-elapsed 8 1440.216 1425.865 0.996 -0.274 4

@@ -1,0 +1,6 @@
+simdquotes raw 10 1708.59 1687.661 1.225 2.878 7
+simdquotes native-cpu 16 608.633 608.532 0.016 2.071 11
+simdquotes native-elapsed 16 609.777 615.025 -0.861 1.205 9
+simdquotes raw 10 1726.475 1780.369 -3.122 -3.14 3
+simdquotes native-cpu 16 654.263 651.504 0.422 5.92 14
+simdquotes native-elapsed 16 656.826 648.151 1.321 4.58 13

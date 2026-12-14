@@ -1,0 +1,24 @@
+    Checking oxc_data_structures v0.162.0 (/workspace/encoding/crates/oxc_data_structures)
+    Checking oxc_estree v0.162.0 (/workspace/encoding/crates/oxc_estree)
+warning: this argument is passed by value, but not consumed in the function body
+  --> crates/oxc_estree/src/serialize/structs.rs:83:15
+   |
+83 |         name: JsonSafeString<'_>,
+   |               ^^^^^^^^^^^^^^^^^^
+   |
+help: or consider marking this type as `Copy`
+  --> crates/oxc_estree/src/serialize/strings.rs:13:1
+   |
+13 | pub struct JsonSafeString<'s>(pub &'s str);
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_pass_by_value
+   = note: `-W clippy::needless-pass-by-value` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+   |
+83 |         name: &JsonSafeString<'_>,
+   |               +
+
+warning: `oxc_estree` (lib) generated 1 warning
+warning: `oxc_estree` (lib test) generated 1 warning (1 duplicate)
+    Finished `dev` profile [unoptimized] target(s) in 0.55s

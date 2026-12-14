@@ -1,0 +1,15 @@
+Control head
+identstack binding-cpu 12 2001.369 1772.781 11.422 10.017 10
+identstack binding-elapsed 12 2016.71 1797.162 10.886 9.637 10
+identstack identstack json 8 14598.42 13850.74 5.12 1.42 4
+identstack head json 8 4 -5.87 -3.27 1.42 8.69 20.09
+Control stack
+identstack binding-cpu 12 1899.012 1772.781 6.647 4.37 9
+identstack binding-elapsed 12 1875.963 1797.162 4.201 2.276 7
+identstack identstack json 8 13796.3 13850.74 -0.39 -1.72 3
+identstack stack json 8 3 -14.25 -4.98 -1.72 3.55 29.39
+Control identjson
+identstack binding-cpu 12 1968.32 1772.781 9.934 8.527 10
+identstack binding-elapsed 12 1952.831 1797.162 7.971 7.471 9
+identstack identstack json 8 14613.35 13850.74 5.22 1.33 5
+identstack identjson json 8 5 -5.25 -4.91 1.33 6.59 8.98

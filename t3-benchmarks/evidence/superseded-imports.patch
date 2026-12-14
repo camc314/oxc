@@ -1,0 +1,192 @@
+From 90a4fd184cd9f7d8eca59186f85eb559559deb84 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 00:42:23 +0000
+Subject: [PATCH] perf(parser): group import specifiers once for both transfer
+ paths
+
+Sort module requests by statement start as before, then match the
+parser's contiguous groups of import entries in source order. A bare
+import or an empty list does not consume the next group. Repeated
+module names remain distinct declarations. The new regression covers
+all of these cases, an intervening re-export, Unicode and type imports.
+
+The old filter revisited every import entry per declaration. Worse,
+ArenaVec::from_iter_in reserves the upper size hint, which for that
+filter was the entire file's specifier count. Each matched slice now
+provides an exact size. Across the 8662 T3 Code files at 3e9ce274,
+the summed upper bounds for inner raw vectors fall from 3067642 to
+127572 entries. This is reservation capacity, not resident bytes.
+
+On Linux x64 EPYC 9V74, Rust 1.100.1 release with allocator, Node
+24.22.3, compare against f6bebcc9. For 1024 declarations importing
+two aliases each from 17 repeated sources, ten alternating samples
+reduced the full raw median from 2.107 to 0.570 ms, default from
+9.922 to 8.355 ms. Raw at 128 declarations took 0.089 vs 0.075 ms.
+At 16 it took 0.0141 vs 0.0148 ms. A larger 4096-declaration case
+exhausted the original raw arena and passed with the new grouping.
+
+Only 11 T3 files had >=128 imports. Six fresh processes per mode had
+mixed timings: raw 1451.48 -> 1483.37 ms, default 11718.34 ->
+11970.68 ms, with three wins each. No corpus-wide speedup claimed.
+All full-output digests matched in both modes, as did 1176 sync and
+async combinations, including recovery. Passed 239755 binding tests
+with tokens, ranges, lazy and parent links, plus Clippy and format
+checks. The final lint cleanup reproduced byte-identical release
+and coverage bindings.
+---
+ napi/parser/src/convert.rs            | 47 ++++++++++++++++-----------
+ napi/parser/src/raw_transfer_types.rs | 25 +++++++-------
+ napi/parser/test/esm.test.ts          | 30 +++++++++++++++++
+ 3 files changed, 70 insertions(+), 32 deletions(-)
+
+diff --git a/napi/parser/src/convert.rs b/napi/parser/src/convert.rs
+index 471d66b4..d386f978 100644
+--- a/napi/parser/src/convert.rs
++++ b/napi/parser/src/convert.rs
+@@ -8,36 +8,45 @@ use crate::types::{
+     StaticExport, StaticExportEntry, StaticImport, StaticImportEntry, ValueSpan,
+ };
+ 
++// The parser appends all specifiers of a declaration together, in source order.
++// Walk the groups alongside the sorted requests so each entry is visited only once.
++// A bare import or an empty specifier list does not consume a group.
++pub fn import_groups<'r, 'a>(
++    entries: &'r [module_record::ImportEntry<'a>],
++) -> impl Iterator<Item = &'r [module_record::ImportEntry<'a>]> {
++    entries.chunk_by(|a, b| a.statement_span == b.statement_span)
++}
++
+ impl From<&ModuleRecord<'_>> for EcmaScriptModule {
+     fn from(record: &ModuleRecord<'_>) -> Self {
+         let mut static_imports = record
+             .requested_modules
+             .iter()
+             .flat_map(|(name, requested_modules)| {
+-                requested_modules.iter().filter(|m| m.is_import).map(|m| {
+-                    let entries = record
+-                        .import_entries
+-                        .iter()
+-                        .filter(|e| e.statement_span == m.statement_span)
+-                        .map(StaticImportEntry::from)
+-                        .collect::<Vec<_>>();
+-                    {
+-                        StaticImport {
+-                            start: m.statement_span.start,
+-                            end: m.statement_span.end,
+-                            module_request: ValueSpan {
+-                                value: name.to_string(),
+-                                start: m.span.start,
+-                                end: m.span.end,
+-                            },
+-                            entries,
+-                        }
+-                    }
++                requested_modules.iter().filter(|m| m.is_import).map(|m| StaticImport {
++                    start: m.statement_span.start,
++                    end: m.statement_span.end,
++                    module_request: ValueSpan {
++                        value: name.to_string(),
++                        start: m.span.start,
++                        end: m.span.end,
++                    },
++                    entries: Vec::new(),
+                 })
+             })
+             .collect::<Vec<_>>();
+         static_imports.sort_unstable_by_key(|e| e.start);
+ 
++        let mut entries = import_groups(&record.import_entries).peekable();
++        for import in &mut static_imports {
++            if let Some(group) =
++                entries.next_if(|group| group[0].statement_span.start == import.start)
++            {
++                import.entries = group.iter().map(StaticImportEntry::from).collect();
++            }
++        }
++        debug_assert_eq!(entries.count(), 0);
++
+         let mut static_exports = record
+             .local_export_entries
+             .iter()
+diff --git a/napi/parser/src/raw_transfer_types.rs b/napi/parser/src/raw_transfer_types.rs
+index bc8b879d..92cf1be7 100644
+--- a/napi/parser/src/raw_transfer_types.rs
++++ b/napi/parser/src/raw_transfer_types.rs
+@@ -189,24 +189,23 @@ impl<'a> FromIn<'a, ModuleRecord<'a>> for EcmaScriptModule<'a> {
+     fn from_in(record: ModuleRecord<'a>, allocator: &'a Allocator) -> Self {
+         let static_imports =
+             record.requested_modules.iter().flat_map(|(name, requested_modules)| {
+-                requested_modules.iter().filter(|m| m.is_import).map(|m| {
+-                    let entries = record
+-                        .import_entries
+-                        .iter()
+-                        .filter(|e| e.statement_span == m.statement_span)
+-                        .cloned();
+-                    let entries = ArenaVec::from_iter_in(entries, &allocator);
+-
+-                    StaticImport {
+-                        span: m.statement_span,
+-                        module_request: NameSpan { name: *name, span: m.span },
+-                        entries,
+-                    }
++                requested_modules.iter().filter(|m| m.is_import).map(|m| StaticImport {
++                    span: m.statement_span,
++                    module_request: NameSpan { name: *name, span: m.span },
++                    entries: ArenaVec::new_in(&allocator),
+                 })
+             });
+         let mut static_imports = ArenaVec::from_iter_in(static_imports, &allocator);
+         static_imports.sort_unstable_by_key(|e| e.span.start);
+ 
++        let mut entries = crate::convert::import_groups(&record.import_entries).peekable();
++        for import in &mut static_imports {
++            if let Some(group) = entries.next_if(|group| group[0].statement_span == import.span) {
++                import.entries = ArenaVec::from_iter_in(group.iter().cloned(), &allocator);
++            }
++        }
++        debug_assert_eq!(entries.count(), 0);
++
+         let static_exports = record
+             .local_export_entries
+             .iter()
+diff --git a/napi/parser/test/esm.test.ts b/napi/parser/test/esm.test.ts
+index f1b631f5..503b252e 100644
+--- a/napi/parser/test/esm.test.ts
++++ b/napi/parser/test/esm.test.ts
+@@ -156,3 +156,33 @@ describe.each([false, true])("re-exported source imports (raw transfer: %s)", (r
+     expect(ret.module).toEqual(parseSync("test.js", source).module);
+   });
+ });
++
++test.each([false, true])(
++  "keeps specifiers with their declarations across repeated requests (raw transfer %s)",
++  (rawTransfer) => {
++    const source = `
++      import "one";
++      import { a, b as c } from "two";
++      export * from "one";
++      import {} from "two";
++      import d from "one";
++      import "🦀";
++      import type { E } from "two";
++    `;
++    const ret = parseSync("test.ts", source, { rawTransfer });
++    expect(ret.errors).toEqual([]);
++    expect(
++      ret.module.staticImports.map(({ moduleRequest, entries }) => [
++        moduleRequest.value,
++        entries.map((entry) => entry.localName.value),
++      ]),
++    ).toEqual([
++      ["one", []],
++      ["two", ["a", "c"]],
++      ["two", []],
++      ["one", ["d"]],
++      ["🦀", []],
++      ["two", ["E"]],
++    ]);
++  },
++);
+-- 
+2.56.1
+

@@ -1,0 +1,52 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/nativeexports/napi/parser
+
+ ✓ test/parse.test.ts (64 tests) 251ms
+ ✓ test/lazy-deserialization.test.ts (179 tests) 1698ms
+ ✓ test/visit.test.ts (12 tests) 25ms
+ ✓ test/esm.test.ts (63 tests) 73ms
+ ✓ test/wrap.test.js (2 tests) 15ms
+ ✓ test/parse-raw.test.ts (239433 tests) 139393ms
+   ✓ test262 (47645)
+     ✓ annexB/built-ins/String/prototype/small/this-val-tostring-err.js 352ms
+   ✓ tokens test262 (47645)
+     ✓ built-ins/Array/prototype/every/15.4.4.16-2-6.js 355ms
+     ✓ built-ins/Array/prototype/every/15.4.4.16-2-8.js 347ms
+     ✓ built-ins/Array/prototype/every/15.4.4.16-2-9.js 347ms
+     ✓ built-ins/Array/prototype/every/15.4.4.16-3-1.js 354ms
+   ✓ lazy test262 (47645)
+     ✓ annexB/language/global-code/script-decl-lex-collision.js 353ms
+   ✓ tokens TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/resolvingClassDeclarationWhenInBaseTypeResolution.ts.md 336ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 1780ms
+     ✓ target/pdf.mjs 579ms
+     ✓ target/antd.js 3865ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 668ms
+     ✓ target/antd.js 1291ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 791ms
+     ✓ target/pdf.mjs 325ms
+     ✓ target/antd.js 2113ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 2312ms
+       ✓ target/pdf.mjs 902ms
+       ✓ target/antd.js 1971ms
+     ✓ processes multiple files 2097ms
+     ✓ does not exhaust memory when called huge number of times in succession 308ms
+
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Start at  05:11:44
+   Duration  150.17s (tests 95%, import 4%)
+

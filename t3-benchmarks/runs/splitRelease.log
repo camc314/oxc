@@ -1,0 +1,18 @@
+splitRelease raw 0 head 1283.79
+splitRelease raw 0 splitRelease 1980.02
+splitRelease raw 1 splitRelease 1560.37
+splitRelease raw 1 head 1866.84
+splitRelease raw 2 head 1741.11
+splitRelease raw 2 splitRelease 1841.65
+splitRelease raw 3 splitRelease 1880.75
+splitRelease raw 3 head 1980.69
+splitRelease raw 4 head 1669.27
+splitRelease raw 4 splitRelease 1576.87
+splitRelease raw 5 splitRelease 1402.83
+splitRelease raw 5 head 1386.42
+splitRelease raw 6 head 1586.15
+splitRelease raw 6 splitRelease 2075.74
+splitRelease raw 7 splitRelease 1733.03
+splitRelease raw 7 head 1571.31
+raw head median 1627.71 paired median reduction % 0.0
+raw splitRelease median 1787.34 paired median reduction % -3.48

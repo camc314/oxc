@@ -1,0 +1,18 @@
+json-control json 0 npm 12075.95
+json-control json 0 head 11753.63
+json-control json 0 edges 11535.53
+json-control json 1 edges 11110.72
+json-control json 1 head 11439.11
+json-control json 1 npm 11271.97
+json-control json 2 npm 11746.49
+json-control json 2 head 11087.67
+json-control json 2 edges 10604.69
+json-control json 3 edges 10830.1
+json-control json 3 head 10973.98
+json-control json 3 npm 10857.39
+json-control json 4 npm 10439.09
+json-control json 4 head 11987.18
+json-control json 4 edges 11347.96
+json npm median 11271.97 paired median reduction % 0.0
+json head median 11439.11 paired median reduction % -1.07
+json edges median 11110.72 paired median reduction % 1.43

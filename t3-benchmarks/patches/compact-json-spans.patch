@@ -1,0 +1,121 @@
+From 5c8a13e1e94672093e90e4ced66353828184c8d1 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 01:22:39 +0000
+Subject: [PATCH] perf(estree): write compact span fields with one reservation
+
+For a non-initial span in compact output, format start and end once
+with itoa and emit the keys and numbers together. Reuse both digit
+sequences when ranges are enabled. These values cannot contain a
+literal fix path. Leave first-field formatting and pretty printing
+alone. Test offsets 0 and u32::MAX, the first and subsequent field
+positions, both range modes and a following numeric field.
+
+On EPYC 9V74 x64, Rust 1.100.1 release with fat LTO, compare with
+f6bebcc9 on all 8662 files of T3 Code 3e9ce274. After one warmup
+time three serializations per process, four processes per version
+in ABBA order twice. Reuse preparsed, UTF-16-converted programs and
+create a new JSON string with fixes per file. Compact medians were
+1012.58 -> 808.36 ms (12/12 wins), with ranges 1132.42 -> 914.58
+ms (11/12). Launches, not samples, are independent observations.
+
+On Node 24.22.3, alternate the release bindings every 32 files and
+time only the native call, excluding retrieval of the returned JS
+strings and JSON.parse. Eight passes gave 1492.47 -> 1403.12 ms
+elapsed and 1496.52 -> 1416.81 ms thread CPU (7/8 wins each).
+Full JS default results need separate consideration. Eight fresh
+pairs were slower, 11439.49 -> 11807.18 ms, 1/8 wins.
+Reversing the starting order gave 11779.62 -> 11634.59 ms and
+5/6 wins. Across both runs, median paired time was 0.70% slower.
+Treat this as an isolated serialization improvement only.
+
+Native JSON strings including fixes were byte-identical on the
+entire corpus with and without ranges. Module records, comments,
+diagnostics and full digest with 80 additional probes matched.
+All 28 ESTree tests, formatting and Clippy passed. ESTree
+conformance snapshots stayed unchanged, with existing misses on
+Test262, TypeScript and acorn-jsx.
+---
+ crates/oxc_estree/src/serialize/structs.rs | 60 ++++++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+
+diff --git a/crates/oxc_estree/src/serialize/structs.rs b/crates/oxc_estree/src/serialize/structs.rs
+index 82aec34c..a4e2a2db 100644
+--- a/crates/oxc_estree/src/serialize/structs.rs
++++ b/crates/oxc_estree/src/serialize/structs.rs
+@@ -150,6 +150,37 @@ impl<C: Config, F: Formatter> StructSerializer for ESTreeStructSerializer<'_, C,
+     /// * Otherwise, outputs only `start` and `end`.
+     fn serialize_span<S: ESTreeSpan>(&mut self, span: S) {
+         let range = span.range();
++        if F::IS_COMPACT && self.state == StructState::HasFields {
++            // Most AST nodes end with these fields. Format both offsets once and reserve
++            // space for the entire suffix at once, including the optional repeated range.
++            // Numbers cannot contain BigInt or RegExp literals, so no fix path is needed.
++            let mut start_buf = itoa::Buffer::new();
++            let mut end_buf = itoa::Buffer::new();
++            let start = start_buf.format(range[0]);
++            let end = end_buf.format(range[1]);
++            if self.ranges() {
++                self.serializer.buffer_mut().print_strs_array([
++                    ",\"start\":",
++                    start,
++                    ",\"end\":",
++                    end,
++                    ",\"range\":[",
++                    start,
++                    ",",
++                    end,
++                    "]",
++                ]);
++            } else {
++                self.serializer.buffer_mut().print_strs_array([
++                    ",\"start\":",
++                    start,
++                    ",\"end\":",
++                    end,
++                ]);
++            }
++            return;
++        }
++
+         self.serialize_field("start", &range[0]);
+         self.serialize_field("end", &range[1]);
+         if self.serializer.ranges() {
+@@ -362,6 +393,35 @@ mod tests {
+     use super::super::{CompactSerializer, FlatStructSerializer, PrettySerializer, Serializer};
+     use super::*;
+ 
++    #[test]
++    fn serialize_compact_span() {
++        #[derive(Clone, Copy)]
++        struct TestSpan;
++
++        impl ESTreeSpan for TestSpan {
++            fn range(self) -> [u32; 2] {
++                [0, u32::MAX]
++            }
++        }
++
++        for (first, ranges, expected) in [
++            (true, false, r#"{"start":0,"end":4294967295,"n":1}"#),
++            (true, true, r#"{"start":0,"end":4294967295,"range":[0,4294967295],"n":1}"#),
++            (false, false, r#"{"a":1,"start":0,"end":4294967295,"n":1}"#),
++            (false, true, r#"{"a":1,"start":0,"end":4294967295,"range":[0,4294967295],"n":1}"#),
++        ] {
++            let mut serializer = CompactSerializer::with_capacity(1, false, ranges);
++            let mut state = serializer.serialize_struct();
++            if !first {
++                state.serialize_field("a", &1u32);
++            }
++            state.serialize_span(TestSpan);
++            state.serialize_field("n", &1u32);
++            state.end();
++            assert_eq!(serializer.into_string(), expected);
++        }
++    }
++
+     #[test]
+     fn serialize_struct() {
+         struct Foo<'a> {
+-- 
+2.56.1
+

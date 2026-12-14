@@ -1,0 +1,129 @@
+From dc51469902a336266f968d91f7ee7f9fbb4d60d6 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 05:14:45 +0000
+Subject: [PATCH] perf(parser): collect ordered N-API exports by statement
+
+For modules containing one kind of export entry, group adjacent entries
+by statement span. Check that runs have strictly increasing starts
+before using them. Each run can then be collected at its exact size,
+without a hash lookup, spare per-statement capacity or a final sort.
+Retain the original grouping for mixed lists and out-of-order entries.
+This affects default N-API conversion only. It is independent of the
+separate raw export optimization and does not change parser state.
+
+On Node 24.22.3, Linux x64, compare native parseSync against f6bebcc9
+with generated modules, excluding getter access. Alternate for 16
+pairs, repeat with the opposite initial order, and pool the samples.
+Medians in microseconds for 512 exported names or statements were
+
+  separate locals   348.69 -> 262.11   30/32 faster
+  one declaration   202.75 -> 168.72   22/32
+  re-exports        376.55 -> 322.39   27/32
+  stars             271.78 -> 192.99   31/32
+  mixed fallback    349.94 -> 359.32   15/32
+
+The mixed case was 7.15% slower at 2048 names (13/32 wins). Do not
+generalize the single-kind gains to mixed sources. The binary grew 4 KiB.
+
+Native JSON including fixes, comments, errors and module metadata
+matched across all 8662 inputs with and without ranges. The full JS
+digest including 80 probes matched. 120 additional sync/async checks
+passed with re-exports, aliases, invalid syntax and Unicode.
+
+Full T3 runs alternated the two native bindings every 32 files in two
+processes with opposite starting orders. Elapsed medians were 1761.65
+-> 1615.56 ms, then 1713.11 -> 1608.31 ms. Pooled elapsed won 12/14
+with 3.80% median paired reduction. Thread CPU won 10/14 (4.02% paired).
+Fresh default JS through AST consumption gave 11427.97 -> 10995.79 ms
+(5/6) then 11078.73 -> 10952.89 ms (3/6). The pooled paired reduction
+was 2.74%. Whole-corpus results are noisy and the improvement in the
+generated export tests is better supported.
+
+Formatting and Clippy passed, along with all 239753 binding tests.
+---
+ napi/parser/src/convert.rs | 62 +++++++++++++++++++++++++++++---------
+ 1 file changed, 48 insertions(+), 14 deletions(-)
+
+diff --git a/napi/parser/src/convert.rs b/napi/parser/src/convert.rs
+index 471d66b4..5f3b12af 100644
+--- a/napi/parser/src/convert.rs
++++ b/napi/parser/src/convert.rs
+@@ -38,20 +38,7 @@ impl From<&ModuleRecord<'_>> for EcmaScriptModule {
+             .collect::<Vec<_>>();
+         static_imports.sort_unstable_by_key(|e| e.start);
+ 
+-        let mut static_exports = record
+-            .local_export_entries
+-            .iter()
+-            .chain(record.indirect_export_entries.iter())
+-            .chain(record.star_export_entries.iter())
+-            .map(|e| (e.statement_span, StaticExportEntry::from(e)))
+-            .fold(FxHashMap::<_, Vec<StaticExportEntry>>::default(), |mut acc, (span, e)| {
+-                acc.entry(span).or_default().push(e);
+-                acc
+-            })
+-            .into_iter()
+-            .map(|(span, entries)| StaticExport { start: span.start, end: span.end, entries })
+-            .collect::<Vec<_>>();
+-        static_exports.sort_unstable_by_key(|e| e.start);
++        let static_exports = StaticExport::group(record);
+ 
+         let dynamic_imports = record
+             .dynamic_imports
+@@ -75,6 +62,53 @@ impl From<&ModuleRecord<'_>> for EcmaScriptModule {
+     }
+ }
+ 
++impl StaticExport {
++    fn group(record: &ModuleRecord<'_>) -> Vec<Self> {
++        let local = record.local_export_entries.as_slice();
++        let indirect = record.indirect_export_entries.as_slice();
++        let star = record.star_export_entries.as_slice();
++
++        // A single kind of export usually arrives in statement order. Each
++        // contiguous run has an exact length, so collect it directly instead
++        // of growing a separate vector in a hash table for each statement.
++        if let (entries, [], []) | ([], entries, []) | ([], [], entries) = (local, indirect, star) {
++            let groups = entries.chunk_by(|a, b| a.statement_span == b.statement_span);
++            if groups
++                .clone()
++                .is_sorted_by(|a, b| a[0].statement_span.start < b[0].statement_span.start)
++            {
++                return groups
++                    .map(|group| {
++                        let span = group[0].statement_span;
++                        Self {
++                            start: span.start,
++                            end: span.end,
++                            entries: group.iter().map(StaticExportEntry::from).collect(),
++                        }
++                    })
++                    .collect();
++            }
++        }
++
++        // A statement can have entries in multiple lists. Preserve their
++        // original order within each statement, including during recovery.
++        let mut static_exports = local
++            .iter()
++            .chain(indirect)
++            .chain(star)
++            .map(|e| (e.statement_span, StaticExportEntry::from(e)))
++            .fold(FxHashMap::<_, Vec<StaticExportEntry>>::default(), |mut acc, (span, e)| {
++                acc.entry(span).or_default().push(e);
++                acc
++            })
++            .into_iter()
++            .map(|(span, entries)| Self { start: span.start, end: span.end, entries })
++            .collect::<Vec<_>>();
++        static_exports.sort_unstable_by_key(|e| e.start);
++        static_exports
++    }
++}
++
+ impl From<&oxc::span::Span> for Span {
+     fn from(span: &oxc::span::Span) -> Self {
+         Self { start: span.start, end: span.end }
+-- 
+2.56.1
+

@@ -1,0 +1,108 @@
+From 1528392e365387fa46058465206ad94843efc904 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 08:52:42 +0000
+Subject: [PATCH] perf(parser): skip indentation with word comparisons after a
+ line break
+
+Read complete eight-byte chunks after the first line break. XOR each
+little-endian word with eight spaces. A zero result consumes the whole
+word. Otherwise the trailing zero count divided by eight identifies
+the number of initial spaces. Advance only across proven ASCII bytes.
+Return to the existing table scan for the tail, tabs, further line
+breaks, irregular whitespace and EOF. The load uses safe Rust, with no
+alignment assumption, target feature or read into padding.
+
+Linux x86-64, release, Node 24.22.3, Rust 1.100.1. On T3 Code 3e9ce274
+790549 of 2450833 physical LF breaks precede at least eight spaces.
+This is a text census and includes strings and comments.
+
+Two opposite launch orders over all 8662 files, upstream f6bebcc9
+versus this patch. Native raw transfer stopping before JS decoding
+alternated every 64 files. Medians and median paired reductions:
+
+  native elapsed  633.49 -> 599.37 ms  2.09% 22/32
+  native CPU      637.15 -> 598.41 ms  4.42% 20/32
+  fresh raw      1871.55 -> 1782.34 ms 7.13% 16/20
+
+Pure Rust with a reused arena and no identifier hashes varied more.
+Eight interleaved launches per variant, four measurements per launch
+after warmup, gave 478.13 -> 485.16 ms across passes (1.47% slower
+between medians, 1.86% faster paired, 18/32 wins). Do not infer a
+reliable pure parsing win from this sample.
+
+For 1024 statements per native call at 64 spaces, 85.56 -> 67.33 us
+(31/32 wins). At 32 spaces, 63.37 -> 56.95 us (28/32). With no indent
+33.28 -> 34.67 us (10/32), and 64 spaces after CRLF won only 15/32.
+Varying indentation from 0 to 12 spaces gave 17/32 wins. This targets
+deep LF indentation and adds work in files without it.
+
+Full raw and JSON output digests and 8910 edge comparisons matched.
+Reproduce with indent-trial.sh and final-comparison.sh standard from
+the accompanying harness. See evidence/indentwords-{focus,stats}.log.
+
+Parser format and all-feature Clippy passed, as did 128 + 7 + 8 Rust
+tests (14 ignored) and 320 release JS checks. All parser conformance
+summaries matched the last scanner run with no changed snapshots.
+
+In the subsequent independent five-way comparison, rotate the launch
+order and reverse every other round for 20 passes per version. Main
+2524.95 vs this branch 2532.33 ms. The median paired change was
+5.42% faster, winning 11/20. Adjacent forward/reverse two-pass
+totals were 1.58% faster, winning 6/10 blocks.
+See evidence/finalstandard-matrix.json. The narrow long-indentation
+result is more defensible than a broad throughput prediction.
+---
+ crates/oxc_parser/src/lexer/whitespace.rs | 27 +++++++++++++++++++++--
+ 1 file changed, 25 insertions(+), 2 deletions(-)
+
+diff --git a/crates/oxc_parser/src/lexer/whitespace.rs b/crates/oxc_parser/src/lexer/whitespace.rs
+index 3f7bb304..24de0fe4 100644
+--- a/crates/oxc_parser/src/lexer/whitespace.rs
++++ b/crates/oxc_parser/src/lexer/whitespace.rs
+@@ -46,6 +46,28 @@ impl<'a, C: Config> Lexer<'a, C> {
+         Some(byte)
+     }
+ 
++    /// Skip the run of plain spaces at the start of a line. A non-space in
++    /// the first word leaves a short tail for the regular whitespace scanner,
++    /// which also handles tabs, blank lines, irregular whitespace and EOF.
++    #[inline]
++    fn skip_indentation_spaces(&self, mut pos: SourcePosition<'a>) -> SourcePosition<'a> {
++        let bytes = self.source.str_from_pos_to_end(pos).as_bytes();
++        let (words, _) = bytes.as_chunks::<8>();
++        for word in words {
++            // The first byte different from a space contains the first set
++            // bit in this little-endian word, regardless of host endianness.
++            let diff = u64::from_le_bytes(*word) ^ u64::from_le_bytes([b' '; 8]);
++            if diff != 0 {
++                let n = (diff.trailing_zeros() / 8) as usize;
++                // SAFETY: The preceding n < 8 bytes are all ASCII spaces.
++                return unsafe { pos.add(n) };
++            }
++            // SAFETY: This complete word contains eight ASCII spaces.
++            pos = unsafe { pos.add(8) };
++        }
++        pos
++    }
++
+     /// Read the next token, where the first trivia seen since the previous token is the line break
+     /// at `pos`.
+     ///
+@@ -62,11 +84,12 @@ impl<'a, C: Config> Lexer<'a, C> {
+         // SAFETY: Caller guarantees `pos` is the position of an ASCII byte
+         let after_line_break = unsafe { pos.add(1) };
+ 
+-        // Consume indentation, along with any further line breaks
++        let after_indentation = self.skip_indentation_spaces(after_line_break);
++        // Consume remaining indentation, along with any further line breaks
+         let byte = byte_search! {
+             lexer: self,
+             table: NOT_REGULAR_WHITESPACE_OR_LINE_BREAK_TABLE,
+-            start: after_line_break,
++            start: after_indentation,
+             // A byte which does not start a token, so that EOF takes the general path below
+             handle_eof: b' ',
+         };
+-- 
+2.56.1
+

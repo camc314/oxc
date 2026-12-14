@@ -1,0 +1,18 @@
+tokenarray-reverse raw 0 tokenarray 2260.09
+tokenarray-reverse raw 0 tokenmain 2387.01
+tokenarray-reverse raw 1 tokenmain 2347.25
+tokenarray-reverse raw 1 tokenarray 2044.77
+tokenarray-reverse raw 2 tokenarray 2127.7
+tokenarray-reverse raw 2 tokenmain 2225.71
+tokenarray-reverse raw 3 tokenmain 2364.23
+tokenarray-reverse raw 3 tokenarray 2397.09
+tokenarray-reverse raw 4 tokenarray 2287.97
+tokenarray-reverse raw 4 tokenmain 2378.96
+tokenarray-reverse raw 5 tokenmain 2184.88
+tokenarray-reverse raw 5 tokenarray 2058.72
+tokenarray-reverse raw 6 tokenarray 2172.98
+tokenarray-reverse raw 6 tokenmain 2391.73
+tokenarray-reverse raw 7 tokenmain 2386.48
+tokenarray-reverse raw 7 tokenarray 2020.0
+raw tokenarray median 2150.34 paired median reduction % 0.0
+raw tokenmain median 2371.59 paired median reduction % -5.87

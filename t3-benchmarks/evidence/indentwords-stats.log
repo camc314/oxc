@@ -1,0 +1,7 @@
+runs/rust-indentwords.log indentwords 16 478.134 476.968 0.244 3.722 9
+runs/rust-indentwords-back.log indentwords 16 486.353 531.265 -9.234 0.981 9
+runs/rust-indentwords-pooled.log indentwords 32 478.134 485.164 -1.47 1.855 18
+indentwords raw 20 1871.554 1782.339 4.767 7.125 16
+indentwords native-cpu 32 637.146 598.405 6.08 4.419 20
+indentwords native-elapsed 32 633.488 599.367 5.386 2.094 22
+indentwords head raw 20 16 -41.91 1.32 7.13 13.41 28.19

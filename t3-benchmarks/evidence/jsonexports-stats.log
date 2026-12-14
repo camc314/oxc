@@ -1,0 +1,15 @@
+Control head
+jsonexports binding-cpu 12 1788.962 1649.412 7.801 6.667 11
+jsonexports binding-elapsed 12 1791.694 1662.072 7.235 7.676 11
+jsonexports jsonexports json 8 11441.27 11471.94 -0.27 -0.57 4
+jsonexports head json 8 4 -5.28 -3.12 -0.57 3.96 5.40
+Control stack
+jsonexports binding-cpu 12 1667.222 1649.412 1.068 0.66 7
+jsonexports binding-elapsed 12 1639.563 1662.072 -1.373 0.108 6
+jsonexports jsonexports json 8 11480.25 11471.94 0.07 -1.01 3
+jsonexports stack json 8 3 -7.35 -2.61 -1.01 5.50 10.51
+Control nativeexports
+jsonexports binding-cpu 12 1866.411 1649.412 11.627 7.978 11
+jsonexports binding-elapsed 12 1842.62 1662.072 9.798 7.231 11
+jsonexports jsonexports json 8 11860.18 11471.94 3.27 2.13 6
+jsonexports nativeexports json 8 6 -0.63 0.73 2.13 3.57 6.50

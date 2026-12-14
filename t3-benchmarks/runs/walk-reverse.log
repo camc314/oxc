@@ -1,0 +1,10 @@
+walk-reverse raw 0 tokenarray 2950.09
+walk-reverse raw 0 tokenmain 2505.23
+walk-reverse raw 1 tokenmain 2389.77
+walk-reverse raw 1 tokenarray 2698.34
+walk-reverse raw 2 tokenarray 2485.16
+walk-reverse raw 2 tokenmain 2444.36
+walk-reverse raw 3 tokenmain 3444.92
+walk-reverse raw 3 tokenarray 2690.67
+raw tokenarray median 2694.5 paired median reduction % 0.0
+raw tokenmain median 2474.79 paired median reduction % 6.54

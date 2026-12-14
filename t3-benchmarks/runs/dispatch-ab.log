@@ -1,0 +1,22 @@
+dispatch raw 0 head 1473.05
+dispatch raw 0 dispatch 1921.15
+dispatch raw 1 dispatch 1548.72
+dispatch raw 1 head 1742.33
+dispatch raw 2 head 1300.61
+dispatch raw 2 dispatch 1563.14
+dispatch raw 3 dispatch 1488.78
+dispatch raw 3 head 1705.32
+dispatch raw 4 head 1757.65
+dispatch raw 4 dispatch 1857.67
+dispatch raw 5 dispatch 1832.84
+dispatch raw 5 head 1794.18
+dispatch raw 6 head 1580.98
+dispatch raw 6 dispatch 1523.49
+dispatch raw 7 dispatch 1712.72
+dispatch raw 7 head 1735.41
+dispatch raw 8 head 1515.12
+dispatch raw 8 dispatch 1423.51
+dispatch raw 9 dispatch 1494.56
+dispatch raw 9 head 1384.09
+raw head median 1643.15 paired median reduction % 0.0
+raw dispatch median 1555.93 paired median reduction % -0.42

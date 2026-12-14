@@ -1,0 +1,13 @@
+set base candidate mode blocks wins min median max (% reduction of two-pass totals)
+all head member raw 12 9 -23.52 6.98 18.05
+initial head member raw 6 6 2.51 10.36 18.05
+confirmation head member raw 6 3 -23.52 2.9 13.02
+all head identstack json 4 3 -0.9 4.5 10.86
+all stack identstack json 4 2 -7.31 -2.12 18.12
+all identjson identstack json 4 2 -5.07 1.63 7.21
+all head idscan raw 10 4 -20.48 -3.12 12.46
+all head sourcebound json 3 1 -16.93 -14.44 5.09
+all head keymembers raw 4 2 -11.73 -3.5 8.62
+all member keymembers raw 4 2 -10.32 -3.46 4.02
+all edges keymembers raw 4 2 -6.81 -0.59 6.8
+current head member raw 8 5 -32.95 2.17 24.1

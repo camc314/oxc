@@ -1,0 +1,22 @@
+idscan raw 0 head 1529.78
+idscan raw 0 idscan 1856.37
+idscan raw 1 idscan 2255.25
+idscan raw 1 head 2329.66
+idscan raw 2 head 2057.58
+idscan raw 2 idscan 1528.32
+idscan raw 3 idscan 2035.0
+idscan raw 3 head 2012.79
+idscan raw 4 head 1864.81
+idscan raw 4 idscan 1915.44
+idscan raw 5 idscan 1909.92
+idscan raw 5 head 1644.38
+idscan raw 6 head 1515.63
+idscan raw 6 idscan 1718.76
+idscan raw 7 idscan 1771.02
+idscan raw 7 head 1564.02
+idscan raw 8 head 1635.38
+idscan raw 8 idscan 1596.91
+idscan raw 9 idscan 2003.69
+idscan raw 9 head 1873.72
+raw head median 1754.59 paired median reduction % 0.0
+raw idscan median 1883.14 paired median reduction % -4.83

@@ -1,0 +1,36 @@
+jsonexports json 0 head 11411.74
+jsonexports json 0 stack 10831.59
+jsonexports json 0 nativeexports 11161.19
+jsonexports json 0 jsonexports 10995.06
+jsonexports json 1 jsonexports 11410.34
+jsonexports json 1 nativeexports 12203.3
+jsonexports json 1 stack 12751.02
+jsonexports json 1 head 11268.81
+jsonexports json 2 stack 12345.07
+jsonexports json 2 nativeexports 12031.13
+jsonexports json 2 jsonexports 11697.05
+jsonexports json 2 head 11377.06
+jsonexports json 3 head 11546.37
+jsonexports json 3 jsonexports 11533.53
+jsonexports json 3 nativeexports 11488.74
+jsonexports json 3 stack 10743.39
+jsonexports json 4 nativeexports 12083.94
+jsonexports json 4 jsonexports 11539.03
+jsonexports json 4 head 10960.43
+jsonexports json 4 stack 11323.28
+jsonexports json 5 stack 11251.89
+jsonexports json 5 head 11955.15
+jsonexports json 5 jsonexports 11308.99
+jsonexports json 5 nativeexports 11689.23
+jsonexports json 6 jsonexports 12384.01
+jsonexports json 6 head 11903.9
+jsonexports json 6 stack 11826.01
+jsonexports json 6 nativeexports 12306.55
+jsonexports json 7 nativeexports 11032.89
+jsonexports json 7 stack 11637.23
+jsonexports json 7 head 11470.79
+jsonexports json 7 jsonexports 10911.54
+json head median 11441.27 paired median reduction % 0.0
+json stack median 11480.25 paired median reduction % -0.4
+json nativeexports median 11860.18 paired median reduction % -1.44
+json jsonexports median 11471.94 paired median reduction % -0.57

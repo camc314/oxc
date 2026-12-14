@@ -1,0 +1,25 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/jsonexports/napi/parser
+
+ ✓ test/lazy-deserialization.test.ts (179 tests) 1111ms
+ ✓ test/parse.test.ts (64 tests) 176ms
+ ✓ test/visit.test.ts (12 tests) 19ms
+ ✓ test/esm.test.ts (63 tests) 51ms
+ ✓ test/wrap.test.js (2 tests) 8ms
+
+ Test Files  5 passed (5)
+      Tests  320 passed (320)
+   Start at  07:16:54
+   Duration  2.65s (tests 75%, transform 13%, import 11%, worker 1%)
+
+    Isolate  5 workers spawned · ~150ms startup each (spawn + environment, per file)
+             at least ~599ms faster with isolate: false — reuses workers across files instead of one per file
+

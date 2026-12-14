@@ -1,0 +1,16 @@
+{"name":"head","stage":"start","peakKiB":199860,"rss":204300288,"heapTotal":269885440,"heapUsed":127293656,"external":2788908,"arrayBuffers":612354}
+{"name":"head","stage":"pass-1","peakKiB":839752,"rss":464646144,"heapTotal":302780416,"heapUsed":188245008,"external":2314045,"arrayBuffers":137487}
+{"name":"head","stage":"pass-2","peakKiB":890968,"rss":453947392,"heapTotal":282521600,"heapUsed":163298632,"external":2311634,"arrayBuffers":137487}
+{"name":"head","stage":"after-gc","peakKiB":890968,"rss":399069184,"heapTotal":139776000,"heapUsed":4160912,"external":2311634,"arrayBuffers":137487}
+{"name":"extjson","stage":"start","peakKiB":199688,"rss":204021760,"heapTotal":269885440,"heapUsed":127293832,"external":2788908,"arrayBuffers":612354}
+{"name":"extjson","stage":"pass-1","peakKiB":1258332,"rss":1288531968,"heapTotal":622632960,"heapUsed":496862952,"external":459580102,"arrayBuffers":612354}
+{"name":"extjson","stage":"pass-2","peakKiB":1679648,"rss":736940032,"heapTotal":323821568,"heapUsed":195894176,"external":79424513,"arrayBuffers":137487}
+{"name":"extjson","stage":"after-gc","peakKiB":1679648,"rss":347836416,"heapTotal":140300288,"heapUsed":5112232,"external":2314045,"arrayBuffers":137487}
+{"name":"extjson","stage":"start","peakKiB":201548,"rss":206123008,"heapTotal":269361152,"heapUsed":127293760,"external":2788908,"arrayBuffers":612354}
+{"name":"extjson","stage":"pass-1","peakKiB":954940,"rss":687464448,"heapTotal":275226624,"heapUsed":140163760,"external":17234837,"arrayBuffers":137487}
+{"name":"extjson","stage":"pass-2","peakKiB":1459500,"rss":1047552000,"heapTotal":484560896,"heapUsed":353111112,"external":359740854,"arrayBuffers":137487}
+{"name":"extjson","stage":"after-gc","peakKiB":1459500,"rss":690892800,"heapTotal":140038144,"heapUsed":5112232,"external":2314045,"arrayBuffers":137487}
+{"name":"head","stage":"start","peakKiB":201084,"rss":205537280,"heapTotal":269885440,"heapUsed":127293728,"external":2788908,"arrayBuffers":612354}
+{"name":"head","stage":"pass-1","peakKiB":870068,"rss":491712512,"heapTotal":302256128,"heapUsed":188162392,"external":2314045,"arrayBuffers":137487}
+{"name":"head","stage":"pass-2","peakKiB":915408,"rss":487866368,"heapTotal":307892224,"heapUsed":195943576,"external":2314045,"arrayBuffers":137487}
+{"name":"head","stage":"after-gc","peakKiB":915408,"rss":406151168,"heapTotal":140038144,"heapUsed":4160912,"external":2311634,"arrayBuffers":137487}

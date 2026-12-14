@@ -1,0 +1,9 @@
+apps/oxlint/src-js/generated/deserialize.js: OK
+napi/parser/src-js/generated/deserialize/js.js: OK
+napi/parser/src-js/generated/deserialize/js_parent.js: OK
+napi/parser/src-js/generated/deserialize/js_range.js: OK
+napi/parser/src-js/generated/deserialize/js_range_parent.js: OK
+napi/parser/src-js/generated/deserialize/ts.js: OK
+napi/parser/src-js/generated/deserialize/ts_parent.js: OK
+napi/parser/src-js/generated/deserialize/ts_range.js: OK
+napi/parser/src-js/generated/deserialize/ts_range_parent.js: OK

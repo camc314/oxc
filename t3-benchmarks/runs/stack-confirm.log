@@ -1,0 +1,21 @@
+stack-confirm json 0 stack 11504.47
+stack-confirm json 0 spans 10779.05
+stack-confirm json 0 head 11204.61
+stack-confirm json 1 head 10917.42
+stack-confirm json 1 spans 10214.47
+stack-confirm json 1 stack 10950.48
+stack-confirm json 2 spans 10886.34
+stack-confirm json 2 head 10329.88
+stack-confirm json 2 stack 9624.38
+stack-confirm json 3 stack 11338.26
+stack-confirm json 3 head 10701.51
+stack-confirm json 3 spans 11769.74
+stack-confirm json 4 head 11567.42
+stack-confirm json 4 stack 11937.6
+stack-confirm json 4 spans 11495.15
+stack-confirm json 5 spans 11497.98
+stack-confirm json 5 stack 10867.55
+stack-confirm json 5 head 10217.82
+json stack median 11144.37 paired median reduction % 0.0
+json spans median 11190.74 paired median reduction % -0.05
+json head median 10809.46 paired median reduction % 2.85

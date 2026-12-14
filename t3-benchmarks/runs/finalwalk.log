@@ -1,0 +1,36 @@
+finalwalk raw 0 tokenmembers 3929.15
+finalwalk raw 0 tokenmemberonly 3492.85
+finalwalk raw 0 tokenarray 4369.09
+finalwalk raw 0 tokenmain 2786.14
+finalwalk raw 1 tokenmain 2932.16
+finalwalk raw 1 tokenarray 3336.14
+finalwalk raw 1 tokenmemberonly 3158.61
+finalwalk raw 1 tokenmembers 3254.41
+finalwalk raw 2 tokenmemberonly 3190.0
+finalwalk raw 2 tokenarray 2664.61
+finalwalk raw 2 tokenmain 2903.65
+finalwalk raw 2 tokenmembers 2959.83
+finalwalk raw 3 tokenmembers 3663.26
+finalwalk raw 3 tokenmain 3098.06
+finalwalk raw 3 tokenarray 2574.72
+finalwalk raw 3 tokenmemberonly 2771.14
+finalwalk raw 4 tokenarray 4032.33
+finalwalk raw 4 tokenmain 3525.22
+finalwalk raw 4 tokenmembers 3355.75
+finalwalk raw 4 tokenmemberonly 3276.42
+finalwalk raw 5 tokenmemberonly 2802.58
+finalwalk raw 5 tokenmembers 2891.62
+finalwalk raw 5 tokenmain 3137.72
+finalwalk raw 5 tokenarray 2745.18
+finalwalk raw 6 tokenmain 3421.5
+finalwalk raw 6 tokenmembers 3017.02
+finalwalk raw 6 tokenmemberonly 2618.88
+finalwalk raw 6 tokenarray 3314.65
+finalwalk raw 7 tokenarray 2706.17
+finalwalk raw 7 tokenmemberonly 2582.53
+finalwalk raw 7 tokenmembers 2642.44
+finalwalk raw 7 tokenmain 2674.86
+raw tokenmembers median 3135.72 paired median reduction % 0.0
+raw tokenmemberonly median 2980.6 paired median reduction % 3.01
+raw tokenarray median 3029.92 paired median reduction % -2.46
+raw tokenmain median 3015.11 paired median reduction % 0.34

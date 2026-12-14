@@ -1,0 +1,11 @@
+{
+  total: 75169,
+  entries: 127572,
+  upper: 3067642,
+  high: 11,
+  max: 250,
+  maxPath: 'apps/server/src/server.ts',
+  repeated: 480
+}
+1176 permutations, sync and async matched
+large raw group output verified

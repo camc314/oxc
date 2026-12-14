@@ -1,0 +1,10 @@
+{
+  files: 8662,
+  noFixes: 6912,
+  bytes: 1251033389,
+  noFixBytes: 732762163,
+  bigints: 173,
+  regexes: 6916,
+  radix: 26,
+  radixFiles: 9
+}

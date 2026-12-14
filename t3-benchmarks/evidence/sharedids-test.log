@@ -1,0 +1,46 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/vectors/napi/parser
+
+ ✓ test/lazy-deserialization.test.ts (179 tests) 1889ms
+ ✓ test/parse.test.ts (64 tests) 176ms
+ ✓ test/esm.test.ts (63 tests) 65ms
+ ✓ test/visit.test.ts (12 tests) 40ms
+ ✓ test/wrap.test.js (2 tests) 5ms
+ ✓ test/parse-raw.test.ts (239433 tests) 175536ms
+   ✓ test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0.js 367ms
+   ✓ range & parent test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0.js 312ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 1605ms
+     ✓ target/App.tsx 407ms
+     ✓ target/pdf.mjs 763ms
+     ✓ target/antd.js 2762ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 686ms
+     ✓ target/App.tsx 344ms
+     ✓ target/antd.js 749ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 702ms
+     ✓ target/pdf.mjs 341ms
+     ✓ target/antd.js 1474ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 3555ms
+       ✓ target/pdf.mjs 985ms
+       ✓ target/antd.js 2315ms
+     ✓ processes multiple files 1876ms
+
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Start at  03:27:32
+   Duration  191.00s (tests 95%, import 5%)
+

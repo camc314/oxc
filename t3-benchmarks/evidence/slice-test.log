@@ -1,0 +1,57 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/slice/napi/parser
+
+ ✓ test/lazy-deserialization.test.ts (179 tests) 1170ms
+ ✓ test/esm.test.ts (63 tests) 54ms
+ ✓ test/parse.test.ts (64 tests) 165ms
+ ✓ test/wrap.test.js (2 tests) 7ms
+ ✓ test/visit.test.ts (12 tests) 19ms
+ ✓ test/parse-raw.test.ts (239433 tests) 202095ms
+   ✓ test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0-escaped.js 430ms
+     ✓ built-ins/Function/prototype/apply/S15.3.4.3_A5_T4.js 308ms
+   ✓ range & parent test262 (47645)
+     ✓ built-ins/Function/prototype/apply/S15.3.4.3_A5_T3.js 309ms
+     ✓ built-ins/Function/prototype/apply/S15.3.4.3_A5_T4.js 309ms
+   ✓ tokens test262 (47645)
+     ✓ built-ins/NativeErrors/ReferenceError/instance-proto.js 309ms
+   ✓ lazy test262 (47645)
+     ✓ built-ins/Iterator/from/get-next-method-only-once.js 309ms
+     ✓ annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-block-scoping.js 500ms
+   ✓ tokens TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/largeControlFlowGraph.ts.md 324ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 2518ms
+     ✓ target/App.tsx 512ms
+     ✓ target/pdf.mjs 753ms
+     ✓ target/antd.js 4180ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 561ms
+     ✓ target/App.tsx 344ms
+     ✓ target/antd.js 890ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 986ms
+     ✓ target/RadixUIAdoptionSection.jsx 313ms
+     ✓ target/pdf.mjs 431ms
+     ✓ target/antd.js 2614ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 3210ms
+       ✓ target/pdf.mjs 1792ms
+       ✓ target/antd.js 3158ms
+     ✓ processes multiple files 3231ms
+     ✓ does not exhaust memory when called huge number of times in succession 502ms
+
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Start at  01:25:08
+   Duration  216.33s (tests 96%, import 4%)
+

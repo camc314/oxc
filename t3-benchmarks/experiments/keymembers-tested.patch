@@ -1,0 +1,293 @@
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..4c085c81 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -716,7 +716,10 @@ function deserializeStaticMemberExpression(pos) {
+       (node$0.range = [start, end]),
+       (node$0.parent = parent),
+       node$0));
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   parent = previousParent;
+   return node;
+@@ -762,7 +765,10 @@ function deserializeCallExpression(pos) {
+       (node$0.range = [start, end]),
+       (node$0.parent = parent),
+       node$0));
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.typeArguments = deserializeOptionBoxTSTypeParameterInstantiation(pos + 32);
+   node.arguments = deserializeVecArgument(pos + 40);
+   parent = previousParent;
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..56b531fd 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -589,7 +589,10 @@ function deserializeStaticMemberExpression(pos) {
+     start: int32[pos >> 2],
+     end: int32[(pos >> 2) + 1],
+   };
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   return node;
+ }
+@@ -618,7 +621,10 @@ function deserializeCallExpression(pos) {
+     start: int32[pos >> 2],
+     end: int32[(pos >> 2) + 1],
+   };
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.arguments = deserializeVecArgument(pos + 40);
+   return node;
+ }
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..51ff834d 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -622,7 +622,10 @@ function deserializeStaticMemberExpression(pos) {
+       end: int32[(pos >> 2) + 1],
+       parent,
+     });
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   parent = previousParent;
+   return node;
+@@ -657,7 +660,10 @@ function deserializeCallExpression(pos) {
+       end: int32[(pos >> 2) + 1],
+       parent,
+     });
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.arguments = deserializeVecArgument(pos + 40);
+   parent = previousParent;
+   return node;
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..69f352a6 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -628,7 +628,10 @@ function deserializeStaticMemberExpression(pos) {
+       end: (end = int32[(pos >> 2) + 1]),
+       range: [start, end],
+     };
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   return node;
+ }
+@@ -663,7 +666,10 @@ function deserializeCallExpression(pos) {
+       end: (end = int32[(pos >> 2) + 1]),
+       range: [start, end],
+     };
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.arguments = deserializeVecArgument(pos + 40);
+   return node;
+ }
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..9ece7a65 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -661,7 +661,10 @@ function deserializeStaticMemberExpression(pos) {
+       range: [start, end],
+       parent,
+     });
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   parent = previousParent;
+   return node;
+@@ -702,7 +705,10 @@ function deserializeCallExpression(pos) {
+       range: [start, end],
+       parent,
+     });
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.arguments = deserializeVecArgument(pos + 40);
+   parent = previousParent;
+   return node;
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..49baec96 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -605,7 +605,10 @@ function deserializeStaticMemberExpression(pos) {
+     start: int32[pos >> 2],
+     end: int32[(pos >> 2) + 1],
+   };
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   return node;
+ }
+@@ -635,7 +638,10 @@ function deserializeCallExpression(pos) {
+     start: int32[pos >> 2],
+     end: int32[(pos >> 2) + 1],
+   };
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.typeArguments = deserializeOptionBoxTSTypeParameterInstantiation(pos + 32);
+   node.arguments = deserializeVecArgument(pos + 40);
+   return node;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..17dcc779 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -638,7 +638,10 @@ function deserializeStaticMemberExpression(pos) {
+       end: int32[(pos >> 2) + 1],
+       parent,
+     });
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   parent = previousParent;
+   return node;
+@@ -674,7 +677,10 @@ function deserializeCallExpression(pos) {
+       end: int32[(pos >> 2) + 1],
+       parent,
+     });
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.typeArguments = deserializeOptionBoxTSTypeParameterInstantiation(pos + 32);
+   node.arguments = deserializeVecArgument(pos + 40);
+   parent = previousParent;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..30414b4c 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -644,7 +644,10 @@ function deserializeStaticMemberExpression(pos) {
+       end: (end = int32[(pos >> 2) + 1]),
+       range: [start, end],
+     };
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   return node;
+ }
+@@ -680,7 +683,10 @@ function deserializeCallExpression(pos) {
+       end: (end = int32[(pos >> 2) + 1]),
+       range: [start, end],
+     };
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.typeArguments = deserializeOptionBoxTSTypeParameterInstantiation(pos + 32);
+   node.arguments = deserializeVecArgument(pos + 40);
+   return node;
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..83139512 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -677,7 +677,10 @@ function deserializeStaticMemberExpression(pos) {
+       range: [start, end],
+       parent,
+     });
+-  node.object = deserializeExpression(pos + 16);
++  node.object =
++    uint8[pos + 16] === 7
++      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.property = deserializeIdentifierName(pos + 32);
+   parent = previousParent;
+   return node;
+@@ -719,7 +722,10 @@ function deserializeCallExpression(pos) {
+       range: [start, end],
+       parent,
+     });
+-  node.callee = deserializeExpression(pos + 16);
++  node.callee =
++    uint8[pos + 16] === 49
++      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
++      : deserializeExpression(pos + 16);
+   node.typeArguments = deserializeOptionBoxTSTypeParameterInstantiation(pos + 32);
+   node.arguments = deserializeVecArgument(pos + 40);
+   parent = previousParent;
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..cea45515 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -823,7 +823,35 @@ impl<'s> StructDeserializerGenerator<'s> {
+                 _ => false,
+             };
+ 
+-            generate_deser_expr(field_type, PosExpr::Offset(field_offset), self.schema)
++            let fallback =
++                generate_deser_expr(field_type, PosExpr::Offset(field_offset), self.schema);
++
++            // Most calls go through a name or dotted member. Bypass the large
++            // expression switch at these sites, keeping the generic reader for
++            // everything else, including computed and private property accesses.
++            let common_variant = match (struct_def.name(), field.name()) {
++                ("StaticMemberExpression", "object") => Some("Identifier"),
++                ("CallExpression", "callee") => Some("StaticMemberExpression"),
++                _ => None,
++            };
++            if let Some(variant_name) = common_variant
++                && let TypeDef::Enum(enum_def) = field_type
++                && enum_def.name() == "Expression"
++            {
++                let variant =
++                    enum_def.all_variants(self.schema).find(|v| v.name() == variant_name).unwrap();
++                assert!(variant.estree.via.is_none());
++                let tag = variant.discriminant;
++                let payload = field_offset + enum_def.layout_64().align;
++                let value = generate_deser_expr(
++                    variant.field_type(self.schema).unwrap(),
++                    PosExpr::Offset(payload),
++                    self.schema,
++                );
++                format!("uint8[{}] === {tag} ? {value} : {fallback}", pos_offset(field_offset))
++            } else {
++                fallback
++            }
+         };
+ 
+         self.fields.insert(field_name, StructFieldValue { value, deser_type, inline });

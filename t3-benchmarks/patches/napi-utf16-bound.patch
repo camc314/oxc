@@ -1,0 +1,139 @@
+From 85a067e0b61cb7a32624edd74eab65748659140c Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 08:23:22 +0000
+Subject: [PATCH] perf(napi): bound the source allocation from the UTF-16
+ length
+
+Use napi_get_value_string_utf16 with a null destination for a size
+query. For strings of up to 65536 JS code units, reserve at most three
+bytes per unit before copying with napi_get_value_string_utf8. Lone
+surrogates require at most three bytes and pairs require four across
+two units. Preserve padding and expose only the actual written length.
+Use the original exact UTF-8 size query on larger strings.
+
+This avoids measuring UTF-8 byte length on the common path at a cost
+of up to 128 KiB unused source reservation per outstanding request.
+The allocator may round this up further. Check this tradeoff for all
+NapiSource consumers before broad adoption.
+
+Node 24.22.3 Linux x64. Two orders of 16 alternating rounds measuring
+synchronous native default parses before getters. On a 65536-unit ASCII
+comment median time fell 57.27 -> 28.24 us (32/32 wins), on the same
+input ending in a Greek character 140.26 -> 96.45 us (29/32). The
+131072-unit ASCII control rose 98.33 -> 103.89 us (14/32 wins).
+
+Interleave 8662 T3 files every 32 calls in both launch orders. Native
+wall time fell 1992.53 -> 1964.63 ms (0.20% paired, 6/12 wins). CPU
+2021.28 -> 1955.30 ms (1.65% paired, 7/12 wins). Treat the full native
+result as inconclusive. Default digest matched, program bytes and
+metadata matched with and without ranges, 96 additional Unicode cases
+and 287 boundary probes per order passed. Add sync/async regression
+coverage for three-byte inputs at 65535, 65536 and 65537 units after
+benchmarking.
+
+Fresh default parsing lost 5/6 pairs, 13383.32 -> 15192.15 ms,
+7.24% paired slowdown. Keep this experiment out of the normal build.
+Parser-only testing does not cover other users such as minify or
+transform. See sourcebound-trial.sh and sourcebound-memory.sh in
+the archived harness for details.
+
+Peak RSS across fresh runs was 859.48 -> 862.10 MiB. Queuing 512
+unprocessed 65536-unit ASCII inputs increased RSS by 64.27 MiB on
+main and 128.27 MiB on this branch. The same experiment just beyond
+the cutoff gave 64.31 and 64.34 MiB. This extra cost is a second
+reason to keep this out of general builds.
+
+Formatting, all-feature all-target Clippy for oxc_napi and
+oxc_parser_napi, and 323 release JS checks passed.
+---
+ crates/oxc_napi/src/source.rs  | 34 +++++++++++++++++++++++++---------
+ napi/parser/test/parse.test.ts | 15 +++++++++++++++
+ 2 files changed, 40 insertions(+), 9 deletions(-)
+
+diff --git a/crates/oxc_napi/src/source.rs b/crates/oxc_napi/src/source.rs
+index 8f44fa5d..26ed5c29 100644
+--- a/crates/oxc_napi/src/source.rs
++++ b/crates/oxc_napi/src/source.rs
+@@ -7,7 +7,7 @@ use std::{
+ use napi::{
+     bindgen_prelude::FromNapiValue,
+     check_status,
+-    sys::{napi_env, napi_get_value_string_utf8, napi_value},
++    sys::{napi_env, napi_get_value_string_utf8, napi_get_value_string_utf16, napi_value},
+ };
+ 
+ use oxc_allocator::Allocator;
+@@ -159,15 +159,31 @@ impl FromNapiValue for NapiSource {
+         // It goes in the 1st byte of the padding.
+         const _: () = assert!(Source::PADDING >= 1);
+ 
+-        // Get length of the string as UTF-8, in bytes.
+-        // N-API returns an error status if the value is not a string.
+-        let mut len = 0;
+-        // SAFETY: Caller guarantees `env` and `napi_val` are valid.
+-        // When buffer pointer is null, N-API only writes the length to `len`.
+-        let status =
+-            unsafe { napi_get_value_string_utf8(env, napi_val, ptr::null_mut(), 0, &raw mut len) };
++        // V8 already knows the UTF-16 length. Measuring the exact UTF-8 length
++        // can require a second scan of the entire input before copying it.
++        let mut units = 0;
++        // SAFETY: Caller guarantees valid handles. With a null buffer, N-API
++        // only writes the number of UTF-16 code units to the output pointer.
++        let status = unsafe {
++            napi_get_value_string_utf16(env, napi_val, ptr::null_mut(), 0, &raw mut units)
++        };
+         check_status!(status, "Source text must be a string")?;
+ 
++        // A UTF-16 code unit takes at most 3 UTF-8 bytes, including replacement
++        // of a lone surrogate. A surrogate pair takes 4 bytes for 2 units.
++        // Limit unused space to 128 KiB even for large all-ASCII strings.
++        let len = if units <= 64 * 1024 {
++            3 * units
++        } else {
++            let mut bytes = 0;
++            // SAFETY: Same as above, querying the exact number of UTF-8 bytes.
++            let status = unsafe {
++                napi_get_value_string_utf8(env, napi_val, ptr::null_mut(), 0, &raw mut bytes)
++            };
++            check_status!(status, "Source text must be a string")?;
++            bytes
++        };
++
+         // Allocate space for the string and padding in a new arena
+         let padded_len = len.checked_add(Source::PADDING);
+         let layout = padded_len.and_then(|padded_len| Layout::from_size_align(padded_len, 1).ok());
+@@ -182,7 +198,7 @@ impl FromNapiValue for NapiSource {
+         let mut written_len = 0;
+         // SAFETY: Caller guarantees `env` and `napi_val` are valid.
+         // `ptr` points to a new allocation of `len + PADDING` bytes, so it's valid for writing
+-        // `len + 1` bytes, which is the buffer size passed to N-API (`len` bytes of string + NUL).
++        // `len + 1` bytes, which is the buffer size passed to N-API (up to `len` bytes of text + NUL).
+         let status = unsafe {
+             napi_get_value_string_utf8(
+                 env,
+diff --git a/napi/parser/test/parse.test.ts b/napi/parser/test/parse.test.ts
+index 87edafdd..4e052624 100644
+--- a/napi/parser/test/parse.test.ts
++++ b/napi/parser/test/parse.test.ts
+@@ -1028,3 +1028,18 @@ describe("deprecated `experimentalRawTransfer` option", () => {
+     expect(ret.program.body[0]).not.toHaveProperty("parent");
+   });
+ });
++
++it.each([65535, 65536, 65537])(
++  "preserves three-byte characters around the UTF-8 allocation threshold (%i)",
++  async (length) => {
++    const source = "漢".repeat(length);
++    for (const result of [parseSync("a.js", source), await parse("a.js", source)]) {
++      expect(result.errors).toHaveLength(0);
++      expect(result.program.end).toBe(length);
++      expect(result.program.body[0]).toMatchObject({
++        type: "ExpressionStatement",
++        expression: { type: "Identifier", name: source },
++      });
++    }
++  },
++);
+-- 
+2.56.1
+

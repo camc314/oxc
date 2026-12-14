@@ -1,0 +1,101 @@
+diff --git a/crates/oxc_parser/src/js/expression.rs b/crates/oxc_parser/src/js/expression.rs
+index 9c5f4dce..41e51f0e 100644
+--- a/crates/oxc_parser/src/js/expression.rs
++++ b/crates/oxc_parser/src/js/expression.rs
+@@ -480,6 +480,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
+         let value = parse_big_int(src, kind, has_separator, self.allocator());
+ 
+         self.bump_any();
++        self.saw_regexp_or_bigint = true;
+         BigIntLiteral::boxed(span, value, Some(Str::from(raw)), self)
+     }
+ 
+@@ -515,6 +516,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
+             self.error(diagnostics::reg_exp_flag_u_and_v(span));
+         }
+ 
++        self.saw_regexp_or_bigint = true;
+         RegExpLiteral::boxed(span, RegExp { pattern, flags }, Some(Str::from(raw)), self)
+     }
+ 
+diff --git a/crates/oxc_parser/src/lib.rs b/crates/oxc_parser/src/lib.rs
+index 54c9eb40..fe301d31 100644
+--- a/crates/oxc_parser/src/lib.rs
++++ b/crates/oxc_parser/src/lib.rs
+@@ -227,6 +227,10 @@ pub struct ParserReturn<'a> {
+ 
+     /// Whether the file is [flow](https://flow.org).
+     pub is_flow_language: bool,
++
++    /// Whether the parser encountered a regular expression or BigInt literal.
++    /// May include literals discarded by error recovery or speculative parsing.
++    pub saw_regexp_or_bigint: bool,
+ }
+ 
+ // `ParserReturn` is the output of `ParserImpl::parse`.
+@@ -791,6 +795,9 @@ struct ParserImpl<'a, C: ParserConfig> {
+ 
+     /// Precomputed typescript detection
+     is_ts: bool,
++
++    // Monotonic. Keeping this set after rewinding is conservative.
++    saw_regexp_or_bigint: bool,
+ }
+ 
+ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
+@@ -826,6 +833,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
+             ast: ParserAstBuilder::new(allocator),
+             module_record_builder: ModuleRecordBuilder::new(allocator, source_type),
+             is_ts: source_type.is_typescript(),
++            saw_regexp_or_bigint: false,
+         }
+     }
+ 
+@@ -946,6 +954,7 @@ impl<'a, C: ParserConfig> ParserImpl<'a, C> {
+             tokens,
+             fatal_error: has_fatal_error,
+             is_flow_language,
++            saw_regexp_or_bigint: parser.saw_regexp_or_bigint,
+         }
+     }
+ 
+@@ -1111,6 +1120,7 @@ fn invalid_parser_return<'a>(
+         tokens: ArenaVec::new_in(&allocator),
+         fatal_error: true,
+         is_flow_language: false,
++        saw_regexp_or_bigint: false,
+     }
+ }
+ 
+diff --git a/napi/parser/src/lib.rs b/napi/parser/src/lib.rs
+index edab7e92..e2438706 100644
+--- a/napi/parser/src/lib.rs
++++ b/napi/parser/src/lib.rs
+@@ -8,6 +8,7 @@ use oxc::{
+     semantic::SemanticBuilder,
+     span::SourceType,
+ };
++use oxc_estree::{CompactSerializer, ESTree, Serializer};
+ use oxc_napi::{Comment, NapiSource, OxcError, convert_utf8_to_utf16, get_source_type};
+ 
+ #[cfg(not(feature = "tokens"))]
+@@ -215,7 +216,18 @@ fn parse_with_return(
+     }
+ 
+     let include_ts_fields = ast_type == AstType::TypeScript;
+-    let program_and_fixes = program.to_estree_json_with_fixes(include_ts_fields, ranges);
++    let program_and_fixes = if ret.saw_regexp_or_bigint {
++        program.to_estree_json_with_fixes(include_ts_fields, ranges)
++    } else {
++        // No nodes can require a literal fix. Avoid maintaining the entire trace path
++        // on each field, while keeping the same wire format for the JS decoder.
++        let mut serializer =
++            CompactSerializer::with_capacity(source_text.len() * 16, include_ts_fields, ranges);
++        (&mut serializer).buffer_mut().print_str("{\"node\":\n");
++        program.serialize(&mut serializer);
++        (&mut serializer).buffer_mut().print_str("\n,\"fixes\":[]}");
++        serializer.into_string()
++    };
+ 
+     let module = EcmaScriptModule::from(&module_record);
+ 

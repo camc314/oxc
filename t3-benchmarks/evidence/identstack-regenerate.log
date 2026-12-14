@@ -1,0 +1,3 @@
+   Compiling oxc_ast_tools v0.0.0 (/workspace/identstack/tasks/ast_tools)
+    Finished `dev` profile [unoptimized] target(s) in 18.44s
+     Running `/workspace/oxc/target/debug/oxc_ast_tools --quiet`

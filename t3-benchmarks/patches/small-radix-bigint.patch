@@ -1,0 +1,114 @@
+From de8ca96bd416965a5a979a3909b71db3345435f1 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 03:15:01 +0000
+Subject: [PATCH] perf(parser): convert short nondecimal BigInt literals with
+ u128
+
+The parser needs a decimal spelling. For up to 128 binary, 42 octal or
+32 hexadecimal digits, the integer fits in u128 without overflow. Strip
+separators as before and format into the arena. Keep the decimal path
+and send longer inputs directly to the existing arbitrary-precision
+implementation. A first attempt with a single length cap slowed 129-bit
+hex by 18% by parsing twice. The per-base limits avoid that failure.
+
+On Linux x64 Node 24, parse arrays of 512 literals in the native raw
+path, including source transfer and excluding JS object construction.
+Two 16-pair runs against f6bebcc9 with opposite starting orders gave
+these pooled medians in microseconds per array.
+
+  64-bit hex          96.14 -> 57.75    31/32 wins
+  48-bit octal        83.46 -> 44.93    32/32
+  32-bit binary      100.60 -> 61.76    30/32
+  hex separators     147.54 -> 100.58   32/32
+  128-bit hex        162.97 -> 91.61    32/32
+  129-bit fallback   180.55 -> 168.33   25/32
+  decimal control     27.71 -> 27.70    15/32
+
+Only 26 relevant literals occur across 9 of the 8662 T3 files. Six
+alternating fresh passes per mode gave 1636.96 -> 1674.46 ms raw
+(3/6) and 11674.58 -> 11389.13 ms default (5/6). Native raw CPU was
+split 8/16. No claim of a whole-corpus gain. Binary size grew 4096 B.
+
+Both full output digests matched including 80 probes. Compare against
+JS BigInt for 1200 cases with separators, zero padding and values up to
+1025 bits, in raw and default modes, sync and async. The extra 256
+parser checks passed. Formatting, Clippy and parser tests passed.
+Parser conformance snapshots were unchanged.
+---
+ crates/oxc_parser/src/lexer/number.rs | 46 ++++++++++++++++++++++++---
+ 1 file changed, 42 insertions(+), 4 deletions(-)
+
+diff --git a/crates/oxc_parser/src/lexer/number.rs b/crates/oxc_parser/src/lexer/number.rs
+index c428dd11..ad43b690 100644
+--- a/crates/oxc_parser/src/lexer/number.rs
++++ b/crates/oxc_parser/src/lexer/number.rs
+@@ -412,17 +412,27 @@ pub fn parse_big_int<'a>(
+     let s = if has_sep { s.cow_replace('_', "") } else { Cow::Borrowed(s) };
+     debug_assert!(!s.contains('_'));
+ 
+-    let radix = match kind {
++    let (radix, max_digits) = match kind {
+         // Skip parsing with `BigInt` - it's already in decimal form, and underscores are removed
+         Kind::DecimalBigInt => return Str::from_cow_in(&s, &allocator),
+-        Kind::BinaryBigInt => 2,
+-        Kind::OctalBigInt => 8,
+-        Kind::HexBigInt => 16,
++        Kind::BinaryBigInt => (2, 128),
++        Kind::OctalBigInt => (8, 42),
++        Kind::HexBigInt => (16, 32),
+         _ => unreachable!(),
+     };
+ 
+     let s = &s[2..];
+ 
++    // Small radix literals (e.g. bit masks) only need a decimal spelling.
++    // Limit the fast path to the number of digits guaranteed to fit in a
++    // u128 for this base. Larger literals go straight to BigInt, avoiding
++    // a second parse after integer overflow.
++    if s.len() <= max_digits
++        && let Ok(value) = u128::from_str_radix(s, radix)
++    {
++        return format_str!(allocator, "{value}");
++    }
++
+     // NOTE: BigInt::from_bytes does a UTF8 check, then uses from_str_radix under the hood.
+     // We already have a string, so we can just use that directly.
+     // Lexer already checked `s` represents a valid BigInt, so `unwrap` cannot fail.
+@@ -485,6 +495,34 @@ mod test {
+         assert!(hex_byte_to_value(b'f') == 15);
+     };
+ 
++    #[test]
++    fn radix_bigint_decimal_spelling() {
++        let allocator = Allocator::default();
++        for (source, kind, decimal) in [
++            ("0X00_fF", Kind::HexBigInt, "255"),
++            ("0x0", Kind::HexBigInt, "0"),
++            ("0o17_77", Kind::OctalBigInt, "1023"),
++            ("0b1010_0101", Kind::BinaryBigInt, "165"),
++            (
++                "0xffffffffffffffffffffffffffffffff",
++                Kind::HexBigInt,
++                "340282366920938463463374607431768211455",
++            ),
++            (
++                "0x100000000000000000000000000000000",
++                Kind::HexBigInt,
++                "340282366920938463463374607431768211456",
++            ),
++        ] {
++            assert_eq!(
++                parse_big_int(source, kind, source.contains('_'), &allocator).as_str(),
++                decimal
++            );
++        }
++        let padded = format!("0b{}1", "0".repeat(128));
++        assert_eq!(parse_big_int(&padded, Kind::BinaryBigInt, false, &allocator).as_str(), "1");
++    }
++
+     #[test]
+     #[expect(clippy::cast_precision_loss)]
+     fn test_int_precision() {
+-- 
+2.56.1
+

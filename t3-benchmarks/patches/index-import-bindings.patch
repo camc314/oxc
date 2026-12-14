@@ -1,0 +1,116 @@
+From 713af8c32c2a305b94fe5f2b8872cf2d93940390 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 01:10:46 +0000
+Subject: [PATCH] perf(parser): index import names when resolving large export
+ lists
+
+Resolve local exports against a first-binding-wins arena hash map
+when there are at least 32 imports and 32 export entries. Retain
+the allocation-free search for smaller inputs and the existing
+uniform non-local shortcut. The lookup phase goes from quadratic
+to expected linear work when both lists grow. The tradeoff is
+additional arena storage proportional to the import count until
+the allocator is reset. Mixed exports can build the map even when
+few entries actually need it.
+
+On Linux x64 EPYC 9V74, Rust 1.100.1 release with allocator and
+Node 24.22.3, compare f6bebcc9 and this change in 12 alternating
+samples on modules importing and re-exporting N names. Measure
+source transfer and native raw parsing without JS object creation.
+At N=32, 0.0084 -> 0.0083 ms. At 128, 0.0378 -> 0.0286 ms.
+At 512, 0.3112 -> 0.1073 ms. At 4096, 13.6875 -> 1.0244 ms.
+The two largest sizes won 12/12. For 4096 unrelated local names
+instead, 15.5774 -> 1.1478 ms. The 32 cutoff is a heuristic.
+
+Only 37 of the 8662 T3 Code files at 3e9ce274 had >=32 entries of
+each kind in public metadata. In six alternating fresh processes
+per version, raw medians were 1519.47 -> 1417.93 ms (3/6 wins) and
+default 11770.03 -> 11216.90 ms (5/6). Native batch CPU rose from
+534.07 to 542.06 ms. No broad corpus speedup is established.
+
+Raw and JSON digests including 80 additional probes matched. A
+rebuild from clean dependency sources produced the same binary.
+Regression coverage exercises duplicates, forward references and
+an unrelated local. Passed 129 unit tests, 7 integration tests and
+8 doctests, formatting, Clippy and parser conformance with unchanged
+snapshots. Test262 passed 47666 positives and 4669 negatives.
+---
+ crates/oxc_parser/src/module_record.rs | 44 ++++++++++++++++++++++----
+ 1 file changed, 38 insertions(+), 6 deletions(-)
+
+diff --git a/crates/oxc_parser/src/module_record.rs b/crates/oxc_parser/src/module_record.rs
+index 2d6e965e..6fcfce1e 100644
+--- a/crates/oxc_parser/src/module_record.rs
++++ b/crates/oxc_parser/src/module_record.rs
+@@ -1,4 +1,4 @@
+-use oxc_allocator::{Allocator, ArenaVec};
++use oxc_allocator::{Allocator, ArenaHashMap, ArenaVec};
+ use oxc_ast::ast::*;
+ use oxc_data_structures::buffered_vec::BufferedVec;
+ use oxc_diagnostics::OxcDiagnostic;
+@@ -248,6 +248,21 @@ impl<'a> ModuleRecordBuilder<'a> {
+             }
+         }
+ 
++        // Local exports may refer to imports declared anywhere in the file.
++        // Keep the allocation-free scan for small modules, but avoid searching
++        // the entire import list for every binding in a large export list.
++        let imports = &module_record.import_entries;
++        let by_name = if imports.len() >= 32 && export_entries.len() >= 32 {
++            let mut map = ArenaHashMap::<_, _>::with_capacity_in(imports.len(), allocator);
++            for import in imports {
++                // Keep the first binding, even when duplicate names are present.
++                map.entry(import.local_name.name).or_insert(import);
++            }
++            Some(map)
++        } else {
++            None
++        };
++
+         // Retain local exports in their original buffer, avoiding a second arena allocation.
+         // 10. For each ExportEntry Record ee of exportEntries, do
+         export_entries.retain_mut(|entry| {
+@@ -258,11 +273,11 @@ impl<'a> ModuleRecordBuilder<'a> {
+                     // 1. Append ee to localExportEntries.
+                     return true;
+                 };
+-                let Some(import) = module_record
+-                    .import_entries
+-                    .iter()
+-                    .find(|import| import.local_name.name == local_name.name)
+-                else {
++                let import = match &by_name {
++                    Some(map) => map.get(&local_name.name).copied(),
++                    None => imports.iter().find(|import| import.local_name.name == local_name.name),
++                };
++                let Some(import) = import else {
+                     // i. If ee.[[LocalName]] is not an element of importedBoundNames, then
+                     // 1. Append ee to localExportEntries.
+                     return true;
+@@ -736,6 +751,23 @@ mod module_record_tests {
+         assert_eq!(module_record.indirect_export_entries[0], export_entry);
+     }
+ 
++    #[test]
++    fn large_reexports_keep_first_import_binding() {
++        let allocator = Allocator::default();
++        let names = (0..40).map(|i| format!("a{i}")).collect::<Vec<_>>().join(",");
++        let source = format!(
++            "export {{x,{names},local}}; import {{x}} from 'first'; import {{x,{names}}} from 'second'; const local = 1;"
++        );
++        let record = build(&allocator, &source);
++        assert_eq!(record.local_export_entries.len(), 1);
++        assert_eq!(record.indirect_export_entries.len(), 41);
++        let first = &record.indirect_export_entries[0];
++        assert_eq!(first.module_request.as_ref().unwrap().name.as_str(), "first");
++        for entry in &record.indirect_export_entries[1..] {
++            assert_eq!(entry.module_request.as_ref().unwrap().name.as_str(), "second");
++        }
++    }
++
+     #[test]
+     fn named_exports_alias_from() {
+         // ExportDeclaration : export ExportFromClause FromClause ;
+-- 
+2.56.1
+

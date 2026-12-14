@@ -1,0 +1,42 @@
+import-audit raw 0 head 1267.22
+import-audit raw 0 group-clean 1664.84
+import-audit raw 0 indexed-clean 1608.23
+import-audit raw 1 indexed-clean 1484.1
+import-audit raw 1 group-clean 1681.48
+import-audit raw 1 head 1818.79
+import-audit raw 2 head 1552.36
+import-audit raw 2 group-clean 1721.24
+import-audit raw 2 indexed-clean 1574.02
+import-audit raw 3 indexed-clean 1273.78
+import-audit raw 3 group-clean 1332.74
+import-audit raw 3 head 1532.12
+import-audit raw 4 head 1391.21
+import-audit raw 4 group-clean 1818.32
+import-audit raw 4 indexed-clean 1504.98
+import-audit raw 5 indexed-clean 1432.44
+import-audit raw 5 group-clean 1249.12
+import-audit raw 5 head 1389.35
+raw head median 1461.67 paired median reduction % 0.0
+raw group-clean median 1673.16 paired median reduction % -1.66
+raw indexed-clean median 1494.54 paired median reduction % -2.25
+import-audit json 0 head 10933.67
+import-audit json 0 group-clean 10849.97
+import-audit json 0 indexed-clean 11206.83
+import-audit json 1 indexed-clean 10781.72
+import-audit json 1 group-clean 10958.75
+import-audit json 1 head 11689.08
+import-audit json 2 head 11261.73
+import-audit json 2 group-clean 11511.68
+import-audit json 2 indexed-clean 11257.52
+import-audit json 3 indexed-clean 11485.39
+import-audit json 3 group-clean 11741.57
+import-audit json 3 head 11256.15
+import-audit json 4 head 11115.26
+import-audit json 4 group-clean 11446.04
+import-audit json 4 indexed-clean 12280.03
+import-audit json 5 indexed-clean 11886.42
+import-audit json 5 group-clean 11433.53
+import-audit json 5 head 11020.67
+json head median 11185.7 paired median reduction % 0.0
+json group-clean median 11439.79 paired median reduction % -2.6
+json indexed-clean median 11371.45 paired median reduction % -2.27

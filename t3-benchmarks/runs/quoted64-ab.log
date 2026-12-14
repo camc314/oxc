@@ -1,0 +1,22 @@
+quoted64 raw 0 head 1973.73
+quoted64 raw 0 quoted64 1471.76
+quoted64 raw 1 quoted64 1558.75
+quoted64 raw 1 head 1381.1
+quoted64 raw 2 head 1629.23
+quoted64 raw 2 quoted64 1326.38
+quoted64 raw 3 quoted64 1561.19
+quoted64 raw 3 head 1630.83
+quoted64 raw 4 head 2167.75
+quoted64 raw 4 quoted64 1613.98
+quoted64 raw 5 quoted64 1440.37
+quoted64 raw 5 head 1459.19
+quoted64 raw 6 head 1361.71
+quoted64 raw 6 quoted64 1269.57
+quoted64 raw 7 quoted64 1611.93
+quoted64 raw 7 head 1742.89
+quoted64 raw 8 head 1475.62
+quoted64 raw 8 quoted64 1672.1
+quoted64 raw 9 quoted64 1655.53
+quoted64 raw 9 head 1411.41
+raw head median 1552.43 paired median reduction % 0.0
+raw quoted64 median 1559.97 paired median reduction % 5.52

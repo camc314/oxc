@@ -1,0 +1,4 @@
+e878e1f6b0963d33c37bd02b29c02dd8c22c02da3d8b7d966f42fc07fa9eac77  builds/exports/src-js/parser.linux-x64-gnu.node
+ff027bdf4f0eccf59d2c64145dfed394e3155b4c1e6c89747f5f0c652752b13a  builds/exports-final/src-js/parser.linux-x64-gnu.node
+e8893620a1d699de72aacb881c64d8a34dca9595173616272379042006699974  exports/napi/parser/src-js/parser.linux-x64-gnu.node
+e8893620a1d699de72aacb881c64d8a34dca9595173616272379042006699974  oxc/target/coverage/liboxc_parser_napi.so

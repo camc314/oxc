@@ -1,0 +1,55 @@
+
+> bench
+> node bench/run.mjs
+
+Round 1 acorn 28.685s, 6 failed
+Round 1 @babel/parser 8.881s, 0 failed
+Round 1 @swc/core 15.429s, 0 failed
+Round 1 @swc-next/parser 2.994s, 0 failed
+Round 1 yuku 1.497s, 0 failed
+Round 1 oxc-parser 11.059s, 0 failed
+Round 1 oxc-parser (raw transfer) 2.666s, 0 failed
+Round 2 @babel/parser 7.881s, 0 failed
+Round 2 @swc/core 15.323s, 0 failed
+Round 2 @swc-next/parser 2.619s, 0 failed
+Round 2 yuku 1.603s, 0 failed
+Round 2 oxc-parser 10.432s, 0 failed
+Round 2 oxc-parser (raw transfer) 2.420s, 0 failed
+Round 2 acorn 32.489s, 6 failed
+Round 3 @swc/core 16.190s, 0 failed
+Round 3 @swc-next/parser 2.330s, 0 failed
+Round 3 yuku 2.260s, 0 failed
+Round 3 oxc-parser 11.570s, 0 failed
+Round 3 oxc-parser (raw transfer) 3.411s, 0 failed
+Round 3 acorn 31.212s, 6 failed
+Round 3 @babel/parser 8.575s, 0 failed
+Round 4 @swc-next/parser 2.293s, 0 failed
+Round 4 yuku 2.141s, 0 failed
+Round 4 oxc-parser 12.106s, 0 failed
+Round 4 oxc-parser (raw transfer) 3.052s, 0 failed
+Round 4 acorn 32.497s, 6 failed
+Round 4 @babel/parser 8.475s, 0 failed
+Round 4 @swc/core 16.329s, 0 failed
+Round 5 yuku 2.164s, 0 failed
+Round 5 oxc-parser 10.846s, 0 failed
+Round 5 oxc-parser (raw transfer) 2.856s, 0 failed
+Round 5 acorn 32.049s, 6 failed
+Round 5 @babel/parser 8.703s, 0 failed
+Round 5 @swc/core 15.268s, 0 failed
+Round 5 @swc-next/parser 2.552s, 0 failed
+## T3 Code parser benchmark
+
+8662 files · AMD EPYC 9V74 80-Core Processor · v24.22.3 · median of five runs
+
+| Parser | Successful files | Median elapsed (s) |
+| --- | ---: | ---: |
+| yuku | 8662/8662 | 2.141 |
+| @swc-next/parser | 8662/8662 | 2.552 |
+| oxc-parser (raw transfer) | 8662/8662 | 2.856 |
+| @babel/parser | 8662/8662 | 8.575 |
+| oxc-parser | 8662/8662 | 11.059 |
+| @swc/core | 8662/8662 | 15.429 |
+| acorn | 8656/8662 | 32.049 |
+
+Partial runs include failed attempts and are excluded from the full-corpus ranking.
+

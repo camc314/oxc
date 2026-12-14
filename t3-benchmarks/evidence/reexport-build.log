@@ -1,0 +1,5 @@
+   Compiling oxc_parser v0.162.0 (/workspace/reexport/crates/oxc_parser)
+   Compiling oxc v0.162.0 (/workspace/reexport/crates/oxc)
+   Compiling oxc_napi v0.162.0 (/workspace/reexport/crates/oxc_napi)
+   Compiling oxc_parser_napi v0.162.0 (/workspace/reexport/napi/parser)
+    Finished `release` profile [optimized] target(s) in 39.50s

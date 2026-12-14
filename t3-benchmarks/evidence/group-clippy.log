@@ -1,0 +1,87 @@
+   Compiling syn v3.0.5
+    Checking libc v0.2.186
+    Checking oxc_data_structures v0.162.0 (/workspace/oxc/crates/oxc_data_structures)
+    Checking oxc_estree v0.162.0 (/workspace/oxc/crates/oxc_estree)
+   Compiling napi-build v2.7.0
+    Checking futures-core v0.3.34
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.9
+    Checking futures-sink v0.3.34
+    Checking futures-channel v0.3.34
+   Compiling cc v1.2.65
+    Checking futures-task v0.3.34
+    Checking futures-io v0.3.34
+    Checking pin-project-lite v0.2.17
+    Checking slab v0.4.12
+   Compiling napi-sys v3.4.1
+   Compiling napi v3.17.0
+    Checking libloading v0.9.0
+   Compiling semver v1.0.28
+   Compiling cmake v0.1.58
+    Checking either v1.16.0
+   Compiling libmimalloc-sys2 v0.2.0
+    Checking itertools v0.15.0
+   Compiling napi-derive-backend v9.0.0
+   Compiling serde_derive v1.0.229
+   Compiling oxc_ast_macros v0.162.0 (/workspace/oxc/crates/oxc_ast_macros)
+   Compiling futures-macro v0.3.34
+    Checking futures-util v0.3.34
+    Checking serde v1.0.229
+   Compiling oxc_napi v0.162.0 (/workspace/oxc/crates/oxc_napi)
+    Checking oxc_allocator v0.162.0 (/workspace/oxc/crates/oxc_allocator)
+    Checking compact_str v0.10.0
+    Checking smallvec v1.16.0
+    Checking oxc_index v5.0.1
+    Checking oxc_span v0.162.0 (/workspace/oxc/crates/oxc_span)
+    Checking nohash-hasher v0.2.0
+    Checking ctor v1.0.7
+    Checking self_cell v1.3.0
+    Checking oxc_str v0.162.0 (/workspace/oxc/crates/oxc_str)
+    Checking oxc_diagnostics v0.162.0 (/workspace/oxc/crates/oxc_diagnostics)
+    Checking oxc_syntax v0.162.0 (/workspace/oxc/crates/oxc_syntax)
+    Checking futures-executor v0.3.34
+    Checking futures v0.3.34
+    Checking oxc_regular_expression v0.162.0 (/workspace/oxc/crates/oxc_regular_expression)
+   Compiling napi-derive v3.8.0
+    Checking oxc_ast v0.162.0 (/workspace/oxc/crates/oxc_ast)
+   Compiling oxc_parser_napi v0.162.0 (/workspace/oxc/napi/parser)
+    Checking mimalloc-safe v0.2.0
+    Checking oxc_ast_visit v0.162.0 (/workspace/oxc/crates/oxc_ast_visit)
+    Checking oxc_ecmascript v0.162.0 (/workspace/oxc/crates/oxc_ecmascript)
+    Checking oxc_parser v0.162.0 (/workspace/oxc/crates/oxc_parser)
+    Checking oxc_semantic v0.162.0 (/workspace/oxc/crates/oxc_semantic)
+    Checking oxc v0.162.0 (/workspace/oxc/crates/oxc)
+    Checking oxc_estree_tokens v0.162.0 (/workspace/oxc/crates/oxc_estree_tokens)
+warning: pub(crate) function inside private module
+  --> napi/parser/src/convert.rs:14:1
+   |
+14 | pub(crate) fn import_groups<'r, 'a>(
+   | ----------^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider using: `pub`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#redundant_pub_crate
+   = note: `-W clippy::redundant-pub-crate` implied by `-W clippy::nursery`
+   = help: to override `-W clippy::nursery` add `#[allow(clippy::redundant_pub_crate)]`
+
+warning: do not call a function with mutable arguments inside of `debug_assert!`
+  --> napi/parser/src/convert.rs:48:23
+   |
+48 |         debug_assert!(entries.next().is_none());
+   |                       ^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#debug_assert_with_mut_call
+   = note: `-W clippy::debug-assert-with-mut-call` implied by `-W clippy::nursery`
+   = help: to override `-W clippy::nursery` add `#[allow(clippy::debug_assert_with_mut_call)]`
+
+warning: do not call a function with mutable arguments inside of `debug_assert!`
+   --> napi/parser/src/raw_transfer_types.rs:207:23
+    |
+207 |         debug_assert!(entries.next().is_none());
+    |                       ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#debug_assert_with_mut_call
+
+warning: `oxc_parser_napi` (lib test) generated 3 warnings (run `cargo clippy --fix --lib -p oxc_parser_napi --tests -- ` to apply 1 suggestion)
+warning: `oxc_parser_napi` (lib) generated 3 warnings (3 duplicates)
+    Finished `dev` profile [unoptimized] target(s) in 22.42s

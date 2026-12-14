@@ -1,0 +1,19 @@
+diff --git a/crates/oxc_parser/src/lexer/mod.rs b/crates/oxc_parser/src/lexer/mod.rs
+index 13a280ad..f706315a 100644
+--- a/crates/oxc_parser/src/lexer/mod.rs
++++ b/crates/oxc_parser/src/lexer/mod.rs
+@@ -344,6 +344,14 @@ impl<'a, C: Config> Lexer<'a, C> {
+                 return self.finish_fresh_token(kind, pos, end);
+             }
+ 
++            // Lowercase ASCII starts most identifiers and every keyword. Avoid
++            // an indirect token-handler call for these common initial bytes.
++            if byte.is_ascii_lowercase() {
++                // SAFETY: The byte at `pos` is an ASCII letter. Only a single
++                // space can have been consumed since the preceding token.
++                return unsafe { self.identifier_token::<true, false>(pos) };
++            }
++
+             let token_handlers = &Self::TOKEN_HANDLERS;
+             // SAFETY: `byte` is the byte at `pos`. `TOKEN_HANDLER_MIN_BYTES` bytes remain from
+             // `pos`. No trivia has been seen since the previous token, other than one space.

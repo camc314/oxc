@@ -1,0 +1,36 @@
+identstack json 0 head 17244.15
+identstack json 0 stack 19513.21
+identstack json 0 identjson 14657.67
+identstack json 0 identstack 13779.11
+identstack json 1 identstack 13947.97
+identstack json 1 identjson 15224.95
+identstack json 1 stack 14351.36
+identstack json 1 head 13861.4
+identstack json 2 stack 12854.52
+identstack json 2 identjson 13153.24
+identstack json 2 identstack 13795.86
+identstack json 2 head 13459.64
+identstack json 3 head 14613.48
+identstack json 3 identstack 13861.9
+identstack json 3 identjson 13170.71
+identstack json 3 stack 13521.44
+identstack json 4 identjson 13309.24
+identstack json 4 identstack 13081.6
+identstack json 4 head 16212.66
+identstack json 4 stack 13879.42
+identstack json 5 stack 14777.34
+identstack json 5 head 14583.35
+identstack json 5 identstack 15398.15
+identstack json 5 identjson 14669.96
+identstack json 6 identstack 14430.58
+identstack json 6 head 14947.3
+identstack json 6 stack 12631.12
+identstack json 6 identjson 14569.03
+identstack json 7 identjson 15204.58
+identstack json 7 stack 13713.19
+identstack json 7 head 13072.06
+identstack json 7 identstack 13839.58
+json head median 14598.42 paired median reduction % 0.0
+json stack median 13796.3 paired median reduction % 1.58
+json identjson median 14613.35 paired median reduction % 2.4
+json identstack median 13850.74 paired median reduction % 1.42

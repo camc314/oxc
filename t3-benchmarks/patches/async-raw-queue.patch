@@ -1,0 +1,69 @@
+From ff35a62932363a57f8d89d8d0b58dcd355d69cd0 Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Mon, 14 Dec 2026 07:27:47 +0000
+Subject: [PATCH] perf(parser): drain asynchronous raw requests in FIFO batches
+
+When more raw parses arrive than there are CPU slots, take new promise
+resolvers into one array. Reverse the waiting batch once when the older
+batch is empty and pop from the end. This keeps new arrivals behind the
+older requests without shifting the remaining queue on every completion.
+Leave availableCores and the handoff to the next waiter unchanged.
+
+No change to synchronous parsing. Test the same release native binary
+with both JS variants on Node 24 x64, warming 128 calls and alternating
+fresh processes for eight pairs per workload. Submit the whole corpus
+using Promise.all, check all results in input order.
+Repeat all pairs starting in the opposite order. Pooled elapsed times:
+  8662 T3 files: 2592.70 -> 2567.59 ms, 3.50% paired, 11/16 wins
+  32768 tiny files: 1586.68 -> 684.54 ms, 51.12% paired, 15/16 wins
+
+Tiny-file paired reductions were 52.93% and 50.12% across the two
+orders. T3 showed 4.52% and 0.95% respectively. Focus this change
+on high concurrency workloads, especially large batches of tiny files.
+
+A single available CPU served 2524 requests in submission order using
+one buffer including 1500 new arrivals from completion handlers.
+2097 async checks against sync results, 160 identifier checks, the
+full raw digest and 320 release JS smoke tests passed. See
+async-fifo.sh and async-confirm.sh for the benchmark procedure.
+---
+ napi/parser/src-js/raw-transfer/common.js | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/napi/parser/src-js/raw-transfer/common.js b/napi/parser/src-js/raw-transfer/common.js
+index 01c445a7..9c263fbd 100644
+--- a/napi/parser/src-js/raw-transfer/common.js
++++ b/napi/parser/src-js/raw-transfer/common.js
+@@ -81,7 +81,10 @@ export function parseSyncRawImpl(filename, sourceText, options, convert) {
+ // Fallback to `os.cpus().length` on versions of NodeJS prior to v18.14.0, which do not support
+ // `os.availableParallelism`.
+ let availableCores = os.availableParallelism ? os.availableParallelism() : os.cpus().length;
+-const queue = [];
++// Keep new requests separate while an older batch drains. Each resolver
++// is pushed, reversed and popped once, even under sustained load.
++let queue = [],
++  ready = [];
+ 
+ /**
+  * Parse JS/TS source asynchronously using raw transfer.
+@@ -129,10 +132,15 @@ export async function parseAsyncRawImpl(filename, sourceText, options, convert)
+   const data = convert(buffer, sourceText, sourceStartPos, sourceByteLen, options);
+ 
+   // Free the CPU core
+-  if (queue.length > 0) {
++  if (ready.length > 0 || queue.length > 0) {
+     // Some further tasks waiting in queue. Run the next one.
+     // Do not increment `availableCores` (see above).
+-    const resolve = queue.shift();
++    if (ready.length === 0) {
++      const empty = ready;
++      ready = queue.reverse();
++      queue = empty;
++    }
++    const resolve = ready.pop();
+     resolve();
+   } else {
+     // No tasks waiting in queue. This CPU is now free.
+-- 
+2.56.1
+

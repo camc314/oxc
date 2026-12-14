@@ -1,0 +1,47 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/slice/napi/parser
+
+ ✓ test/lazy-deserialization.test.ts (179 tests) 1249ms
+ ✓ test/parse.test.ts (64 tests) 148ms
+ ✓ test/esm.test.ts (63 tests) 49ms
+ ✓ test/visit.test.ts (12 tests) 12ms
+ ✓ test/wrap.test.js (2 tests) 7ms
+ ✓ test/parse-raw.test.ts (239433 tests) 163188ms
+   ✓ tokens TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/largeControlFlowGraph.ts.md 317ms
+   ✓ lazy TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/primitiveTypeAsInterfaceName.ts.md 416ms
+     ✓ tsc/testdata/tests/cases/compiler/propertyAccessOnObjectLiteral.ts.md 346ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 1881ms
+     ✓ target/App.tsx 428ms
+     ✓ target/pdf.mjs 632ms
+     ✓ target/antd.js 3562ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 658ms
+     ✓ target/antd.js 1097ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 1401ms
+     ✓ target/pdf.mjs 507ms
+     ✓ target/antd.js 2615ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 3158ms
+       ✓ target/pdf.mjs 1695ms
+       ✓ target/antd.js 2717ms
+     ✓ processes multiple files 3193ms
+     ✓ does not exhaust memory when called huge number of times in succession 680ms
+
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Start at  05:10:39
+   Duration  178.66s (tests 95%, import 5%, transform 1%)
+

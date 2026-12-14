@@ -1,0 +1,22 @@
+nullwords-reverse raw 0 nullwords 1541.59
+nullwords-reverse raw 0 head 1320.98
+nullwords-reverse raw 1 head 1408.31
+nullwords-reverse raw 1 nullwords 1327.22
+nullwords-reverse raw 2 nullwords 1570.69
+nullwords-reverse raw 2 head 1528.16
+nullwords-reverse raw 3 head 1708.92
+nullwords-reverse raw 3 nullwords 1774.03
+nullwords-reverse raw 4 nullwords 1533.03
+nullwords-reverse raw 4 head 1660.79
+nullwords-reverse raw 5 head 1724.29
+nullwords-reverse raw 5 nullwords 1797.23
+nullwords-reverse raw 6 nullwords 1524.83
+nullwords-reverse raw 6 head 1520.52
+nullwords-reverse raw 7 head 1536.34
+nullwords-reverse raw 7 nullwords 1840.68
+nullwords-reverse raw 8 nullwords 1341.93
+nullwords-reverse raw 8 head 1330.24
+nullwords-reverse raw 9 head 1470.01
+nullwords-reverse raw 9 nullwords 1373.56
+raw nullwords median 1537.31 paired median reduction % 0.0
+raw head median 1524.34 paired median reduction % 1.79

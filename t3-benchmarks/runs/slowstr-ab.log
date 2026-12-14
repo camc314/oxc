@@ -1,0 +1,22 @@
+slowstr raw 0 head 1699.7
+slowstr raw 0 slowstr 1541.07
+slowstr raw 1 slowstr 1675.51
+slowstr raw 1 head 1467.03
+slowstr raw 2 head 1236.64
+slowstr raw 2 slowstr 1478.1
+slowstr raw 3 slowstr 1534.49
+slowstr raw 3 head 1334.03
+slowstr raw 4 head 1423.51
+slowstr raw 4 slowstr 1499.91
+slowstr raw 5 slowstr 1981.81
+slowstr raw 5 head 1545.85
+slowstr raw 6 head 1515.45
+slowstr raw 6 slowstr 1511.94
+slowstr raw 7 slowstr 1365.52
+slowstr raw 7 head 1300.62
+slowstr raw 8 head 1648.65
+slowstr raw 8 slowstr 1817.44
+slowstr raw 9 slowstr 1473.66
+slowstr raw 9 head 1464.17
+raw head median 1465.6 paired median reduction % 0.0
+raw slowstr median 1523.22 paired median reduction % -7.8

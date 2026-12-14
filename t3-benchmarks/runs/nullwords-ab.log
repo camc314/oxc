@@ -1,0 +1,22 @@
+nullwords raw 0 head 1305.22
+nullwords raw 0 nullwords 1472.5
+nullwords raw 1 nullwords 1344.76
+nullwords raw 1 head 1403.62
+nullwords raw 2 head 1285.88
+nullwords raw 2 nullwords 1529.18
+nullwords raw 3 nullwords 1548.08
+nullwords raw 3 head 1470.04
+nullwords raw 4 head 1417.96
+nullwords raw 4 nullwords 1376.18
+nullwords raw 5 nullwords 1226.12
+nullwords raw 5 head 1492.16
+nullwords raw 6 head 1491.73
+nullwords raw 6 nullwords 1485.45
+nullwords raw 7 nullwords 1539.42
+nullwords raw 7 head 1489.83
+nullwords raw 8 head 1539.55
+nullwords raw 8 nullwords 1500.65
+nullwords raw 9 nullwords 1446.63
+nullwords raw 9 head 1341.85
+raw head median 1444.0 paired median reduction % 0.0
+raw nullwords median 1478.98 paired median reduction % -1.45

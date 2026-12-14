@@ -1,0 +1,26 @@
+   Compiling oxc_data_structures v0.162.0 (/workspace/identstack/crates/oxc_data_structures)
+   Compiling oxc_estree v0.162.0 (/workspace/identstack/crates/oxc_estree)
+   Compiling oxc_allocator v0.162.0 (/workspace/identstack/crates/oxc_allocator)
+   Compiling oxc_span v0.162.0 (/workspace/identstack/crates/oxc_span)
+   Compiling oxc_str v0.162.0 (/workspace/identstack/crates/oxc_str)
+   Compiling oxc_diagnostics v0.162.0 (/workspace/identstack/crates/oxc_diagnostics)
+   Compiling oxc_syntax v0.162.0 (/workspace/identstack/crates/oxc_syntax)
+   Compiling oxc_regular_expression v0.162.0 (/workspace/identstack/crates/oxc_regular_expression)
+   Compiling oxc_compat v0.162.0 (/workspace/identstack/crates/oxc_compat)
+   Compiling oxc_ast v0.162.0 (/workspace/identstack/crates/oxc_ast)
+   Compiling oxc_ast_visit v0.162.0 (/workspace/identstack/crates/oxc_ast_visit)
+   Compiling oxc_ecmascript v0.162.0 (/workspace/identstack/crates/oxc_ecmascript)
+   Compiling oxc_semantic v0.162.0 (/workspace/identstack/crates/oxc_semantic)
+   Compiling oxc_parser v0.162.0 (/workspace/identstack/crates/oxc_parser)
+   Compiling oxc_mangler v0.162.0 (/workspace/identstack/crates/oxc_mangler)
+   Compiling oxc_minifier v0.162.0 (/workspace/identstack/crates/oxc_minifier)
+   Compiling oxc_codegen v0.162.0 (/workspace/identstack/crates/oxc_codegen)
+   Compiling oxc_ast_tools v0.0.0 (/workspace/identstack/tasks/ast_tools)
+    Finished `test` profile [unoptimized] target(s) in 20.28s
+     Running unittests src/main.rs (/workspace/oxc/target/debug/build/oxc_ast_tools/8210b6f0788ee38f/out/oxc_ast_tools-8210b6f0788ee38f)
+
+running 1 test
+test schema::file::test::test_file_new ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

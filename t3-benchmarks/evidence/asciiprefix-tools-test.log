@@ -1,0 +1,10 @@
+    Blocking waiting for file lock on build directory
+   Compiling oxc_ast_tools v0.0.0 (/workspace/nullwords/tasks/ast_tools)
+    Finished `test` profile [unoptimized] target(s) in 17.94s
+     Running unittests src/main.rs (/workspace/oxc/target/debug/build/oxc_ast_tools/8210b6f0788ee38f/out/oxc_ast_tools-8210b6f0788ee38f)
+
+running 1 test
+test schema::file::test::test_file_new ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,9 @@
+   Compiling oxc_ast_tools v0.0.0 (/workspace/nofix/tasks/ast_tools)
+    Finished `test` profile [unoptimized] target(s) in 6.10s
+     Running unittests src/main.rs (/workspace/oxc/target/debug/build/oxc_ast_tools/8210b6f0788ee38f/out/oxc_ast_tools-8210b6f0788ee38f)
+
+running 1 test
+test schema::file::test::test_file_new ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,18 @@
+Control head
+rawmix raw 8 1936.943 2023.123 -4.449 -6.198 3
+rawmix raw-cpu 12 1387.135 1304.711 5.942 3.536 10
+rawmix raw-elapsed 12 1400.08 1306.319 6.697 3.508 10
+rawmix rawmix raw 8 1936.94 2023.12 -4.45 -6.2 3
+rawmix head raw 8 3 -19.21 -16.12 -6.20 2.12 19.99
+Control sharedids
+rawmix raw 8 1980.585 2023.123 -2.148 -6.042 3
+rawmix raw-cpu 12 1337.841 1304.711 2.476 0.898 8
+rawmix raw-elapsed 12 1344.638 1306.319 2.85 1.531 8
+rawmix rawmix raw 8 1980.58 2023.12 -2.15 -6.04 3
+rawmix sharedids raw 8 3 -29.96 -15.59 -6.04 3.37 11.72
+Control combined
+rawmix raw 8 2099.76 2023.123 3.65 3.292 5
+rawmix raw-cpu 12 1351.789 1304.711 3.483 2.163 7
+rawmix raw-elapsed 12 1345.469 1306.319 2.91 3.242 9
+rawmix rawmix raw 8 2099.76 2023.12 3.65 3.29 5
+rawmix combined raw 8 5 -29.85 -3.30 3.29 5.11 16.86

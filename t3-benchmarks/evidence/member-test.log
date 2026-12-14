@@ -1,0 +1,69 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/nofix/napi/parser
+
+ ✓ test/parse.test.ts (64 tests) 204ms
+ ✓ test/lazy-deserialization.test.ts (179 tests) 1682ms
+ ✓ test/esm.test.ts (63 tests) 79ms
+ ✓ test/visit.test.ts (12 tests) 15ms
+ ✓ test/wrap.test.js (2 tests) 7ms
+ ✓ test/parse-raw.test.ts (239433 tests) 247385ms
+   ✓ test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0.js 367ms
+     ✓ built-ins/TypedArray/prototype/map/BigInt/return-new-typedarray-from-positive-length.js 343ms
+   ✓ range & parent test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0-class-escaped.js 339ms
+     ✓ language/identifiers/start-unicode-10.0.0-class.js 394ms
+     ✓ language/identifiers/start-unicode-10.0.0-escaped.js 320ms
+     ✓ language/identifiers/start-unicode-10.0.0.js 482ms
+   ✓ tokens test262 (47645)
+     ✓ built-ins/TypedArrayConstructors/ctors-bigint/object-arg/as-generator-iterable-returns.js 345ms
+     ✓ built-ins/Array/prototype/filter/15.4.4.20-9-b-8.js 816ms
+   ✓ TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/largeControlFlowGraph.ts.md 464ms
+     ✓ tsc/testdata/tests/cases/compiler/resolvingClassDeclarationWhenInBaseTypeResolution.ts.md 304ms
+   ✓ range & parent TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/resolvingClassDeclarationWhenInBaseTypeResolution.ts.md 792ms
+     ✓ tsc/testdata/tests/cases/compiler/unionSubtypeReductionErrors.ts.md 357ms
+   ✓ tokens TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/subtypesAndSuperTypes/unionSubtypeIfEveryConstituentTypeIsSubtype.ts.md 344ms
+     ✓ tsc/testdata/tests/cases/conformance/types/typeRelationships/recursiveTypes/arrayLiteralsWithRecursiveGenerics.ts.md 344ms
+   ✓ lazy TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/conformance/es6/computedProperties/computedPropertyNames10_ES6.ts.md 331ms
+     ✓ tsc/testdata/tests/cases/conformance/classes/members/instanceAndStaticMembers/superInStaticMembers1.ts.md 485ms
+     ✓ tsc/testdata/tests/cases/compiler/declarationEmitNonIdentifierExportNameNamespaceImport.ts.md 329ms
+     ✓ tsc/testdata/tests/cases/compiler/largeControlFlowGraph.ts.md 485ms
+     ✓ tsc/testdata/tests/cases/compiler/privacyTopLevelAmbientExternalModuleImportWithoutExport.ts.md 492ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 4499ms
+     ✓ target/App.tsx 504ms
+     ✓ target/pdf.mjs 1318ms
+     ✓ target/antd.js 5051ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 908ms
+     ✓ target/App.tsx 576ms
+     ✓ target/antd.js 1529ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 2005ms
+     ✓ target/pdf.mjs 411ms
+     ✓ target/antd.js 4425ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 3988ms
+       ✓ target/pdf.mjs 525ms
+       ✓ target/antd.js 4650ms
+     ✓ processes multiple files 4949ms
+     ✓ does not exhaust memory when called huge number of times in succession 1137ms
+
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Start at  08:13:52
+   Duration  261.62s (tests 97%, import 3%)
+

@@ -1,0 +1,2536 @@
+diff --git a/apps/oxlint/src-js/generated/deserialize.js b/apps/oxlint/src-js/generated/deserialize.js
+index 8f74053c..c4363efa 100644
+--- a/apps/oxlint/src-js/generated/deserialize.js
++++ b/apps/oxlint/src-js/generated/deserialize.js
+@@ -6477,6 +6477,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -6509,6 +6510,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -6522,6 +6524,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -6535,6 +6538,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -6548,6 +6552,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -6595,6 +6600,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -6608,6 +6614,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -6627,6 +6634,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -6644,6 +6652,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -6669,6 +6678,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -6682,6 +6692,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -6701,6 +6712,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -6732,6 +6744,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -6745,6 +6758,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -6768,6 +6782,7 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSClassImplements(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+@@ -6781,6 +6796,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -6798,6 +6814,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -6819,6 +6836,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -6832,6 +6850,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -6845,6 +6864,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -6858,6 +6878,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -6871,6 +6892,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -6884,6 +6906,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -6897,6 +6920,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -6914,6 +6938,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -6927,6 +6952,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -6940,6 +6966,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/js.js b/napi/parser/src-js/generated/deserialize/js.js
+index cc7c4790..fabfe318 100644
+--- a/napi/parser/src-js/generated/deserialize/js.js
++++ b/napi/parser/src-js/generated/deserialize/js.js
+@@ -4920,6 +4920,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -4933,6 +4934,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -4965,6 +4967,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -4978,6 +4981,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -4991,6 +4995,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -5004,6 +5009,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -5051,6 +5057,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -5064,6 +5071,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -5092,6 +5100,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -5109,6 +5118,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -5134,6 +5144,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -5147,6 +5158,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -5175,6 +5187,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -5227,6 +5240,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -5240,6 +5254,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -5253,6 +5268,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -5270,6 +5286,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -5291,6 +5308,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -5304,6 +5322,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -5321,6 +5340,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -5334,6 +5354,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -5347,6 +5368,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -5360,6 +5382,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -5373,6 +5396,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -5390,6 +5414,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -5403,6 +5428,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -5416,6 +5442,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -5433,6 +5460,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -5446,6 +5474,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -5459,6 +5488,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -5472,6 +5502,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -5485,6 +5516,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -5498,6 +5530,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -5511,6 +5544,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -5524,6 +5558,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/js_parent.js b/napi/parser/src-js/generated/deserialize/js_parent.js
+index 6bce8718..a46a40ff 100644
+--- a/napi/parser/src-js/generated/deserialize/js_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_parent.js
+@@ -5511,6 +5511,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -5524,6 +5525,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -5556,6 +5558,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -5569,6 +5572,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -5582,6 +5586,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -5595,6 +5600,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -5642,6 +5648,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -5655,6 +5662,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -5674,6 +5682,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -5691,6 +5700,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -5716,6 +5726,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -5729,6 +5740,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -5748,6 +5760,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -5779,6 +5792,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -5792,6 +5806,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -5805,6 +5820,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -5822,6 +5838,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -5843,6 +5860,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -5856,6 +5874,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -5873,6 +5892,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -5886,6 +5906,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -5899,6 +5920,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -5912,6 +5934,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -5925,6 +5948,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -5942,6 +5966,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -5955,6 +5980,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -5968,6 +5994,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -5985,6 +6012,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -5998,6 +6026,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -6011,6 +6040,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -6024,6 +6054,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -6037,6 +6068,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -6050,6 +6082,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -6063,6 +6096,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -6076,6 +6110,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/js_range.js b/napi/parser/src-js/generated/deserialize/js_range.js
+index 12c70060..9ec4aa02 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range.js
++++ b/napi/parser/src-js/generated/deserialize/js_range.js
+@@ -5475,6 +5475,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -5488,6 +5489,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -5520,6 +5522,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -5533,6 +5536,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -5546,6 +5550,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -5559,6 +5564,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -5606,6 +5612,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -5619,6 +5626,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -5650,6 +5658,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -5667,6 +5676,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -5692,6 +5702,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -5705,6 +5716,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -5736,6 +5748,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -5794,6 +5807,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -5807,6 +5821,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -5820,6 +5835,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -5837,6 +5853,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -5858,6 +5875,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -5871,6 +5889,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -5888,6 +5907,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -5901,6 +5921,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -5914,6 +5935,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -5927,6 +5949,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -5940,6 +5963,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -5957,6 +5981,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -5970,6 +5995,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -5983,6 +6009,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -6000,6 +6027,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -6013,6 +6041,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -6026,6 +6055,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -6039,6 +6069,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -6052,6 +6083,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -6065,6 +6097,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -6078,6 +6111,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -6091,6 +6125,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/js_range_parent.js b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+index b1f28ef4..1eb897b3 100644
+--- a/napi/parser/src-js/generated/deserialize/js_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/js_range_parent.js
+@@ -6077,6 +6077,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -6090,6 +6091,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -6122,6 +6124,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -6135,6 +6138,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -6148,6 +6152,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -6161,6 +6166,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -6208,6 +6214,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -6221,6 +6228,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -6240,6 +6248,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -6257,6 +6266,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -6282,6 +6292,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -6295,6 +6306,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -6314,6 +6326,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -6345,6 +6358,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -6358,6 +6372,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -6371,6 +6386,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -6388,6 +6404,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -6409,6 +6426,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -6422,6 +6440,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -6439,6 +6458,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -6452,6 +6472,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -6465,6 +6486,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -6478,6 +6500,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -6491,6 +6514,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -6508,6 +6532,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -6521,6 +6546,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -6534,6 +6560,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -6551,6 +6578,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -6564,6 +6592,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -6577,6 +6606,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -6590,6 +6620,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -6603,6 +6634,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -6616,6 +6648,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -6629,6 +6662,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -6642,6 +6676,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/ts.js b/napi/parser/src-js/generated/deserialize/ts.js
+index b4fb86d6..165f8ae9 100644
+--- a/napi/parser/src-js/generated/deserialize/ts.js
++++ b/napi/parser/src-js/generated/deserialize/ts.js
+@@ -5190,6 +5190,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -5203,6 +5204,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -5235,6 +5237,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -5248,6 +5251,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -5261,6 +5265,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -5274,6 +5279,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -5321,6 +5327,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -5334,6 +5341,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -5366,6 +5374,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -5383,6 +5392,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -5408,6 +5418,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -5421,6 +5432,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -5453,6 +5465,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -5505,6 +5518,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -5518,6 +5532,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -5541,6 +5556,7 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSClassImplements(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+@@ -5554,6 +5570,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -5571,6 +5588,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -5592,6 +5610,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -5605,6 +5624,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -5622,6 +5642,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -5635,6 +5656,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -5648,6 +5670,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -5661,6 +5684,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -5674,6 +5698,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -5691,6 +5716,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -5704,6 +5730,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -5717,6 +5744,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -5734,6 +5762,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -5747,6 +5776,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -5760,6 +5790,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -5773,6 +5804,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -5786,6 +5818,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -5799,6 +5832,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -5812,6 +5846,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -5825,6 +5860,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/ts_parent.js b/napi/parser/src-js/generated/deserialize/ts_parent.js
+index 341dea69..f268e77f 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_parent.js
+@@ -5819,6 +5819,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -5832,6 +5833,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -5864,6 +5866,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -5877,6 +5880,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -5890,6 +5894,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -5903,6 +5908,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -5950,6 +5956,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -5963,6 +5970,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -5982,6 +5990,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -5999,6 +6008,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -6024,6 +6034,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -6037,6 +6048,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -6056,6 +6068,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -6087,6 +6100,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -6100,6 +6114,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -6123,6 +6138,7 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSClassImplements(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+@@ -6136,6 +6152,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -6153,6 +6170,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -6174,6 +6192,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -6187,6 +6206,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -6204,6 +6224,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -6217,6 +6238,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -6230,6 +6252,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -6243,6 +6266,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -6256,6 +6280,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -6273,6 +6298,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -6286,6 +6312,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -6299,6 +6326,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -6316,6 +6344,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -6329,6 +6358,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -6342,6 +6372,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -6355,6 +6386,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -6368,6 +6400,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -6381,6 +6414,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -6394,6 +6428,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -6407,6 +6442,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range.js b/napi/parser/src-js/generated/deserialize/ts_range.js
+index 4829f771..8b752380 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range.js
+@@ -5772,6 +5772,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -5785,6 +5786,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -5817,6 +5819,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -5830,6 +5833,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -5843,6 +5847,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -5856,6 +5861,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -5903,6 +5909,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -5916,6 +5923,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -5951,6 +5959,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -5968,6 +5977,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -5993,6 +6003,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -6006,6 +6017,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -6041,6 +6053,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -6099,6 +6112,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -6112,6 +6126,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -6135,6 +6150,7 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSClassImplements(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+@@ -6148,6 +6164,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -6165,6 +6182,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -6186,6 +6204,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -6199,6 +6218,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -6216,6 +6236,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -6229,6 +6250,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -6242,6 +6264,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -6255,6 +6278,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -6268,6 +6292,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -6285,6 +6310,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -6298,6 +6324,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -6311,6 +6338,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -6328,6 +6356,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -6341,6 +6370,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -6354,6 +6384,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -6367,6 +6398,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -6380,6 +6412,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -6393,6 +6426,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -6406,6 +6440,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -6419,6 +6454,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/napi/parser/src-js/generated/deserialize/ts_range_parent.js b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+index fdeee712..c22bf642 100644
+--- a/napi/parser/src-js/generated/deserialize/ts_range_parent.js
++++ b/napi/parser/src-js/generated/deserialize/ts_range_parent.js
+@@ -6412,6 +6412,7 @@ function deserializeVecComment(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeComment(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeComment(pos);
+@@ -6425,6 +6426,7 @@ function deserializeVecDirective(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDirective(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDirective(pos);
+@@ -6457,6 +6459,7 @@ function deserializeVecArrayExpressionElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayExpressionElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayExpressionElement(pos);
+@@ -6470,6 +6473,7 @@ function deserializeVecObjectPropertyKind(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeObjectPropertyKind(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeObjectPropertyKind(pos);
+@@ -6483,6 +6487,7 @@ function deserializeVecTemplateElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTemplateElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTemplateElement(pos);
+@@ -6496,6 +6501,7 @@ function deserializeVecExpression(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExpression(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExpression(pos);
+@@ -6543,6 +6549,7 @@ function deserializeVecArgument(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArgument(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArgument(pos);
+@@ -6556,6 +6563,7 @@ function deserializeVecArrayAssignmentTargetElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayAssignmentTargetElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayAssignmentTargetElement(pos);
+@@ -6575,6 +6583,7 @@ function deserializeVecAssignmentTargetProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeAssignmentTargetProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeAssignmentTargetProperty(pos);
+@@ -6592,6 +6601,7 @@ function deserializeVecVariableDeclarator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeVariableDeclarator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeVariableDeclarator(pos);
+@@ -6617,6 +6627,7 @@ function deserializeVecSwitchCase(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSwitchCase(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSwitchCase(pos);
+@@ -6630,6 +6641,7 @@ function deserializeVecBindingProperty(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeBindingProperty(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeBindingProperty(pos);
+@@ -6649,6 +6661,7 @@ function deserializeVecArrayPatternElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeArrayPatternElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeArrayPatternElement(pos);
+@@ -6680,6 +6693,7 @@ function deserializeVecFormalParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeFormalParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeFormalParameter(pos);
+@@ -6693,6 +6707,7 @@ function deserializeVecDecorator(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDecorator(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDecorator(pos);
+@@ -6716,6 +6731,7 @@ function deserializeVecTSClassImplements(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSClassImplements(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSClassImplements(pos);
+@@ -6729,6 +6745,7 @@ function deserializeVecClassElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeClassElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeClassElement(pos);
+@@ -6746,6 +6763,7 @@ function deserializeVecImportDeclarationSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportDeclarationSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportDeclarationSpecifier(pos);
+@@ -6767,6 +6785,7 @@ function deserializeVecImportAttribute(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportAttribute(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportAttribute(pos);
+@@ -6780,6 +6799,7 @@ function deserializeVecExportSpecifier(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportSpecifier(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportSpecifier(pos);
+@@ -6797,6 +6817,7 @@ function deserializeVecJSXChild(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXChild(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXChild(pos);
+@@ -6810,6 +6831,7 @@ function deserializeVecJSXAttributeItem(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeJSXAttributeItem(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeJSXAttributeItem(pos);
+@@ -6823,6 +6845,7 @@ function deserializeVecTSEnumMember(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSEnumMember(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSEnumMember(pos);
+@@ -6836,6 +6859,7 @@ function deserializeVecTSType(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSType(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSType(pos);
+@@ -6849,6 +6873,7 @@ function deserializeVecTSTupleElement(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTupleElement(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTupleElement(pos);
+@@ -6866,6 +6891,7 @@ function deserializeVecTSTypeParameter(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSTypeParameter(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSTypeParameter(pos);
+@@ -6879,6 +6905,7 @@ function deserializeVecTSInterfaceHeritage(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSInterfaceHeritage(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSInterfaceHeritage(pos);
+@@ -6892,6 +6919,7 @@ function deserializeVecTSSignature(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeTSSignature(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeTSSignature(pos);
+@@ -6909,6 +6937,7 @@ function deserializeVecError(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeError(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeError(pos);
+@@ -6922,6 +6951,7 @@ function deserializeVecErrorLabel(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeErrorLabel(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeErrorLabel(pos);
+@@ -6935,6 +6965,7 @@ function deserializeVecStaticImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticImport(pos);
+@@ -6948,6 +6979,7 @@ function deserializeVecStaticExport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeStaticExport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeStaticExport(pos);
+@@ -6961,6 +6993,7 @@ function deserializeVecDynamicImport(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeDynamicImport(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeDynamicImport(pos);
+@@ -6974,6 +7007,7 @@ function deserializeVecSpan(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeSpan(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeSpan(pos);
+@@ -6987,6 +7021,7 @@ function deserializeVecImportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeImportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeImportEntry(pos);
+@@ -7000,6 +7035,7 @@ function deserializeVecExportEntry(pos) {
+     len = int32[pos32 + 2];
+   if (len === 0) return [];
+   pos = int32[pos32];
++  if (len === 1) return [deserializeExportEntry(pos)];
+   let arr = Array(len);
+   for (let i = 0; i < len; i++) {
+     arr[i] = deserializeExportEntry(pos);
+diff --git a/tasks/ast_tools/src/generators/raw_transfer.rs b/tasks/ast_tools/src/generators/raw_transfer.rs
+index 15592ba1..bd21a992 100644
+--- a/tasks/ast_tools/src/generators/raw_transfer.rs
++++ b/tasks/ast_tools/src/generators/raw_transfer.rs
+@@ -1229,6 +1229,7 @@ fn generate_vec(
+                 const len = int32[{len_pos32}];
+                 if (len === 0) return [];
+                 pos = int32[{ptr_pos32}];
++                if (len === 1) return [{inner_deser}];
+                 const arr = Array(len);
+                 for (let i = 0; i < len; i++) {{
+                     arr[i] = {inner_deser};

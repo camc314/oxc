@@ -1,0 +1,105 @@
+   Compiling oxc_data_structures v0.162.0 (/workspace/lower/crates/oxc_data_structures)
+   Compiling oxc_allocator v0.162.0 (/workspace/lower/crates/oxc_allocator)
+   Compiling oxc_estree v0.162.0 (/workspace/lower/crates/oxc_estree)
+   Compiling oxc_span v0.162.0 (/workspace/lower/crates/oxc_span)
+   Compiling oxc_str v0.162.0 (/workspace/lower/crates/oxc_str)
+    Finished `test` profile [unoptimized] target(s) in 1.98s
+     Running unittests src/lib.rs (/workspace/oxc/target/debug/build/oxc_str/b10498dfdb17ce1d/out/oxc_str-b10498dfdb17ce1d)
+
+running 67 tests
+test ident::test::arena_ident_hashmap ... ok
+test compact_str::test::test_compactstr_eq ... ok
+test ident::test::ident_clone_in ... ok
+test compact_str::test::test_format_compact_str ... ok
+test ident::test::arena_ident_hashset ... ok
+test ident::test::ident_copy ... ok
+test ident::test::ident_debug ... ok
+test ident::test::ident_display ... ok
+test ident::test::ident_deref ... ok
+test ident::test::ident_empty ... ok
+test ident::test::ident_eq_str ... ok
+test ident::test::ident_from_cow_in ... ok
+test ident::test::ident_eq ... ok
+test ident::test::ident_from_str ... ok
+test ident::test::ident_from_str_in ... ok
+test ident::test::ident_from_strs_array_in ... ok
+test ident::test::ident_hash_consistency ... ok
+test ident::test::ident_hashmap_ident_lookup ... ok
+test ident::test::ident_hashmap_str_lookup ... ok
+test ident::test::ident_new_const ... ok
+test ident::test::ident_send_sync ... ok
+test ident::test::ident_size ... ok
+test ident::test::static_ident_const_context ... ok
+test ident::test::static_ident_correct ... ok
+test ident_hasher::test::hash_discriminates_similar_idents ... ok
+test ident_hasher::test::build_hasher_default ... ok
+test ident_hasher::test::hash_empty ... ok
+test ident_hasher::test::hash_four_byte_no_zero_collision ... ok
+test ident_hasher::test::hash_long_strings_with_middle_differences ... ok
+test ident_hasher::test::hash_nonzero_for_all_lengths ... ok
+test ident_hasher::test::hashbrown_state_uses_hash_entropy_for_h1 ... ok
+test ident_hasher::test::hash_values_are_stable ... ok
+test ident_hasher::test::hasher_write_bytes_path ... ok
+test ident_hasher::test::hasher_write_u64_path ... ok
+test ident_hasher::test::std_str_hash_compatible ... ok
+test ident_hasher::test::str_hash_matches_across_lengths ... ok
+test ident_hasher::test::str_hash_matches_ident_packed ... ok
+test js_char::tests::compares_to_char_by_code_point ... ok
+test js_char::tests::len_bytes_matches_storage_width ... ok
+test js_str::tests::borrowing_and_arena_conversions ... ok
+test js_str::tests::bytes_round_trip_through_owned_storage ... ok
+test js_str::tests::boundary_pairing_and_empty_appends ... ok
+test js_str::tests::clone_survives_original_arena ... ok
+test js_str::tests::chars_decode_the_same_from_both_ends ... ok
+test js_str::tests::char_searches_never_match_lone_surrogates ... ok
+test js_str::tests::debug_matches_str_for_utf8 ... ok
+test js_str::tests::cloned_iterators_and_fused_end ... ok
+test js_str::tests::display_escapes_lone_surrogates ... ok
+test js_str::tests::concatenate_js_strings_across_arenas ... ok
+test js_str::tests::empty_builders_and_into_js_str_do_not_allocate ... ok
+test js_str::tests::equal_lone_surrogate_strings_hash_equal ... ok
+test js_str::tests::equality_hash_and_debug ... ok
+test js_str::tests::equality_with_ident ... ok
+test js_str::tests::growth_with_interleaved_allocations ... ok
+test js_str::tests::layouts_and_traits ... ok
+test js_str::tests::every_short_partition ... ok
+test js_str::tests::reject_capacity_overflow - should panic ... ok
+test js_str::tests::rfind_calls_the_predicate_from_the_end ... ok
+test js_str::tests::searches_agree_with_str_for_utf8 ... ok
+test js_str::tests::text_searches_around_lone_surrogates_match_utf16_model ... ok
+test js_str::tests::utf8_hashes_like_str ... ok
+test str::test::str_from_cow_in ... ok
+test str::test::str_from_str_in ... ok
+test str::test::str_from_strs_array_in ... ok
+test js_str::tests::every_piece_sequence_and_push_method ... ok
+test js_str::tests::randomized_appends_and_associativity ... ok
+test js_str::tests::js_char_range_and_encoding ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+   Doc-tests oxc_str
+
+running 10 tests
+test crates/oxc_str/src/ident.rs - ident::static_ident (line 578) ... ok
+test crates/oxc_str/src/ident.rs - ident::static_ident (line 569) ... ok
+test crates/oxc_str/src/js_str.rs - js_str::JSStr (line 53) ... ok
+test crates/oxc_str/src/ident.rs - ident::format_ident (line 616) ... ok
+test crates/oxc_str/src/str.rs - str::Str<'a>::from_strs_array_in (line 88) ... ok
+test crates/oxc_str/src/js_str.rs - js_str::JSStr<'a>::contains (line 256) ... ok
+test crates/oxc_str/src/str.rs - str::format_str (line 377) ... ok
+test crates/oxc_str/src/js_str_builder.rs - js_str_builder::JSStrBuilder (line 11) ... ok
+test crates/oxc_str/src/str.rs - str::static_str (line 330) ... ok
+test crates/oxc_str/src/str.rs - str::static_str (line 339) ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test crates/oxc_str/src/str.rs - str::static_str (line 348) - compile fail ... ok
+test crates/oxc_str/src/ident.rs - ident::static_ident (line 587) - compile fail ... ok
+test crates/oxc_str/src/js_str.rs - js_str::JSStr (line 81) - compile fail ... ok
+test crates/oxc_str/src/js_str.rs - js_str::JSStr (line 69) - compile fail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.29s; merged doctests compilation took 0.26s

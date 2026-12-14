@@ -1,0 +1,62 @@
+vitest.config.ts (31:36) [UNRESOLVED_IMPORT] Could not resolve '@codspeed/vitest-plugin' in vitest.config.ts
+    ╭─[ vitest.config.ts:31:37 ]
+    │
+ 31 │     process.env.CI && (await import("@codspeed/vitest-plugin")).default(),
+    │                                     ────────────┬────────────  
+    │                                                 ╰────────────── Module not found, treating it as an external dependency
+────╯
+
+
+ RUN  v5.0.3 /workspace/nullwords/napi/parser
+
+ ✓ test/parse.test.ts (64 tests) 1219ms
+ ✓ test/lazy-deserialization.test.ts (179 tests) 2769ms
+   ✓ NodeArray (136)
+     ✓ methods (117)
+       ✓ fill (throws) 706ms
+ ✓ test/visit.test.ts (12 tests) 20ms
+ ✓ test/esm.test.ts (63 tests) 65ms
+ ✓ test/wrap.test.js (2 tests) 5ms
+ ✓ test/parse-raw.test.ts (239433 tests) 225679ms
+   ✓ test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0-class-escaped.js 363ms
+     ✓ language/identifiers/start-unicode-10.0.0-escaped.js 533ms
+   ✓ range & parent test262 (47645)
+     ✓ language/identifiers/start-unicode-10.0.0-class.js 312ms
+     ✓ language/identifiers/start-unicode-10.0.0.js 457ms
+   ✓ tokens test262 (47645)
+     ✓ built-ins/Array/prototype/every/15.4.4.16-5-1-s.js 339ms
+   ✓ lazy test262 (47645)
+     ✓ annexB/language/eval-code/direct/global-block-decl-eval-global-init.js 407ms
+   ✓ TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/compiler/largeControlFlowGraph.ts.md 480ms
+   ✓ tokens TypeScript (12150)
+     ✓ tsc/testdata/tests/cases/conformance/types/tuple/arityAndOrderCompatibility01.ts.md 325ms
+   ✓ fixtures (5)
+     ✓ target/checker.ts 2839ms
+     ✓ target/App.tsx 309ms
+     ✓ target/pdf.mjs 499ms
+     ✓ target/antd.js 4439ms
+   ✓ range & parent fixtures (5)
+     ✓ target/checker.ts 942ms
+     ✓ target/App.tsx 315ms
+     ✓ target/RadixUIAdoptionSection.jsx 308ms
+     ✓ target/pdf.mjs 372ms
+     ✓ target/antd.js 1730ms
+   ✓ lazy fixtures (5)
+     ✓ target/checker.ts 911ms
+     ✓ target/pdf.mjs 428ms
+     ✓ target/antd.js 2387ms
+   ✓ `parse` (7)
+     ✓ matches `parseSync` (5)
+       ✓ target/checker.ts 2688ms
+       ✓ target/pdf.mjs 1530ms
+       ✓ target/antd.js 2625ms
+     ✓ processes multiple files 2301ms
+     ✓ does not exhaust memory when called huge number of times in succession 327ms
+
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Start at  05:18:43
+   Duration  243.02s (tests 96%, import 4%)
+

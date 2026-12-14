@@ -1,0 +1,12 @@
+pgo-json json 0 head 11057.36
+pgo-json json 0 pgo 10711.69
+pgo-json json 1 pgo 10781.79
+pgo-json json 1 head 10727.49
+pgo-json json 2 head 10357.58
+pgo-json json 2 pgo 11270.31
+pgo-json json 3 pgo 10866.93
+pgo-json json 3 head 10983.76
+pgo-json json 4 head 10932.73
+pgo-json json 4 pgo 10827.5
+json head median 10932.73 paired median reduction % 0.0
+json pgo median 10827.5 paired median reduction % 0.96

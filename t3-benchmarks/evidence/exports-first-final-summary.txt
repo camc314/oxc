@@ -1,0 +1,7 @@
+First post-Clippy measurement on the exports-final binary. Only summary rows survive for this trial. columns = version, case, N, pairs, median before ms, median after ms, reduction %, paired reduction %, wins.
+exports-final separate 512 12 0.10078 0.09028 10.42424 12.15708 11
+exports-final single 512 12 0.06096 0.05499 9.79656 8.93175 11
+exports-final mixed 512 12 0.15008 0.13078 12.85933 2.34342 6
+exports-final separate 2048 12 0.98839 0.65466 33.76447 46.5412 8
+exports-final single 2048 12 0.32442 0.31606 2.57912 21.24689 9
+exports-final mixed 2048 12 0.51419 0.50229 2.31571 0.73013 8

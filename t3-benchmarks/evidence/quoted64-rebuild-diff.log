@@ -1,0 +1,12 @@
+20 bytes in .note.gnu.build-id
+0x2599f8 crates/oxc_parser/src/lexer/string.rs 418 -> 419 column 13
+0x259a10 crates/oxc_parser/src/lexer/string.rs 445 -> 446 column 13
+0x259a28 crates/oxc_parser/src/lexer/string.rs 342 -> 343 column 18
+0x259a40 crates/oxc_parser/src/lexer/string.rs 351 -> 352 column 18
+0x259e50 crates/oxc_parser/src/lexer/string.rs 506 -> 507 column 21
+0x259e68 crates/oxc_parser/src/lexer/string.rs 486 -> 487 column 40
+0x259e80 crates/oxc_parser/src/lexer/string.rs 488 -> 489 column 18
+0x259e98 crates/oxc_parser/src/lexer/string.rs 463 -> 464 column 45
+0x259eb0 crates/oxc_parser/src/lexer/string.rs 458 -> 459 column 33
+0x259ec8 crates/oxc_parser/src/lexer/string.rs 372 -> 373 column 18
+0x259ee0 crates/oxc_parser/src/lexer/string.rs 393 -> 394 column 18

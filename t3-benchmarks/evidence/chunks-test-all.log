@@ -1,0 +1,13 @@
+   Compiling oxc_ast_visit v0.162.0 (/workspace/chunks/crates/oxc_ast_visit)
+    Finished `test` profile [unoptimized] target(s) in 0.85s
+     Running unittests src/lib.rs (/workspace/oxc/target/debug/build/oxc_ast_visit/732347b93f8ec2e3/out/oxc_ast_visit-732347b93f8ec2e3)
+
+running 5 tests
+test utf8_to_utf16::test::char_lengths ... ok
+test utf8_to_utf16::test::translate_ast ... ok
+test utf8_to_utf16::test::translate_offsets_after_trimmed_bom ... ok
+test utf8_to_utf16::test::translate_offsets ... ok
+test utf8_to_utf16::test::translate_offsets_with_trimmed_prefix ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

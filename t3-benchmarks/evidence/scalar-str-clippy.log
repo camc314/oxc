@@ -1,0 +1,6 @@
+    Checking oxc_data_structures v0.162.0 (/workspace/lower/crates/oxc_data_structures)
+    Checking oxc_allocator v0.162.0 (/workspace/lower/crates/oxc_allocator)
+    Checking oxc_estree v0.162.0 (/workspace/lower/crates/oxc_estree)
+    Checking oxc_span v0.162.0 (/workspace/lower/crates/oxc_span)
+    Checking oxc_str v0.162.0 (/workspace/lower/crates/oxc_str)
+    Finished `dev` profile [unoptimized] target(s) in 1.78s

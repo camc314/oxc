@@ -1,0 +1,18 @@
+writer raw 0 head 1331.41
+writer raw 0 writer 1516.53
+writer raw 1 writer 1525.61
+writer raw 1 head 1290.12
+writer raw 2 head 1477.71
+writer raw 2 writer 1449.42
+writer raw 3 writer 1547.87
+writer raw 3 head 1483.0
+writer raw 4 head 1419.77
+writer raw 4 writer 1297.06
+writer raw 5 writer 1289.68
+writer raw 5 head 1712.52
+writer raw 6 head 1599.78
+writer raw 6 writer 1574.26
+writer raw 7 writer 1602.55
+writer raw 7 head 1586.1
+raw head median 1480.36 paired median reduction % 0.0
+raw writer median 1521.07 paired median reduction % 0.28

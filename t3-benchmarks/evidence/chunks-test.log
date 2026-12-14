@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized] target(s) in 0.48s
+     Running unittests src/lib.rs (/workspace/oxc/target/debug/build/oxc_ast_visit/1568c5db8b90bc85/out/oxc_ast_visit-1568c5db8b90bc85)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

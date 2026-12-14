@@ -1,0 +1,14 @@
+typed json 0 head 10539.89
+typed json 0 typed 10822.37
+typed json 1 typed 10295.58
+typed json 1 head 11709.92
+typed json 2 head 11217.56
+typed json 2 typed 10685.18
+typed json 3 typed 11543.15
+typed json 3 head 11040.94
+typed json 4 head 10735.53
+typed json 4 typed 10855.06
+typed json 5 typed 10893.08
+typed json 5 head 10866.77
+json head median 10953.86 paired median reduction % 0.0
+json typed median 10838.71 paired median reduction % -0.68

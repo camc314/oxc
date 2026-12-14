@@ -1,0 +1,13 @@
+[package]
+name="t3estree"
+version="0.1.0"
+edition="2024"
+[profile.release]
+panic="abort"
+lto="fat"
+codegen-units=1
+[dependencies]
+oxc_allocator={path="../identstack/crates/oxc_allocator"}
+oxc_ast_visit={path="../identstack/crates/oxc_ast_visit",features=["serialize"]}
+oxc_parser={path="../identstack/crates/oxc_parser"}
+oxc_span={path="../identstack/crates/oxc_span"}

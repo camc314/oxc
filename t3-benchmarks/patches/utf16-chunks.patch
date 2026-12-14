@@ -1,0 +1,228 @@
+From 6dec2dd19b896d85f981aa691bb066033d67ca4a Mon Sep 17 00:00:00 2001
+From: Cameron Clark <cameron.clark@hey.com>
+Date: Sun, 13 Dec 2026 23:58:10 +0000
+Subject: [PATCH] perf(ast_visit): scan UTF-8 offsets in safe 64-byte chunks
+
+Split the source with as_chunks, check fixed-size blocks for high bits,
+and inspect only flagged blocks and the remainder byte by byte. This
+removes the alignment prologue and raw pointer loop. Only a UTF-8
+leading byte emits an entry, so a code point straddling blocks still
+contributes exactly once. Exercise larger blocks in the prefix tests.
+
+The choice of predicate matters. Iterator any on 32 bytes regressed
+the isolated cold scan from 5.70 to 20.12 ms. The explicit loop on
+64 bytes won a 12-variant sweep on EPYC 9V74 x64, rustc 1.100.1.
+For 8,662 T3 Code files at 3e9ce274, the median time per corpus to
+construct translation tables fell from 2.677 to 2.225 ms when each
+input was repeated 10 times (12 samples). With a full pass between
+revisits, the release-LTO median fell 5.663 to 5.298 ms (14 samples).
+
+Keep this isolated. It is a scanner improvement, with no demonstrated
+end-to-end win. Node 24.22.3 raw transfer medians in 8 fresh processes
+per build were 1579.64 vs 1607.74 ms, with 5 of 8 pairs faster. The
+16-pass native CPU median increased 1.24%. These deltas are noisy and
+larger than the expected fraction of a millisecond saved.
+
+All five oxc_ast_visit tests with all features and Clippy passed.
+The default crate configuration exposed zero tests. The full raw output
+digest matched main f6bebcc9 across the corpus and 80 extra probes.
+---
+ crates/oxc_ast_visit/src/utf8_to_utf16/mod.rs |  12 +-
+ .../src/utf8_to_utf16/translation.rs          | 131 +++---------------
+ 2 files changed, 21 insertions(+), 122 deletions(-)
+
+diff --git a/crates/oxc_ast_visit/src/utf8_to_utf16/mod.rs b/crates/oxc_ast_visit/src/utf8_to_utf16/mod.rs
+index b50c04dc..0a50788d 100644
+--- a/crates/oxc_ast_visit/src/utf8_to_utf16/mod.rs
++++ b/crates/oxc_ast_visit/src/utf8_to_utf16/mod.rs
+@@ -260,11 +260,7 @@ mod test {
+ 
+         // Generate more test cases for each of the defined cases repeated 99 times.
+         // Each case references a slice of the large `texts` string.
+-        // Reason we do that is so that these string slices have uneven alignments, to exercise all parts
+-        // of `build_translations`, which handles unaligned header/tail differently from the main body
+-        // of the source text.
+-        // The number of repeats is 99, for the same reason - to ensure each string slice begins at
+-        // a memory address which is not evenly aligned.
++        // Use uneven alignments and enough repeats to cover chunk boundaries and the tail.
+         let mut offset = 0;
+         for &(text, translations) in cases {
+             let end_offset = offset + text.len() * (repeats as usize);
+@@ -375,10 +371,8 @@ mod test {
+         ];
+ 
+         // Also test each source repeated, as a slice of one long string. The slices have uneven
+-        // alignments and are longer than a chunk, so between them they exercise the unaligned head,
+-        // the aligned body, and the tail of `build_translations`. Same trick as `translate_offsets`,
+-        // for the same reason.
+-        let repeats = 9;
++        // alignments and exercise both complete chunks and the final partial chunk.
++        let repeats = 19;
+         let mut texts = String::new();
+         for source_text in sources {
+             for _i in 0..repeats {
+diff --git a/crates/oxc_ast_visit/src/utf8_to_utf16/translation.rs b/crates/oxc_ast_visit/src/utf8_to_utf16/translation.rs
+index 11028d3e..b6d1a1f5 100644
+--- a/crates/oxc_ast_visit/src/utf8_to_utf16/translation.rs
++++ b/crates/oxc_ast_visit/src/utf8_to_utf16/translation.rs
+@@ -1,5 +1,3 @@
+-use std::slice;
+-
+ /// A translation from UTF-8 offset to UTF-16 offset.
+ #[derive(Clone, Copy)]
+ #[repr(align(8))]
+@@ -21,41 +19,7 @@ pub struct Translation {
+     pub utf16_difference: u32,
+ }
+ 
+-const CHUNK_SIZE: usize = 32;
+-const CHUNK_ALIGNMENT: usize = align_of::<AlignedChunk>();
+-const _: () = {
+-    assert!(CHUNK_SIZE >= CHUNK_ALIGNMENT);
+-    assert!(CHUNK_SIZE.is_multiple_of(CHUNK_ALIGNMENT));
+-    assert!(CHUNK_SIZE == size_of::<AlignedChunk>());
+-};
+-
+-/// Array of [`CHUNK_SIZE`] bytes, aligned on 16.
+-///
+-/// Alignment of 16 means it can be read with 2 x 16-byte aligned XMM reads (SIMD registers).
+-#[repr(C, align(16))]
+-struct AlignedChunk([u8; CHUNK_SIZE]);
+-
+-impl AlignedChunk {
+-    /// Check if chunk contains any non-ASCII bytes.
+-    ///
+-    /// This boils down to 3 x SIMD ops to check 32 bytes in one go.
+-    /// <https://godbolt.org/z/E7jc51Mf5>
+-    #[inline]
+-    fn contains_unicode(&self) -> bool {
+-        for byte in &self.0 {
+-            if !byte.is_ascii() {
+-                return true;
+-            }
+-        }
+-        false
+-    }
+-
+-    /// Get contents of chunk as a `&[u8]` slice.
+-    #[inline]
+-    fn as_slice(&self) -> &[u8] {
+-        &self.0
+-    }
+-}
++const CHUNK_SIZE: usize = 64;
+ 
+ /// Build table of translations from UTF-8 offsets to UTF-16 offsets.
+ ///
+@@ -64,7 +28,7 @@ impl AlignedChunk {
+ /// Usually 0, unless trimming a BOM, or the leading newline of a partial source, from start of file.
+ /// Offsets recorded in the table are relative to the *untrimmed* source.
+ ///
+-/// Process bulk of source text in chunks of 32 bytes, using SIMD instructions.
++/// Process bulk of source text in chunks of 64 bytes, using SIMD instructions.
+ /// This should be much faster than byte-by-byte processing, assuming non-ASCII chars are rare in source code.
+ ///
+ /// Translation as follows:
+@@ -112,83 +76,24 @@ pub fn build_translations(source_text: &str, translations: &mut Vec<Translation>
+         }
+     };
+ 
+-    // If source text is short, just process byte-by-byte
+-    let bytes = source_text.as_bytes();
+-    if bytes.len() < CHUNK_SIZE {
+-        process_slice(bytes, 0);
+-        return;
+-    }
+-
+-    // Process first few bytes of source
+-    let start_ptr = bytes.as_ptr();
+-    let mut remaining_len = bytes.len();
+-
+-    let mut ptr = start_ptr;
+-
+-    let first_chunk_len = ptr.align_offset(CHUNK_ALIGNMENT);
+-    if first_chunk_len > 0 {
+-        // SAFETY: `first_chunk_len` is less than `CHUNK_ALIGNMENT`, which in turn is no bigger than
+-        // `CHUNK_SIZE`. We already exited if source is shorter than `CHUNK_SIZE` bytes,
+-        // so there must be at least `first_chunk_len` bytes in source.
+-        let first_chunk = unsafe { slice::from_raw_parts(ptr, first_chunk_len) };
+-        process_slice(first_chunk, 0);
+-        // SAFETY: For reasons given above, `first_chunk_len` must be in bounds
+-        ptr = unsafe { ptr.add(first_chunk_len) };
+-        remaining_len -= first_chunk_len;
+-    }
+-
+-    debug_assert!((ptr as usize).is_multiple_of(CHUNK_ALIGNMENT));
+-
+-    // Process main body as aligned chunks of 32 bytes.
+-    //
+-    // We've aligned `ptr` to `CHUNK_ALIGNMENT`, so can now read the rest of source as `AlignedChunk`s
+-    // (apart from a few bytes on end which may not be enough to make a whole `AlignedChunk`).
+-    //
+-    // Do a fast check for any non-ASCII bytes in each chunk using SIMD.
+-    // Only if that finds non-ASCII bytes, process the chunk byte-by-byte.
+-
+-    // Get length of body of `bytes` which we can process as `AlignedChunk`s.
+-    // Round down remaining length to a multiple of `CHUNK_SIZE`.
+-    let body_len = remaining_len & !(CHUNK_SIZE - 1);
+-    remaining_len -= body_len;
+-    // SAFETY: `body_len` is less than number of bytes remaining in `bytes`, so in bounds
+-    let body_end_ptr = unsafe { ptr.add(body_len) };
+-
+-    debug_assert!(body_end_ptr as usize <= start_ptr as usize + bytes.len());
+-    debug_assert!((body_end_ptr as usize - ptr as usize).is_multiple_of(CHUNK_SIZE));
+-
+-    while ptr < body_end_ptr {
+-        // SAFETY: `ptr` was aligned to `CHUNK_ALIGNMENT` after processing 1st chunk.
+-        // It is incremented in this loop by `CHUNK_SIZE`, which is a multiple of `CHUNK_ALIGNMENT`,
+-        // so `ptr` remains always aligned for `CHUNK_ALIGNMENT`.
+-        // `ptr < body_end_ptr` check ensures it's valid to read `CHUNK_SIZE` bytes starting at `ptr`.
+-        #[expect(clippy::cast_ptr_alignment)]
+-        let chunk = unsafe { ptr.cast::<AlignedChunk>().as_ref_unchecked() };
+-        if chunk.contains_unicode() {
+-            // SAFETY: `ptr` is equal to or after `start_ptr`. Both are within bounds of `bytes`.
+-            // `ptr` is derived from `start_ptr`.
+-            let offset = unsafe { ptr.offset_from_unsigned(start_ptr) };
+-            process_slice(chunk.as_slice(), offset);
++    // Fixed-size chunks let LLVM vectorize the ASCII check without a scalar
++    // alignment prefix. A character spanning chunks is counted once because
++    // only its leading byte can be >= 0xC0.
++    let (chunks, tail) = source_text.as_bytes().as_chunks::<CHUNK_SIZE>();
++    for (index, chunk) in chunks.iter().enumerate() {
++        if has_unicode(chunk) {
++            process_slice(chunk, index * CHUNK_SIZE);
+         }
+-
+-        // SAFETY: `ptr` and `body_end_ptr` are within bounds at start of this loop.
+-        // Distance between `ptr` and `body_end_ptr` is always a multiple of `CHUNK_SIZE`.
+-        // So `ptr + CHUNK_SIZE` is either equal to `body_end_ptr` or before it. So is within bounds.
+-        ptr = unsafe { ptr.add(CHUNK_SIZE) };
+     }
++    process_slice(tail, chunks.len() * CHUNK_SIZE);
++}
+ 
+-    debug_assert!(ptr == body_end_ptr);
+-
+-    // Process last chunk
+-    if remaining_len > 0 {
+-        debug_assert_eq!(ptr as usize + remaining_len, bytes.as_ptr() as usize + bytes.len());
+-
+-        // SAFETY: `ptr` is within `bytes` and `ptr + remaining_len` is end of `bytes`.
+-        // `bytes` is a `&[u8]`, so guaranteed initialized and valid for reads.
+-        let last_chunk = unsafe { slice::from_raw_parts(ptr, remaining_len) };
+-        // SAFETY: `ptr` is after `start_ptr`. Both are within bounds of `bytes`.
+-        // `ptr` is derived from `start_ptr`.
+-        let offset = unsafe { ptr.offset_from_unsigned(start_ptr) };
+-        process_slice(last_chunk, offset);
++#[inline]
++fn has_unicode(chunk: &[u8; CHUNK_SIZE]) -> bool {
++    for byte in chunk {
++        if !byte.is_ascii() {
++            return true;
++        }
+     }
++    false
+ }
+-- 
+2.56.1
+

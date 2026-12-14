@@ -1,0 +1,28 @@
+imports raw 0 head 1379.49
+imports raw 0 group 1283.43
+imports raw 1 group 1661.86
+imports raw 1 head 1588.15
+imports raw 2 head 1470.91
+imports raw 2 group 1318.53
+imports raw 3 group 1470.19
+imports raw 3 head 1432.05
+imports raw 4 head 1616.61
+imports raw 4 group 1496.56
+imports raw 5 group 1567.67
+imports raw 5 head 1319.58
+raw head median 1451.48 paired median reduction % 0.0
+raw group median 1483.37 paired median reduction % 2.15
+imports json 0 head 11416.07
+imports json 0 group 10856.43
+imports json 1 group 13676.75
+imports json 1 head 14277.37
+imports json 2 head 13050.81
+imports json 2 group 11749.89
+imports json 3 group 11821.06
+imports json 3 head 11316.27
+imports json 4 head 11050.55
+imports json 4 group 13383.87
+imports json 5 group 12120.3
+imports json 5 head 12020.62
+json head median 11718.34 paired median reduction % 0.0
+json group median 11970.68 paired median reduction % 1.69

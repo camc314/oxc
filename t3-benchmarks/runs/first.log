@@ -1,0 +1,27 @@
+first raw 0 head 1604.49
+first raw 0 pgo 1350.44
+first raw 0 singleton 1686.54
+first raw 1 singleton 1732.6
+first raw 1 pgo 1637.7
+first raw 1 head 1807.15
+first raw 2 head 1641.5
+first raw 2 pgo 1554.67
+first raw 2 singleton 1621.43
+first raw 3 singleton 1653.83
+first raw 3 pgo 1738.24
+first raw 3 head 1544.37
+first raw 4 head 1654.29
+first raw 4 pgo 1598.44
+first raw 4 singleton 1419.77
+first raw 5 singleton 1564.74
+first raw 5 pgo 1709.43
+first raw 5 head 1719.79
+first raw 6 head 1730.77
+first raw 6 pgo 1680.28
+first raw 6 singleton 1574.18
+first raw 7 singleton 2060.44
+first raw 7 pgo 1653.22
+first raw 7 head 1650.82
+raw head median 1652.56 paired median reduction % 0.0
+raw pgo median 1645.46 paired median reduction % 3.15
+raw singleton median 1637.63 paired median reduction % 2.67

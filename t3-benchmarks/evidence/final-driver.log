@@ -1,0 +1,11 @@
+Earlier outer wrapper output after the suite:
+final-comparison.sh: line 57: syntax error near unexpected token `;;'
+ Test Files  6 passed (6)
+      Tests  239753 passed (239753)
+   Duration  269.76s (tests 96%, import 3%)
+final-comparison.sh: shell syntax passed
+replay-stage.sh: shell syntax passed
+memberindent-check.sh: shell syntax passed
+indent-trial.sh: shell syntax passed
+replay-build.sh: shell syntax passed
+Full token results and all four full-corpus digests matched.

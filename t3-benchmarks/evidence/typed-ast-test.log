@@ -1,0 +1,58 @@
+   Compiling oxc_data_structures v0.162.0 (/workspace/encoding/crates/oxc_data_structures)
+   Compiling oxc_estree v0.162.0 (/workspace/encoding/crates/oxc_estree)
+   Compiling oxc_allocator v0.162.0 (/workspace/encoding/crates/oxc_allocator)
+   Compiling oxc_span v0.162.0 (/workspace/encoding/crates/oxc_span)
+   Compiling oxc_str v0.162.0 (/workspace/encoding/crates/oxc_str)
+   Compiling oxc_diagnostics v0.162.0 (/workspace/encoding/crates/oxc_diagnostics)
+   Compiling oxc_syntax v0.162.0 (/workspace/encoding/crates/oxc_syntax)
+   Compiling oxc_regular_expression v0.162.0 (/workspace/encoding/crates/oxc_regular_expression)
+   Compiling oxc_ast v0.162.0 (/workspace/encoding/crates/oxc_ast)
+    Finished `test` profile [unoptimized] target(s) in 12.37s
+     Running unittests src/lib.rs (/workspace/oxc/target/debug/build/oxc_ast/f4ba5eca6bc9283c/out/oxc_ast-f4ba5eca6bc9283c)
+
+running 11 tests
+test ast_kind_impl::tests::test_is_callee_with_span_returns_false_for_non_call_expressions ... ok
+test lifetime_variance ... ok
+test size_asserts ... ok
+test static_property_name::tests::names_preserve_identity_across_storage_and_surrogates ... ok
+test static_property_name::tests::numeric_keys_use_javascript_names ... ok
+test static_property_name::tests::regex_names_use_canonical_flags_without_raw_text ... ok
+test trivia::test::test_comments_range ... ok
+test trivia::test::test_get_comment_at ... ok
+test ast_kind_impl::tests::static_member_names_preserve_utf16 ... ok
+test trivia::test::test_is_inside_comment ... ok
+test ast_kind_impl::tests::test_has_argument_with_span_returns_false_for_non_call_expressions ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests oxc_ast
+
+running 17 tests
+test crates/oxc_ast/src/ast/comment.rs - ast::comment::CommentPosition::Leading (line 43) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 103) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 116) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 128) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 138) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 17) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 36) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 57) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 83) ... ignored
+test crates/oxc_ast/src/ast/mod.rs - ast (line 95) ... ignored
+test crates/oxc_ast/src/ast_kind_impl.rs - ast_kind_impl::AstKind<'a>::has_argument_with_span (line 148) ... ignored
+test crates/oxc_ast/src/ast_kind_impl.rs - ast_kind_impl::AstKind<'a>::is_callee_with_span (line 172) ... ignored
+test crates/oxc_ast/src/trivia.rs - trivia::comments_range (line 28) ... ignored
+test crates/oxc_ast/src/trivia.rs - trivia::get_comment_at (line 98) ... ignored
+test crates/oxc_ast/src/trivia.rs - trivia::has_comments_between (line 52) ... ignored
+test crates/oxc_ast/src/trivia.rs - trivia::is_inside_comment (line 75) ... ignored
+test crates/oxc_ast/src/builder/mod.rs - builder (line 20) ... ok
+
+test result: ok. 1 passed; 0 failed; 16 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test crates/oxc_ast/src/ast/js.rs - ast::js::AssignmentTargetPropertyProperty::binding (line 1050) ... ignored
+test crates/oxc_ast/src/ast/js.rs - ast::js::AssignmentTargetPropertyProperty::name (line 1043) ... ignored
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.18s; merged doctests compilation took 0.18s

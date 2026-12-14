@@ -1,0 +1,21 @@
+stack json 0 head 11484.76
+stack json 0 spans 10971.25
+stack json 0 stack 11046.08
+stack json 1 stack 11585.38
+stack json 1 spans 12525.24
+stack json 1 head 11777.14
+stack json 2 spans 11396.33
+stack json 2 stack 11929.07
+stack json 2 head 11991.6
+stack json 3 head 12695.04
+stack json 3 stack 11361.12
+stack json 3 spans 11161.9
+stack json 4 stack 10653.16
+stack json 4 head 10442.73
+stack json 4 spans 10467.4
+stack json 5 spans 11871.45
+stack json 5 head 11631.49
+stack json 5 stack 10769.52
+json head median 11704.32 paired median reduction % 0.0
+json spans median 11279.12 paired median reduction % 2.12
+json stack median 11203.6 paired median reduction % 2.72
