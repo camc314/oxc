@@ -412,16 +412,26 @@ pub fn parse_big_int<'a>(
     let s = if has_sep { s.cow_replace('_', "") } else { Cow::Borrowed(s) };
     debug_assert!(!s.contains('_'));
 
-    let radix = match kind {
+    let (radix, max_digits) = match kind {
         // Skip parsing with `BigInt` - it's already in decimal form, and underscores are removed
         Kind::DecimalBigInt => return Str::from_cow_in(&s, &allocator),
-        Kind::BinaryBigInt => 2,
-        Kind::OctalBigInt => 8,
-        Kind::HexBigInt => 16,
+        Kind::BinaryBigInt => (2, 128),
+        Kind::OctalBigInt => (8, 42),
+        Kind::HexBigInt => (16, 32),
         _ => unreachable!(),
     };
 
     let s = &s[2..];
+
+    // Small radix literals (e.g. bit masks) only need a decimal spelling.
+    // Limit the fast path to the number of digits guaranteed to fit in a
+    // u128 for this base. Larger literals go straight to BigInt, avoiding
+    // a second parse after integer overflow.
+    if s.len() <= max_digits
+        && let Ok(value) = u128::from_str_radix(s, radix)
+    {
+        return format_str!(allocator, "{value}");
+    }
 
     // NOTE: BigInt::from_bytes does a UTF8 check, then uses from_str_radix under the hood.
     // We already have a string, so we can just use that directly.
@@ -484,6 +494,34 @@ mod test {
         assert!(hex_byte_to_value(b'a') == 10);
         assert!(hex_byte_to_value(b'f') == 15);
     };
+
+    #[test]
+    fn radix_bigint_decimal_spelling() {
+        let allocator = Allocator::default();
+        for (source, kind, decimal) in [
+            ("0X00_fF", Kind::HexBigInt, "255"),
+            ("0x0", Kind::HexBigInt, "0"),
+            ("0o17_77", Kind::OctalBigInt, "1023"),
+            ("0b1010_0101", Kind::BinaryBigInt, "165"),
+            (
+                "0xffffffffffffffffffffffffffffffff",
+                Kind::HexBigInt,
+                "340282366920938463463374607431768211455",
+            ),
+            (
+                "0x100000000000000000000000000000000",
+                Kind::HexBigInt,
+                "340282366920938463463374607431768211456",
+            ),
+        ] {
+            assert_eq!(
+                parse_big_int(source, kind, source.contains('_'), &allocator).as_str(),
+                decimal
+            );
+        }
+        let padded = format!("0b{}1", "0".repeat(128));
+        assert_eq!(parse_big_int(&padded, Kind::BinaryBigInt, false, &allocator).as_str(), "1");
+    }
 
     #[test]
     #[expect(clippy::cast_precision_loss)]
