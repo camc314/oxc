@@ -38,20 +38,7 @@ impl From<&ModuleRecord<'_>> for EcmaScriptModule {
             .collect::<Vec<_>>();
         static_imports.sort_unstable_by_key(|e| e.start);
 
-        let mut static_exports = record
-            .local_export_entries
-            .iter()
-            .chain(record.indirect_export_entries.iter())
-            .chain(record.star_export_entries.iter())
-            .map(|e| (e.statement_span, StaticExportEntry::from(e)))
-            .fold(FxHashMap::<_, Vec<StaticExportEntry>>::default(), |mut acc, (span, e)| {
-                acc.entry(span).or_default().push(e);
-                acc
-            })
-            .into_iter()
-            .map(|(span, entries)| StaticExport { start: span.start, end: span.end, entries })
-            .collect::<Vec<_>>();
-        static_exports.sort_unstable_by_key(|e| e.start);
+        let static_exports = StaticExport::group(record);
 
         let dynamic_imports = record
             .dynamic_imports
@@ -72,6 +59,53 @@ impl From<&ModuleRecord<'_>> for EcmaScriptModule {
             dynamic_imports,
             import_metas,
         }
+    }
+}
+
+impl StaticExport {
+    fn group(record: &ModuleRecord<'_>) -> Vec<Self> {
+        let local = record.local_export_entries.as_slice();
+        let indirect = record.indirect_export_entries.as_slice();
+        let star = record.star_export_entries.as_slice();
+
+        // A single kind of export usually arrives in statement order. Each
+        // contiguous run has an exact length, so collect it directly instead
+        // of growing a separate vector in a hash table for each statement.
+        if let (entries, [], []) | ([], entries, []) | ([], [], entries) = (local, indirect, star) {
+            let groups = entries.chunk_by(|a, b| a.statement_span == b.statement_span);
+            if groups
+                .clone()
+                .is_sorted_by(|a, b| a[0].statement_span.start < b[0].statement_span.start)
+            {
+                return groups
+                    .map(|group| {
+                        let span = group[0].statement_span;
+                        Self {
+                            start: span.start,
+                            end: span.end,
+                            entries: group.iter().map(StaticExportEntry::from).collect(),
+                        }
+                    })
+                    .collect();
+            }
+        }
+
+        // A statement can have entries in multiple lists. Preserve their
+        // original order within each statement, including during recovery.
+        let mut static_exports = local
+            .iter()
+            .chain(indirect)
+            .chain(star)
+            .map(|e| (e.statement_span, StaticExportEntry::from(e)))
+            .fold(FxHashMap::<_, Vec<StaticExportEntry>>::default(), |mut acc, (span, e)| {
+                acc.entry(span).or_default().push(e);
+                acc
+            })
+            .into_iter()
+            .map(|(span, entries)| Self { start: span.start, end: span.end, entries })
+            .collect::<Vec<_>>();
+        static_exports.sort_unstable_by_key(|e| e.start);
+        static_exports
     }
 }
 
