@@ -661,7 +661,10 @@ function deserializeStaticMemberExpression(pos) {
       range: [start, end],
       parent,
     });
-  node.object = deserializeExpression(pos + 16);
+  node.object =
+    uint8[pos + 16] === 7
+      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
+      : deserializeExpression(pos + 16);
   node.property = deserializeIdentifierName(pos + 32);
   parent = previousParent;
   return node;
@@ -702,7 +705,10 @@ function deserializeCallExpression(pos) {
       range: [start, end],
       parent,
     });
-  node.callee = deserializeExpression(pos + 16);
+  node.callee =
+    uint8[pos + 16] === 49
+      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
+      : deserializeExpression(pos + 16);
   node.arguments = deserializeVecArgument(pos + 40);
   parent = previousParent;
   return node;

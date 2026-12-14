@@ -823,7 +823,35 @@ impl<'s> StructDeserializerGenerator<'s> {
                 _ => false,
             };
 
-            generate_deser_expr(field_type, PosExpr::Offset(field_offset), self.schema)
+            let fallback =
+                generate_deser_expr(field_type, PosExpr::Offset(field_offset), self.schema);
+
+            // Most calls go through a name or dotted member. Bypass the large
+            // expression switch at these sites, keeping the generic reader for
+            // everything else, including computed and private property accesses.
+            let common_variant = match (struct_def.name(), field.name()) {
+                ("StaticMemberExpression", "object") => Some("Identifier"),
+                ("CallExpression", "callee") => Some("StaticMemberExpression"),
+                _ => None,
+            };
+            if let Some(variant_name) = common_variant
+                && let TypeDef::Enum(enum_def) = field_type
+                && enum_def.name() == "Expression"
+            {
+                let variant =
+                    enum_def.all_variants(self.schema).find(|v| v.name() == variant_name).unwrap();
+                assert!(variant.estree.via.is_none());
+                let tag = variant.discriminant;
+                let payload = field_offset + enum_def.layout_64().align;
+                let value = generate_deser_expr(
+                    variant.field_type(self.schema).unwrap(),
+                    PosExpr::Offset(payload),
+                    self.schema,
+                );
+                format!("uint8[{}] === {tag} ? {value} : {fallback}", pos_offset(field_offset))
+            } else {
+                fallback
+            }
         };
 
         self.fields.insert(field_name, StructFieldValue { value, deser_type, inline });

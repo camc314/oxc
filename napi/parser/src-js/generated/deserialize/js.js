@@ -589,7 +589,10 @@ function deserializeStaticMemberExpression(pos) {
     start: int32[pos >> 2],
     end: int32[(pos >> 2) + 1],
   };
-  node.object = deserializeExpression(pos + 16);
+  node.object =
+    uint8[pos + 16] === 7
+      ? deserializeIdentifierReference(int32[(pos >> 2) + 6])
+      : deserializeExpression(pos + 16);
   node.property = deserializeIdentifierName(pos + 32);
   return node;
 }
@@ -618,7 +621,10 @@ function deserializeCallExpression(pos) {
     start: int32[pos >> 2],
     end: int32[(pos >> 2) + 1],
   };
-  node.callee = deserializeExpression(pos + 16);
+  node.callee =
+    uint8[pos + 16] === 49
+      ? deserializeStaticMemberExpression(int32[(pos >> 2) + 6])
+      : deserializeExpression(pos + 16);
   node.arguments = deserializeVecArgument(pos + 40);
   return node;
 }
