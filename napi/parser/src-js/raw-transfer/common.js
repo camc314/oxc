@@ -178,8 +178,6 @@ const buffers = [],
   oldBuffers = [];
 let clearBuffersTimeout = null;
 
-const textEncoder = new TextEncoder();
-
 /**
  * Get a buffer (from cache if possible), and copy source text into it.
  *
@@ -218,7 +216,7 @@ export function prepareRaw(sourceText, sync = false) {
   // (a source which consists entirely of 3-byte UTF-8 characters).
   // We can't predict how many bytes will be needed exactly in advance of encoding, so we reserve
   // the maximum theoretically possible number of bytes required.
-  // `TextEncoder` cannot write into a `Uint8Array` larger than 1 GiB, so size is capped at 1 GiB.
+  // Keep the 1 GiB source limit.
   // Leave `SOURCE_PADDING` bytes free after the source text. Rust side writes zero padding there,
   // which the lexer relies on.
   const maxSourceByteLen = sourceText.length * 3;
@@ -232,9 +230,9 @@ export function prepareRaw(sourceText, sync = false) {
   const committedStartPos = buffer.committedStartView[0];
   if (sourceStartPos < committedStartPos) commitBuffer(buffer.buffer, sourceStartPos);
 
-  const sourceBuffer = new Uint8Array(buffer.buffer, sourceStartPos, maxSourceByteLen);
-  const { read, written: sourceByteLen } = textEncoder.encodeInto(sourceText, sourceBuffer);
-  if (read !== sourceText.length) throw new Error("Failed to write source text into buffer");
+  // The cached Buffer already covers the source region, so no per-file view is needed.
+  // The three-byte bound above guarantees enough room even for lone surrogates.
+  const sourceByteLen = buffer.write(sourceText, sourceStartPos, maxSourceByteLen, "utf8");
 
   return { buffer, sourceStartPos, sourceByteLen };
 }
@@ -304,7 +302,7 @@ function clearBuffersCache() {
  */
 function createBuffer() {
   const arrayBuffer = createBufferBinding();
-  const buffer = new Uint8Array(arrayBuffer, 0, BUFFER_SIZE);
+  const buffer = Buffer.from(arrayBuffer, 0, BUFFER_SIZE);
   buffer.int32 = new Int32Array(arrayBuffer, 0, BUFFER_SIZE / 4);
   buffer.float64 = new Float64Array(arrayBuffer, 0, BUFFER_SIZE / 8);
   buffer.committedStartView = new Int32Array(arrayBuffer, COMMITTED_START_POINTER_POS, 1);
