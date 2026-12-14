@@ -80,11 +80,36 @@ pub struct ParseResult {
     pub(crate) errors: Vec<OxcError>,
 }
 
-#[napi]
 impl ParseResult {
-    #[napi(getter, ts_return_type = "import(\"@oxc-project/types\").Program")]
     pub fn get_program(&mut self) -> String {
         mem::take(&mut self.program_and_fixes)
+    }
+}
+
+#[napi]
+impl ParseResult {
+    /// Take the serialized program, leaving an empty string for subsequent reads.
+    ///
+    /// # Errors
+    /// Returns an error if the runtime cannot create the JavaScript string.
+    #[napi(getter = program, ts_return_type = "import(\"@oxc-project/types\").Program")]
+    pub fn program_string<'env>(
+        &mut self,
+        env: &'env napi::Env,
+    ) -> napi::Result<napi::JsString<'env>> {
+        let json = self.get_program();
+        // For sufficiently large ASCII output the bytes already represent the
+        // JS string. Transfer ownership to the VM instead of copying. NAPI-RS
+        // also handles a VM which chooses to make its own copy immediately.
+        #[cfg(all(feature = "external-json", not(target_family = "wasm")))]
+        if json.len() >= 4096
+            && json.is_ascii()
+            && env.get_napi_version().is_ok_and(|version| version >= 10)
+        {
+            return napi::JsStringLatin1::from_data(env, json.into_bytes())
+                .map(napi::JsStringLatin1::into_value);
+        }
+        env.create_string(json)
     }
 
     #[napi(getter)]

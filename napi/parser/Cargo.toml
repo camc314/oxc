@@ -58,6 +58,8 @@ napi-build = { workspace = true }
 default = []
 allocator = ["dep:mimalloc-safe"]
 tokens = ["dep:oxc_estree_tokens"]
+# Opt in for native builds targeting runtimes with Node-API 10.
+external-json = ["napi/napi10"]
 
 [package.metadata.cargo-shear]
 ignored-paths = ["src/generated/derive_estree.rs"]
