@@ -6,7 +6,7 @@ use crate::{config::LexerConfig as Config, diagnostics};
 
 use super::{
     FinishTokenMode, Kind, Lexer, SourcePosition, Span, Token, cold_branch,
-    search::{SafeByteMatchTable, byte_search, safe_byte_match_table},
+    search::{SafeByteMatchTable, safe_byte_match_table},
 };
 
 const MIN_ESCAPED_STR_LEN: usize = 16;
@@ -17,20 +17,24 @@ static DOUBLE_QUOTE_STRING_END_TABLE: SafeByteMatchTable =
 static SINGLE_QUOTE_STRING_END_TABLE: SafeByteMatchTable =
     safe_byte_match_table!(|b| matches!(b, b'\'' | b'\r' | b'\n' | b'\\'));
 
-/// Find the next quote, escape, or line break after an escape sequence.
+/// Find the next quote, escape, or line break within a quoted string.
+#[expect(clippy::inline_always, reason = "Specialize the scan for the caller's match table")]
 #[inline(always)]
-fn find_string_chunk_end<const DELIMITER: u8>(
+fn find_string_chunk_end<const DELIMITER: u8, const PREFIX_LEN: usize>(
     bytes: &[u8],
     table: &SafeByteMatchTable,
 ) -> Option<usize> {
-    const PREFIX_LEN: usize = 16;
+    const { assert!(PREFIX_LEN.is_multiple_of(16)) };
     // Handle short chunks inline before paying for the two bulk searches.
     let Some(prefix) = bytes.get(..PREFIX_LEN) else {
         return bytes.iter().position(|&byte| table.matches(byte));
     };
-    for (index, &byte) in prefix.iter().enumerate() {
-        if table.matches(byte) {
-            return Some(index);
+    // Keep the inner loop small enough to unroll even for a longer prefix.
+    for (block, chunk) in prefix.as_chunks::<16>().0.iter().enumerate() {
+        for (index, &byte) in chunk.iter().enumerate() {
+            if table.matches(byte) {
+                return Some(block * 16 + index);
+            }
         }
     }
 
@@ -87,14 +91,20 @@ macro_rules! handle_plain_string_literal {
         // SAFETY: Caller guarantees byte at `$pos` is ASCII, so safe to advance past it.
         let after_opening_quote = $pos.add(1);
 
-        // Consume bytes which are part of string
-        let next_byte = byte_search! {
-            lexer: $lexer,
-            table: $table,
-            start: after_opening_quote,
-            // `$table` does not match 0, so the search only produces it at EOF
-            handle_eof: 0,
-        };
+        // Plain strings are often longer than the chunks after escapes. Check
+        // four short blocks before switching to bulk searches.
+        let remaining = $lexer.source.str_from_pos_to_end(after_opening_quote).as_bytes();
+        let next_byte =
+            if let Some(offset) = find_string_chunk_end::<$delimiter, 64>(remaining, &$table) {
+                // SAFETY: The search returns an in-bounds ASCII byte, so this position
+                // is on a UTF-8 boundary, even if the prefix ended inside a character.
+                $lexer.source.set_position(after_opening_quote.add(offset));
+                remaining[offset]
+            } else {
+                $lexer.source.advance_to_end();
+                // The table does not match zero. Use it as the EOF sentinel.
+                0
+            };
 
         if next_byte == $delimiter {
             // SAFETY: Macro user guarantees delimiter is ASCII, so consuming it cannot move
@@ -161,7 +171,7 @@ macro_rules! handle_string_literal_escape {
 
         let chunk_start = $lexer.source.position();
         let remaining = $lexer.source.remaining().as_bytes();
-        let Some(end) = find_string_chunk_end::<$delimiter>(remaining, &$table) else {
+        let Some(end) = find_string_chunk_end::<$delimiter, 16>(remaining, &$table) else {
             $lexer.source.advance_to_end();
             $lexer.error(diagnostics::unterminated_string($lexer.unterminated_range()));
             return Kind::Undetermined;
@@ -242,7 +252,7 @@ macro_rules! handle_string_literal_escape {
             // Consume bytes until reach end of string, line break, or another escape
             let chunk_start = $lexer.source.position();
             let remaining = $lexer.source.remaining().as_bytes();
-            let Some(end) = find_string_chunk_end::<$delimiter>(remaining, &$table) else {
+            let Some(end) = find_string_chunk_end::<$delimiter, 16>(remaining, &$table) else {
                 $lexer.source.advance_to_end();
                 $lexer.error(diagnostics::unterminated_string($lexer.unterminated_range()));
                 return Kind::Undetermined;
