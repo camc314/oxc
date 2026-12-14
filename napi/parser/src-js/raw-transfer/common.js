@@ -39,7 +39,7 @@ if (!rawTransferSupported()) {
  * @returns {Object} - The return value of `convert`
  */
 export function parseSyncRawImpl(filename, sourceText, options, convert) {
-  const { buffer, sourceStartPos, sourceByteLen } = prepareRaw(sourceText);
+  const { buffer, sourceStartPos, sourceByteLen } = prepareRaw(sourceText, true);
   parseRawSyncBinding(filename, buffer.buffer, sourceStartPos, sourceByteLen, options);
   return convert(buffer, sourceText, sourceStartPos, sourceByteLen, options);
 }
@@ -184,15 +184,17 @@ const textEncoder = new TextEncoder();
  * Get a buffer (from cache if possible), and copy source text into it.
  *
  * @param {string} sourceText - Source text of file
+ * @param {boolean} sync - Whether the caller is parsing synchronously
  * @returns {Object} - Object of form `{ buffer, sourceStartPos, sourceByteLen }`.
  *   - `buffer`: `Uint8Array` containing the AST in raw form.
  *   - `sourceStartPos`: Position of first byte of source text in buffer
  *   - `sourceByteLen`: Length of source text in UTF-8 bytes
  *     (which may not be equal to `sourceText.length` if source contains non-ASCII characters).
  */
-export function prepareRaw(sourceText) {
-  // Cancel timeout for clearing buffers
-  if (clearBuffersTimeout !== null) {
+export function prepareRaw(sourceText, sync = false) {
+  // A timer cannot fire during a synchronous parse. Keep it so we can refresh it
+  // when returning the buffer, instead of allocating a timer for every file.
+  if (!sync && clearBuffersTimeout !== null) {
     clearTimeout(clearBuffersTimeout);
     clearBuffersTimeout = null;
   }
@@ -258,7 +260,10 @@ export function isJsAst(buffer) {
 export function returnBufferToCache(buffer) {
   buffers.push(buffer);
 
-  if (clearBuffersTimeout !== null) clearTimeout(clearBuffersTimeout);
+  if (clearBuffersTimeout !== null) {
+    clearBuffersTimeout.refresh();
+    return;
+  }
   clearBuffersTimeout = setTimeout(clearBuffersCache, CLEAR_BUFFERS_TIMEOUT);
   clearBuffersTimeout.unref();
 }
