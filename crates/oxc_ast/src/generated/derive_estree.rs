@@ -72,6 +72,10 @@ impl ESTree for Expression<'_> {
 
 impl ESTree for IdentifierName<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut serializer = serializer;
+        if serializer.try_serialize_identifier(JsonSafeString(self.name.as_str()), self.span) {
+            return;
+        }
         let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
@@ -84,6 +88,10 @@ impl ESTree for IdentifierName<'_> {
 
 impl ESTree for IdentifierReference<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut serializer = serializer;
+        if serializer.try_serialize_identifier(JsonSafeString(self.name.as_str()), self.span) {
+            return;
+        }
         let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
@@ -96,6 +104,10 @@ impl ESTree for IdentifierReference<'_> {
 
 impl ESTree for BindingIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut serializer = serializer;
+        if serializer.try_serialize_identifier(JsonSafeString(self.name.as_str()), self.span) {
+            return;
+        }
         let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
@@ -111,6 +123,10 @@ impl ESTree for BindingIdentifier<'_> {
 
 impl ESTree for LabelIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
+        let mut serializer = serializer;
+        if serializer.try_serialize_identifier(JsonSafeString(self.name.as_str()), self.span) {
+            return;
+        }
         let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);

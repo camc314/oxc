@@ -82,7 +82,7 @@ impl<'s, C: Config, F: Formatter> ESTreeStructSerializer<'s, C, F> {
         mut serializer: &'s mut ESTreeSerializer<C, F>,
         name: JsonSafeString<'_>,
     ) -> Self {
-        if !F::IS_COMPACT {
+        if !F::IS_COMPACT || !F::CAN_SKIP_CALLBACKS {
             let mut state = Self::new(serializer);
             state.serialize_field("type", &name);
             return state;
@@ -169,7 +169,7 @@ impl<C: Config, F: Formatter> StructSerializer for ESTreeStructSerializer<'_, C,
     /// * Otherwise, outputs only `start` and `end`.
     fn serialize_span<S: ESTreeSpan>(&mut self, span: S) {
         let range = span.range();
-        if F::IS_COMPACT && self.state == StructState::HasFields {
+        if F::IS_COMPACT && F::CAN_SKIP_CALLBACKS && self.state == StructState::HasFields {
             // Most AST nodes end with these fields. Format both offsets once and reserve
             // space for the entire suffix at once, including the optional repeated range.
             // Numbers cannot contain BigInt or RegExp literals, so no fix path is needed.

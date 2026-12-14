@@ -5,6 +5,10 @@ pub trait Formatter {
     /// `true` if formatter produces compact JSON (not pretty-printed JSON).
     const IS_COMPACT: bool;
 
+    /// Whether all formatting callbacks are no-ops and may be skipped.
+    /// Compact formatters can still use callbacks, for example to collect statistics.
+    const CAN_SKIP_CALLBACKS: bool = false;
+
     /// Create new [`Formatter`].
     fn new() -> Self;
 
@@ -34,6 +38,7 @@ pub struct CompactFormatter;
 
 impl Formatter for CompactFormatter {
     const IS_COMPACT: bool = true;
+    const CAN_SKIP_CALLBACKS: bool = true;
 
     #[inline(always)]
     fn new() -> Self {

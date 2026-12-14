@@ -385,8 +385,48 @@ fn generate_body_for_struct(struct_def: &StructDef, schema: &Schema) -> TokenStr
         quote!( let mut state = serializer.serialize_struct(); )
     };
 
+    // Only specialize ordinary identifier leaves. A binding pattern with additional
+    // fields (e.g. a parameter with a type annotation) has its own serializer.
+    let identifier = if matches!(
+        struct_def.name(),
+        "IdentifierName" | "IdentifierReference" | "BindingIdentifier" | "LabelIdentifier"
+    ) {
+        // Fail generation on schema drift rather than silently losing new fields.
+        assert!(g.add_type_field && struct_def.estree.rename.as_deref() == Some("Identifier"));
+        let fields = struct_def.estree.field_indices.iter().map(|&index| {
+            let index = usize::from(index);
+            if let Some(field) = struct_def.fields.get(index) {
+                (field.name(), "")
+            } else {
+                let (name, converter) =
+                    &struct_def.estree.add_fields[index - struct_def.fields.len()];
+                (name.as_str(), converter.as_str())
+            }
+        });
+        let annotation = if struct_def.name() == "BindingIdentifier" {
+            "TsTypeAnnotationOrNull"
+        } else {
+            "TsNull"
+        };
+        assert!(fields.eq([
+            ("decorators", "TsEmptyArray"),
+            ("name", ""),
+            ("optional", "TsFalse"),
+            ("typeAnnotation", annotation),
+            ("span", ""),
+        ]));
+        quote! {
+            let mut serializer = serializer;
+            if serializer.try_serialize_identifier(JsonSafeString(self.name.as_str()), self.span) {
+                return;
+            }
+        }
+    } else {
+        quote!()
+    };
     let stmts = g.stmts;
     quote! {
+        #identifier
         #start
         #stmts
         state.end();
