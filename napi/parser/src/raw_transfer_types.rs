@@ -189,23 +189,22 @@ impl<'a> FromIn<'a, ModuleRecord<'a>> for EcmaScriptModule<'a> {
     fn from_in(record: ModuleRecord<'a>, allocator: &'a Allocator) -> Self {
         let static_imports =
             record.requested_modules.iter().flat_map(|(name, requested_modules)| {
-                requested_modules.iter().filter(|m| m.is_import).map(|m| {
-                    let entries = record
-                        .import_entries
-                        .iter()
-                        .filter(|e| e.statement_span == m.statement_span)
-                        .cloned();
-                    let entries = ArenaVec::from_iter_in(entries, &allocator);
-
-                    StaticImport {
-                        span: m.statement_span,
-                        module_request: NameSpan { name: *name, span: m.span },
-                        entries,
-                    }
+                requested_modules.iter().filter(|m| m.is_import).map(|m| StaticImport {
+                    span: m.statement_span,
+                    module_request: NameSpan { name: *name, span: m.span },
+                    entries: ArenaVec::new_in(&allocator),
                 })
             });
         let mut static_imports = ArenaVec::from_iter_in(static_imports, &allocator);
         static_imports.sort_unstable_by_key(|e| e.span.start);
+
+        let mut entries = crate::convert::import_groups(&record.import_entries).peekable();
+        for import in &mut static_imports {
+            if let Some(group) = entries.next_if(|group| group[0].statement_span == import.span) {
+                import.entries = ArenaVec::from_iter_in(group.iter().cloned(), &allocator);
+            }
+        }
+        debug_assert_eq!(entries.count(), 0);
 
         let static_exports = record
             .local_export_entries

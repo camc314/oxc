@@ -156,3 +156,33 @@ describe.each([false, true])("re-exported source imports (raw transfer: %s)", (r
     expect(ret.module).toEqual(parseSync("test.js", source).module);
   });
 });
+
+test.each([false, true])(
+  "keeps specifiers with their declarations across repeated requests (raw transfer %s)",
+  (rawTransfer) => {
+    const source = `
+      import "one";
+      import { a, b as c } from "two";
+      export * from "one";
+      import {} from "two";
+      import d from "one";
+      import "🦀";
+      import type { E } from "two";
+    `;
+    const ret = parseSync("test.ts", source, { rawTransfer });
+    expect(ret.errors).toEqual([]);
+    expect(
+      ret.module.staticImports.map(({ moduleRequest, entries }) => [
+        moduleRequest.value,
+        entries.map((entry) => entry.localName.value),
+      ]),
+    ).toEqual([
+      ["one", []],
+      ["two", ["a", "c"]],
+      ["two", []],
+      ["one", ["d"]],
+      ["🦀", []],
+      ["two", ["E"]],
+    ]);
+  },
+);

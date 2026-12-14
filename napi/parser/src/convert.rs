@@ -8,35 +8,44 @@ use crate::types::{
     StaticExport, StaticExportEntry, StaticImport, StaticImportEntry, ValueSpan,
 };
 
+// The parser appends all specifiers of a declaration together, in source order.
+// Walk the groups alongside the sorted requests so each entry is visited only once.
+// A bare import or an empty specifier list does not consume a group.
+pub fn import_groups<'r, 'a>(
+    entries: &'r [module_record::ImportEntry<'a>],
+) -> impl Iterator<Item = &'r [module_record::ImportEntry<'a>]> {
+    entries.chunk_by(|a, b| a.statement_span == b.statement_span)
+}
+
 impl From<&ModuleRecord<'_>> for EcmaScriptModule {
     fn from(record: &ModuleRecord<'_>) -> Self {
         let mut static_imports = record
             .requested_modules
             .iter()
             .flat_map(|(name, requested_modules)| {
-                requested_modules.iter().filter(|m| m.is_import).map(|m| {
-                    let entries = record
-                        .import_entries
-                        .iter()
-                        .filter(|e| e.statement_span == m.statement_span)
-                        .map(StaticImportEntry::from)
-                        .collect::<Vec<_>>();
-                    {
-                        StaticImport {
-                            start: m.statement_span.start,
-                            end: m.statement_span.end,
-                            module_request: ValueSpan {
-                                value: name.to_string(),
-                                start: m.span.start,
-                                end: m.span.end,
-                            },
-                            entries,
-                        }
-                    }
+                requested_modules.iter().filter(|m| m.is_import).map(|m| StaticImport {
+                    start: m.statement_span.start,
+                    end: m.statement_span.end,
+                    module_request: ValueSpan {
+                        value: name.to_string(),
+                        start: m.span.start,
+                        end: m.span.end,
+                    },
+                    entries: Vec::new(),
                 })
             })
             .collect::<Vec<_>>();
         static_imports.sort_unstable_by_key(|e| e.start);
+
+        let mut entries = import_groups(&record.import_entries).peekable();
+        for import in &mut static_imports {
+            if let Some(group) =
+                entries.next_if(|group| group[0].statement_span.start == import.start)
+            {
+                import.entries = group.iter().map(StaticImportEntry::from).collect();
+            }
+        }
+        debug_assert_eq!(entries.count(), 0);
 
         let mut static_exports = record
             .local_export_entries
