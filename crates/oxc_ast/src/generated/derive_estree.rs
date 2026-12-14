@@ -72,8 +72,7 @@ impl ESTree for Expression<'_> {
 
 impl ESTree for IdentifierName<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Identifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -85,8 +84,7 @@ impl ESTree for IdentifierName<'_> {
 
 impl ESTree for IdentifierReference<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Identifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -98,8 +96,7 @@ impl ESTree for IdentifierReference<'_> {
 
 impl ESTree for BindingIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Identifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -114,8 +111,7 @@ impl ESTree for BindingIdentifier<'_> {
 
 impl ESTree for LabelIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Identifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("name", &self.name);
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -127,8 +123,7 @@ impl ESTree for LabelIdentifier<'_> {
 
 impl ESTree for ThisExpression {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ThisExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ThisExpression"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -136,8 +131,7 @@ impl ESTree for ThisExpression {
 
 impl ESTree for ArrayExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ArrayExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ArrayExpression"));
         state.serialize_field("elements", &self.elements);
         state.serialize_span(self.span);
         state.end();
@@ -205,8 +199,7 @@ impl ESTree for Elision {
 
 impl ESTree for ObjectExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ObjectExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ObjectExpression"));
         state.serialize_field("properties", &self.properties);
         state.serialize_span(self.span);
         state.end();
@@ -225,8 +218,7 @@ impl ESTree for ObjectPropertyKind<'_> {
 
 impl ESTree for ObjectProperty<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Property"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Property"));
         state.serialize_field("kind", &crate::serialize::basic::Init(self));
         state.serialize_field("key", &self.key);
         state.serialize_field("value", &self.value);
@@ -241,8 +233,7 @@ impl ESTree for ObjectProperty<'_> {
 
 impl ESTree for ObjectMethodProperty<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Property"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Property"));
         state.serialize_field("kind", &self.kind);
         state.serialize_field("key", &self.key);
         state.serialize_field("value", &self.value);
@@ -323,8 +314,7 @@ impl ESTree for PropertyKey<'_> {
 
 impl ESTree for TemplateLiteral<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TemplateLiteral"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TemplateLiteral"));
         state.serialize_field("quasis", &self.quasis);
         state.serialize_field("expressions", &self.expressions);
         state.serialize_span(self.span);
@@ -334,8 +324,8 @@ impl ESTree for TemplateLiteral<'_> {
 
 impl ESTree for TaggedTemplateExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TaggedTemplateExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TaggedTemplateExpression"));
         state.serialize_field("tag", &self.tag);
         state.serialize_ts_field("typeArguments", &self.type_arguments);
         state.serialize_field("quasi", &self.quasi);
@@ -371,8 +361,7 @@ impl ESTree for MemberExpression<'_> {
 
 impl ESTree for ComputedMemberExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("MemberExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("MemberExpression"));
         state.serialize_field("object", &self.object);
         state.serialize_field("property", &self.expression);
         state.serialize_field("optional", &self.optional);
@@ -384,8 +373,7 @@ impl ESTree for ComputedMemberExpression<'_> {
 
 impl ESTree for StaticMemberExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("MemberExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("MemberExpression"));
         state.serialize_field("object", &self.object);
         state.serialize_field("property", &self.property);
         state.serialize_field("optional", &self.optional);
@@ -397,8 +385,7 @@ impl ESTree for StaticMemberExpression<'_> {
 
 impl ESTree for PrivateFieldExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("MemberExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("MemberExpression"));
         state.serialize_field("object", &self.object);
         state.serialize_field("property", &self.field);
         state.serialize_field("optional", &self.optional);
@@ -410,8 +397,7 @@ impl ESTree for PrivateFieldExpression<'_> {
 
 impl ESTree for CallExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("CallExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("CallExpression"));
         state.serialize_field("callee", &self.callee);
         state.serialize_ts_field("typeArguments", &self.type_arguments);
         state.serialize_field("arguments", &self.arguments);
@@ -423,8 +409,7 @@ impl ESTree for CallExpression<'_> {
 
 impl ESTree for NewExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("NewExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("NewExpression"));
         state.serialize_field("callee", &self.callee);
         state.serialize_ts_field("typeArguments", &self.type_arguments);
         state.serialize_field("arguments", &self.arguments);
@@ -435,8 +420,7 @@ impl ESTree for NewExpression<'_> {
 
 impl ESTree for ImportMeta {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("MetaProperty"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("MetaProperty"));
         state.serialize_field("meta", &crate::serialize::js::ImportMetaMeta(self));
         state.serialize_field("property", &crate::serialize::js::ImportMetaProperty(self));
         state.serialize_span(self.span);
@@ -446,8 +430,7 @@ impl ESTree for ImportMeta {
 
 impl ESTree for NewTarget {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("MetaProperty"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("MetaProperty"));
         state.serialize_field("meta", &crate::serialize::js::NewTargetMeta(self));
         state.serialize_field("property", &crate::serialize::js::NewTargetProperty(self));
         state.serialize_span(self.span);
@@ -457,8 +440,7 @@ impl ESTree for NewTarget {
 
 impl ESTree for SpreadElement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("SpreadElement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("SpreadElement"));
         state.serialize_field("argument", &self.argument);
         state.serialize_span(self.span);
         state.end();
@@ -519,8 +501,7 @@ impl ESTree for Argument<'_> {
 
 impl ESTree for UpdateExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("UpdateExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("UpdateExpression"));
         state.serialize_field("operator", &self.operator);
         state.serialize_field("prefix", &self.prefix);
         state.serialize_field("argument", &self.argument);
@@ -531,8 +512,7 @@ impl ESTree for UpdateExpression<'_> {
 
 impl ESTree for UnaryExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("UnaryExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("UnaryExpression"));
         state.serialize_field("operator", &self.operator);
         state.serialize_field("argument", &self.argument);
         state.serialize_field("prefix", &crate::serialize::basic::True(self));
@@ -543,8 +523,7 @@ impl ESTree for UnaryExpression<'_> {
 
 impl ESTree for BinaryExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("BinaryExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("BinaryExpression"));
         state.serialize_field("left", &self.left);
         state.serialize_field("operator", &self.operator);
         state.serialize_field("right", &self.right);
@@ -555,8 +534,7 @@ impl ESTree for BinaryExpression<'_> {
 
 impl ESTree for PrivateInExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("BinaryExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("BinaryExpression"));
         state.serialize_field("left", &self.left);
         state.serialize_field("operator", &crate::serialize::basic::In(self));
         state.serialize_field("right", &self.right);
@@ -567,8 +545,7 @@ impl ESTree for PrivateInExpression<'_> {
 
 impl ESTree for LogicalExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("LogicalExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("LogicalExpression"));
         state.serialize_field("left", &self.left);
         state.serialize_field("operator", &self.operator);
         state.serialize_field("right", &self.right);
@@ -579,8 +556,8 @@ impl ESTree for LogicalExpression<'_> {
 
 impl ESTree for ConditionalExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ConditionalExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ConditionalExpression"));
         state.serialize_field("test", &self.test);
         state.serialize_field("consequent", &self.consequent);
         state.serialize_field("alternate", &self.alternate);
@@ -591,8 +568,8 @@ impl ESTree for ConditionalExpression<'_> {
 
 impl ESTree for AssignmentExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("AssignmentExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("AssignmentExpression"));
         state.serialize_field("operator", &self.operator);
         state.serialize_field("left", &self.left);
         state.serialize_field("right", &self.right);
@@ -647,8 +624,7 @@ impl ESTree for AssignmentTargetPattern<'_> {
 
 impl ESTree for ArrayAssignmentTarget<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ArrayPattern"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ArrayPattern"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("elements", &Concat2(&self.elements, &self.rest));
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -660,8 +636,7 @@ impl ESTree for ArrayAssignmentTarget<'_> {
 
 impl ESTree for ObjectAssignmentTarget<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ObjectPattern"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ObjectPattern"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("properties", &Concat2(&self.properties, &self.rest));
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -673,8 +648,7 @@ impl ESTree for ObjectAssignmentTarget<'_> {
 
 impl ESTree for AssignmentTargetRest<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("RestElement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("RestElement"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("argument", &self.target);
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -726,8 +700,7 @@ impl ESTree for AssignmentTargetMaybeDefault<'_> {
 
 impl ESTree for AssignmentTargetWithDefault<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("AssignmentPattern"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("AssignmentPattern"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("left", &self.binding);
         state.serialize_field("right", &self.init);
@@ -749,8 +722,7 @@ impl ESTree for AssignmentTargetProperty<'_> {
 
 impl ESTree for AssignmentTargetPropertyIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Property"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Property"));
         state.serialize_field("kind", &crate::serialize::basic::Init(self));
         state.serialize_field("key", &self.binding);
         state.serialize_field(
@@ -768,8 +740,7 @@ impl ESTree for AssignmentTargetPropertyIdentifier<'_> {
 
 impl ESTree for AssignmentTargetPropertyProperty<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Property"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Property"));
         state.serialize_field("kind", &crate::serialize::basic::Init(self));
         state.serialize_field("key", &self.name);
         state.serialize_field("value", &self.binding);
@@ -787,8 +758,7 @@ impl ESTree for AssignmentTargetPropertyProperty<'_> {
 
 impl ESTree for SequenceExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("SequenceExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("SequenceExpression"));
         state.serialize_field("expressions", &self.expressions);
         state.serialize_span(self.span);
         state.end();
@@ -797,8 +767,7 @@ impl ESTree for SequenceExpression<'_> {
 
 impl ESTree for Super {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Super"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Super"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -806,8 +775,7 @@ impl ESTree for Super {
 
 impl ESTree for AwaitExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("AwaitExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("AwaitExpression"));
         state.serialize_field("argument", &self.argument);
         state.serialize_span(self.span);
         state.end();
@@ -816,8 +784,7 @@ impl ESTree for AwaitExpression<'_> {
 
 impl ESTree for ChainExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ChainExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ChainExpression"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -889,8 +856,8 @@ impl ESTree for Statement<'_> {
 
 impl ESTree for Directive<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExpressionStatement"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExpressionStatement"));
         state.serialize_field("expression", &self.expression);
         state.serialize_field("directive", &self.directive);
         state.serialize_span(self.span);
@@ -900,8 +867,7 @@ impl ESTree for Directive<'_> {
 
 impl ESTree for Hashbang<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Hashbang"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Hashbang"));
         state.serialize_field("value", &self.value);
         state.serialize_span(self.span);
         state.end();
@@ -910,8 +876,7 @@ impl ESTree for Hashbang<'_> {
 
 impl ESTree for BlockStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("BlockStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("BlockStatement"));
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
         state.end();
@@ -937,8 +902,8 @@ impl ESTree for Declaration<'_> {
 
 impl ESTree for VariableDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("VariableDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("VariableDeclaration"));
         state.serialize_field("kind", &self.kind);
         state.serialize_field("declarations", &self.declarations);
         state.serialize_ts_field("declare", &self.declare);
@@ -961,8 +926,7 @@ impl ESTree for VariableDeclarationKind {
 
 impl ESTree for VariableDeclarator<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("VariableDeclarator"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("VariableDeclarator"));
         state.serialize_field("id", &crate::serialize::js::VariableDeclaratorId(self));
         state.serialize_field("init", &self.init);
         state.serialize_ts_field("definite", &self.definite);
@@ -973,8 +937,7 @@ impl ESTree for VariableDeclarator<'_> {
 
 impl ESTree for EmptyStatement {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("EmptyStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("EmptyStatement"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -982,8 +945,8 @@ impl ESTree for EmptyStatement {
 
 impl ESTree for ExpressionStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExpressionStatement"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExpressionStatement"));
         state.serialize_field("expression", &self.expression);
         state.serialize_ts_field(
             "directive",
@@ -996,8 +959,7 @@ impl ESTree for ExpressionStatement<'_> {
 
 impl ESTree for IfStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("IfStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("IfStatement"));
         state.serialize_field("test", &self.test);
         state.serialize_field("consequent", &self.consequent);
         state.serialize_field("alternate", &self.alternate);
@@ -1008,8 +970,7 @@ impl ESTree for IfStatement<'_> {
 
 impl ESTree for DoWhileStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("DoWhileStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("DoWhileStatement"));
         state.serialize_field("body", &self.body);
         state.serialize_field("test", &self.test);
         state.serialize_span(self.span);
@@ -1019,8 +980,7 @@ impl ESTree for DoWhileStatement<'_> {
 
 impl ESTree for WhileStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("WhileStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("WhileStatement"));
         state.serialize_field("test", &self.test);
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
@@ -1030,8 +990,7 @@ impl ESTree for WhileStatement<'_> {
 
 impl ESTree for ForStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ForStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ForStatement"));
         state.serialize_field("init", &self.init);
         state.serialize_field("test", &self.test);
         state.serialize_field("update", &self.update);
@@ -1095,8 +1054,7 @@ impl ESTree for ForStatementInit<'_> {
 
 impl ESTree for ForInStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ForInStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ForInStatement"));
         state.serialize_field("left", &self.left);
         state.serialize_field("right", &self.right);
         state.serialize_field("body", &self.body);
@@ -1125,8 +1083,7 @@ impl ESTree for ForStatementLeft<'_> {
 
 impl ESTree for ForOfStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ForOfStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ForOfStatement"));
         state.serialize_field("await", &self.r#await);
         state.serialize_field("left", &self.left);
         state.serialize_field("right", &self.right);
@@ -1138,8 +1095,7 @@ impl ESTree for ForOfStatement<'_> {
 
 impl ESTree for ContinueStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ContinueStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ContinueStatement"));
         state.serialize_field("label", &self.label);
         state.serialize_span(self.span);
         state.end();
@@ -1148,8 +1104,7 @@ impl ESTree for ContinueStatement<'_> {
 
 impl ESTree for BreakStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("BreakStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("BreakStatement"));
         state.serialize_field("label", &self.label);
         state.serialize_span(self.span);
         state.end();
@@ -1158,8 +1113,7 @@ impl ESTree for BreakStatement<'_> {
 
 impl ESTree for ReturnStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ReturnStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ReturnStatement"));
         state.serialize_field("argument", &self.argument);
         state.serialize_span(self.span);
         state.end();
@@ -1168,8 +1122,7 @@ impl ESTree for ReturnStatement<'_> {
 
 impl ESTree for WithStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("WithStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("WithStatement"));
         state.serialize_field("object", &self.object);
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
@@ -1179,8 +1132,7 @@ impl ESTree for WithStatement<'_> {
 
 impl ESTree for SwitchStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("SwitchStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("SwitchStatement"));
         state.serialize_field("discriminant", &self.discriminant);
         state.serialize_field("cases", &self.cases);
         state.serialize_span(self.span);
@@ -1190,8 +1142,7 @@ impl ESTree for SwitchStatement<'_> {
 
 impl ESTree for SwitchCase<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("SwitchCase"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("SwitchCase"));
         state.serialize_field("test", &self.test);
         state.serialize_field("consequent", &self.consequent);
         state.serialize_span(self.span);
@@ -1201,8 +1152,7 @@ impl ESTree for SwitchCase<'_> {
 
 impl ESTree for LabeledStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("LabeledStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("LabeledStatement"));
         state.serialize_field("label", &self.label);
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
@@ -1212,8 +1162,7 @@ impl ESTree for LabeledStatement<'_> {
 
 impl ESTree for ThrowStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ThrowStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ThrowStatement"));
         state.serialize_field("argument", &self.argument);
         state.serialize_span(self.span);
         state.end();
@@ -1222,8 +1171,7 @@ impl ESTree for ThrowStatement<'_> {
 
 impl ESTree for TryStatement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TryStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TryStatement"));
         state.serialize_field("block", &self.block);
         state.serialize_field("handler", &self.handler);
         state.serialize_field("finalizer", &self.finalizer);
@@ -1234,8 +1182,7 @@ impl ESTree for TryStatement<'_> {
 
 impl ESTree for CatchClause<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("CatchClause"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("CatchClause"));
         state.serialize_field("param", &self.param);
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
@@ -1251,8 +1198,7 @@ impl ESTree for CatchParameter<'_> {
 
 impl ESTree for DebuggerStatement {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("DebuggerStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("DebuggerStatement"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -1271,8 +1217,7 @@ impl ESTree for BindingPattern<'_> {
 
 impl ESTree for AssignmentPattern<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("AssignmentPattern"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("AssignmentPattern"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("left", &self.left);
         state.serialize_field("right", &self.right);
@@ -1285,8 +1230,7 @@ impl ESTree for AssignmentPattern<'_> {
 
 impl ESTree for ObjectPattern<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ObjectPattern"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ObjectPattern"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("properties", &Concat2(&self.properties, &self.rest));
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -1301,8 +1245,7 @@ impl ESTree for ObjectPattern<'_> {
 
 impl ESTree for BindingProperty<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Property"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Property"));
         state.serialize_field("kind", &crate::serialize::basic::Init(self));
         state.serialize_field("key", &self.key);
         state.serialize_field("value", &self.value);
@@ -1317,8 +1260,7 @@ impl ESTree for BindingProperty<'_> {
 
 impl ESTree for ArrayPattern<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ArrayPattern"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ArrayPattern"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("elements", &Concat2(&self.elements, &self.rest));
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -1345,8 +1287,7 @@ impl ESTree for ArrayPatternElement<'_> {
 
 impl ESTree for BindingRestElement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("RestElement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("RestElement"));
         state.serialize_ts_field("decorators", &crate::serialize::basic::TsEmptyArray(self));
         state.serialize_field("argument", &self.argument);
         state.serialize_ts_field("optional", &crate::serialize::basic::TsFalse(self));
@@ -1422,8 +1363,7 @@ impl ESTree for FormalParameterKind {
 
 impl ESTree for FunctionBody<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("BlockStatement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("BlockStatement"));
         state.serialize_field("body", &Concat2(&self.directives, &self.statements));
         state.serialize_span(self.span);
         state.end();
@@ -1484,8 +1424,8 @@ impl ESTree for ArrowFunctionBody<'_> {
 
 impl ESTree for ArrowFunctionExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ArrowFunctionExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ArrowFunctionExpression"));
         state.serialize_field(
             "expression",
             &crate::serialize::js::ArrowFunctionExpressionExpression(self),
@@ -1504,8 +1444,7 @@ impl ESTree for ArrowFunctionExpression<'_> {
 
 impl ESTree for YieldExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("YieldExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("YieldExpression"));
         state.serialize_field("delegate", &self.delegate);
         state.serialize_field("argument", &self.argument);
         state.serialize_span(self.span);
@@ -1554,8 +1493,7 @@ impl ESTree for ClassType {
 
 impl ESTree for ClassBody<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ClassBody"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ClassBody"));
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
         state.end();
@@ -1648,8 +1586,7 @@ impl ESTree for MethodDefinitionKind {
 
 impl ESTree for PrivateIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("PrivateIdentifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("PrivateIdentifier"));
         state.serialize_field("name", &self.name);
         state.serialize_span(self.span);
         state.end();
@@ -1658,8 +1595,7 @@ impl ESTree for PrivateIdentifier<'_> {
 
 impl ESTree for StaticBlock<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("StaticBlock"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("StaticBlock"));
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
         state.end();
@@ -1715,8 +1651,7 @@ impl ESTree for AccessorProperty<'_> {
 
 impl ESTree for ImportExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ImportExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ImportExpression"));
         state.serialize_field("source", &self.source);
         state.serialize_field("options", &self.options);
         state.serialize_field("phase", &self.phase);
@@ -1727,8 +1662,7 @@ impl ESTree for ImportExpression<'_> {
 
 impl ESTree for ImportDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ImportDeclaration"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ImportDeclaration"));
         state.serialize_field(
             "specifiers",
             &crate::serialize::js::ImportDeclarationSpecifiers(self),
@@ -1766,8 +1700,7 @@ impl ESTree for ImportDeclarationSpecifier<'_> {
 
 impl ESTree for ImportSpecifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ImportSpecifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ImportSpecifier"));
         state.serialize_field("imported", &self.imported);
         state.serialize_field("local", &self.local);
         state.serialize_ts_field("importKind", &self.import_kind);
@@ -1778,8 +1711,8 @@ impl ESTree for ImportSpecifier<'_> {
 
 impl ESTree for ImportDefaultSpecifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ImportDefaultSpecifier"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ImportDefaultSpecifier"));
         state.serialize_field("local", &self.local);
         state.serialize_span(self.span);
         state.end();
@@ -1788,8 +1721,8 @@ impl ESTree for ImportDefaultSpecifier<'_> {
 
 impl ESTree for ImportNamespaceSpecifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ImportNamespaceSpecifier"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ImportNamespaceSpecifier"));
         state.serialize_field("local", &self.local);
         state.serialize_span(self.span);
         state.end();
@@ -1806,8 +1739,7 @@ impl ESTree for WithClause<'_> {
 
 impl ESTree for ImportAttribute<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ImportAttribute"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ImportAttribute"));
         state.serialize_field("key", &self.key);
         state.serialize_field("value", &self.value);
         state.serialize_span(self.span);
@@ -1826,8 +1758,8 @@ impl ESTree for ImportAttributeKey<'_> {
 
 impl ESTree for ExportDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExportNamedDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExportNamedDeclaration"));
         state.serialize_field("declaration", &self.declaration);
         state.serialize_field("specifiers", &crate::serialize::basic::EmptyArray(self));
         state.serialize_field("source", &crate::serialize::basic::Null(self));
@@ -1843,8 +1775,8 @@ impl ESTree for ExportDeclaration<'_> {
 
 impl ESTree for ExportNamedDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExportNamedDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExportNamedDeclaration"));
         state.serialize_field("declaration", &crate::serialize::basic::Null(self));
         state.serialize_field("specifiers", &self.specifiers);
         state.serialize_field("source", &crate::serialize::basic::Null(self));
@@ -1857,8 +1789,8 @@ impl ESTree for ExportNamedDeclaration<'_> {
 
 impl ESTree for ExportFromDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExportNamedDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExportNamedDeclaration"));
         state.serialize_field("declaration", &crate::serialize::basic::Null(self));
         state.serialize_field("specifiers", &self.specifiers);
         state.serialize_field("source", &self.source);
@@ -1874,8 +1806,8 @@ impl ESTree for ExportFromDeclaration<'_> {
 
 impl ESTree for ExportDefaultDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExportDefaultDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExportDefaultDeclaration"));
         state.serialize_field("declaration", &self.declaration);
         state.serialize_ts_field("exportKind", &crate::serialize::basic::TsValue(self));
         state.serialize_span(self.span);
@@ -1885,8 +1817,8 @@ impl ESTree for ExportDefaultDeclaration<'_> {
 
 impl ESTree for ExportAllDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExportAllDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("ExportAllDeclaration"));
         state.serialize_field("exported", &self.exported);
         state.serialize_field("source", &self.source);
         state.serialize_field(
@@ -1901,8 +1833,7 @@ impl ESTree for ExportAllDeclaration<'_> {
 
 impl ESTree for ExportSpecifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("ExportSpecifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("ExportSpecifier"));
         state.serialize_field("local", &self.local);
         state.serialize_field("exported", &self.exported);
         state.serialize_ts_field("exportKind", &self.export_kind);
@@ -1977,8 +1908,8 @@ impl ESTree for ModuleExportName<'_> {
 
 impl ESTree for V8IntrinsicExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("V8IntrinsicExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("V8IntrinsicExpression"));
         state.serialize_field("name", &self.name);
         state.serialize_field("arguments", &self.arguments);
         state.serialize_span(self.span);
@@ -1988,8 +1919,7 @@ impl ESTree for V8IntrinsicExpression<'_> {
 
 impl ESTree for BooleanLiteral {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Literal"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Literal"));
         state.serialize_field("value", &self.value);
         state.serialize_field("raw", &crate::serialize::literal::BooleanLiteralRaw(self));
         state.serialize_span(self.span);
@@ -1999,8 +1929,7 @@ impl ESTree for BooleanLiteral {
 
 impl ESTree for NullLiteral {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Literal"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Literal"));
         state.serialize_field("value", &crate::serialize::basic::Null(self));
         state.serialize_field("raw", &crate::serialize::literal::NullLiteralRaw(self));
         state.serialize_span(self.span);
@@ -2010,8 +1939,7 @@ impl ESTree for NullLiteral {
 
 impl ESTree for NumericLiteral<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Literal"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Literal"));
         state.serialize_field("value", &self.value);
         state.serialize_field("raw", &self.raw.map(|s| JsonSafeString(s.as_str())));
         state.serialize_span(self.span);
@@ -2021,8 +1949,7 @@ impl ESTree for NumericLiteral<'_> {
 
 impl ESTree for StringLiteral<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Literal"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Literal"));
         state.serialize_field("value", &self.value);
         state.serialize_field("raw", &self.raw);
         state.serialize_span(self.span);
@@ -2032,8 +1959,7 @@ impl ESTree for StringLiteral<'_> {
 
 impl ESTree for BigIntLiteral<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Literal"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Literal"));
         state.serialize_field("value", &crate::serialize::literal::BigIntLiteralValue(self));
         state.serialize_field("raw", &self.raw.map(|s| JsonSafeString(s.as_str())));
         state.serialize_field("bigint", &crate::serialize::literal::BigIntLiteralBigint(self));
@@ -2044,8 +1970,7 @@ impl ESTree for BigIntLiteral<'_> {
 
 impl ESTree for RegExpLiteral<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Literal"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Literal"));
         state.serialize_field("value", &crate::serialize::literal::RegExpLiteralValue(self));
         state.serialize_field("raw", &self.raw);
         state.serialize_field("regex", &self.regex);
@@ -2079,8 +2004,7 @@ impl ESTree for RegExpFlags {
 
 impl ESTree for JSXElement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXElement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXElement"));
         state.serialize_field(
             "openingElement",
             &crate::serialize::jsx::JSXElementOpeningElement(self),
@@ -2094,8 +2018,7 @@ impl ESTree for JSXElement<'_> {
 
 impl ESTree for JSXOpeningElement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXOpeningElement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXOpeningElement"));
         state.serialize_field("name", &self.name);
         state.serialize_ts_field("typeArguments", &self.type_arguments);
         state.serialize_field("attributes", &self.attributes);
@@ -2110,8 +2033,7 @@ impl ESTree for JSXOpeningElement<'_> {
 
 impl ESTree for JSXClosingElement<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXClosingElement"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXClosingElement"));
         state.serialize_field("name", &self.name);
         state.serialize_span(self.span);
         state.end();
@@ -2120,8 +2042,7 @@ impl ESTree for JSXClosingElement<'_> {
 
 impl ESTree for JSXFragment<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXFragment"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXFragment"));
         state.serialize_field("openingFragment", &self.opening_fragment);
         state.serialize_field("children", &self.children);
         state.serialize_field("closingFragment", &self.closing_fragment);
@@ -2132,8 +2053,7 @@ impl ESTree for JSXFragment<'_> {
 
 impl ESTree for JSXOpeningFragment {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXOpeningFragment"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXOpeningFragment"));
         state.serialize_js_field("attributes", &crate::serialize::basic::JsEmptyArray(self));
         state.serialize_js_field("selfClosing", &crate::serialize::basic::JsFalse(self));
         state.serialize_span(self.span);
@@ -2143,8 +2063,7 @@ impl ESTree for JSXOpeningFragment {
 
 impl ESTree for JSXClosingFragment {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXClosingFragment"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXClosingFragment"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2168,8 +2087,7 @@ impl ESTree for JSXElementName<'_> {
 
 impl ESTree for JSXNamespacedName<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXNamespacedName"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXNamespacedName"));
         state.serialize_field("namespace", &self.namespace);
         state.serialize_field("name", &self.name);
         state.serialize_span(self.span);
@@ -2179,8 +2097,8 @@ impl ESTree for JSXNamespacedName<'_> {
 
 impl ESTree for JSXMemberExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXMemberExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("JSXMemberExpression"));
         state.serialize_field("object", &self.object);
         state.serialize_field("property", &self.property);
         state.serialize_span(self.span);
@@ -2204,8 +2122,8 @@ impl ESTree for JSXMemberExpressionObject<'_> {
 
 impl ESTree for JSXExpressionContainer<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXExpressionContainer"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("JSXExpressionContainer"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -2266,8 +2184,7 @@ impl ESTree for JSXExpression<'_> {
 
 impl ESTree for JSXEmptyExpression {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXEmptyExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXEmptyExpression"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2284,8 +2201,7 @@ impl ESTree for JSXAttributeItem<'_> {
 
 impl ESTree for JSXAttribute<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXAttribute"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXAttribute"));
         state.serialize_field("name", &self.name);
         state.serialize_field("value", &self.value);
         state.serialize_span(self.span);
@@ -2295,8 +2211,7 @@ impl ESTree for JSXAttribute<'_> {
 
 impl ESTree for JSXSpreadAttribute<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXSpreadAttribute"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXSpreadAttribute"));
         state.serialize_field("argument", &self.argument);
         state.serialize_span(self.span);
         state.end();
@@ -2325,8 +2240,7 @@ impl ESTree for JSXAttributeValue<'_> {
 
 impl ESTree for JSXIdentifier<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXIdentifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXIdentifier"));
         state.serialize_field("name", &JsonSafeString(self.name.as_str()));
         state.serialize_span(self.span);
         state.end();
@@ -2347,8 +2261,7 @@ impl ESTree for JSXChild<'_> {
 
 impl ESTree for JSXSpreadChild<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXSpreadChild"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXSpreadChild"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -2357,8 +2270,7 @@ impl ESTree for JSXSpreadChild<'_> {
 
 impl ESTree for JSXText<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("JSXText"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("JSXText"));
         state.serialize_field("value", &self.value);
         state.serialize_field("raw", &self.raw);
         state.serialize_span(self.span);
@@ -2368,8 +2280,7 @@ impl ESTree for JSXText<'_> {
 
 impl ESTree for TSThisParameter<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Identifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_field("decorators", &crate::serialize::basic::EmptyArray(self));
         state.serialize_field("name", &crate::serialize::basic::This(self));
         state.serialize_field("optional", &crate::serialize::basic::False(self));
@@ -2381,8 +2292,7 @@ impl ESTree for TSThisParameter<'_> {
 
 impl ESTree for TSEnumDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSEnumDeclaration"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSEnumDeclaration"));
         state.serialize_field("id", &self.id);
         state.serialize_field("body", &self.body);
         state.serialize_field("const", &self.r#const);
@@ -2394,8 +2304,7 @@ impl ESTree for TSEnumDeclaration<'_> {
 
 impl ESTree for TSEnumBody<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSEnumBody"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSEnumBody"));
         state.serialize_field("members", &self.members);
         state.serialize_span(self.span);
         state.end();
@@ -2404,8 +2313,7 @@ impl ESTree for TSEnumBody<'_> {
 
 impl ESTree for TSEnumMember<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSEnumMember"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSEnumMember"));
         state.serialize_field("id", &self.id);
         state.serialize_field("initializer", &self.initializer);
         state.serialize_field("computed", &crate::serialize::ts::TSEnumMemberComputed(self));
@@ -2427,8 +2335,7 @@ impl ESTree for TSEnumMemberName<'_> {
 
 impl ESTree for TSTypeAnnotation<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeAnnotation"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeAnnotation"));
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_span(self.span);
         state.end();
@@ -2437,8 +2344,7 @@ impl ESTree for TSTypeAnnotation<'_> {
 
 impl ESTree for TSLiteralType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSLiteralType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSLiteralType"));
         state.serialize_field("literal", &self.literal);
         state.serialize_span(self.span);
         state.end();
@@ -2504,8 +2410,7 @@ impl ESTree for TSType<'_> {
 
 impl ESTree for TSConditionalType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSConditionalType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSConditionalType"));
         state.serialize_field("checkType", &self.check_type);
         state.serialize_field("extendsType", &self.extends_type);
         state.serialize_field("trueType", &self.true_type);
@@ -2517,8 +2422,7 @@ impl ESTree for TSConditionalType<'_> {
 
 impl ESTree for TSUnionType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSUnionType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSUnionType"));
         state.serialize_field("types", &self.types);
         state.serialize_span(self.span);
         state.end();
@@ -2527,8 +2431,7 @@ impl ESTree for TSUnionType<'_> {
 
 impl ESTree for TSIntersectionType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSIntersectionType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSIntersectionType"));
         state.serialize_field("types", &self.types);
         state.serialize_span(self.span);
         state.end();
@@ -2543,8 +2446,7 @@ impl ESTree for TSParenthesizedType<'_> {
 
 impl ESTree for TSTypeOperator<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeOperator"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeOperator"));
         state.serialize_field("operator", &self.operator);
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_span(self.span);
@@ -2564,8 +2466,7 @@ impl ESTree for TSTypeOperatorOperator {
 
 impl ESTree for TSArrayType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSArrayType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSArrayType"));
         state.serialize_field("elementType", &self.element_type);
         state.serialize_span(self.span);
         state.end();
@@ -2574,8 +2475,8 @@ impl ESTree for TSArrayType<'_> {
 
 impl ESTree for TSIndexedAccessType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSIndexedAccessType"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSIndexedAccessType"));
         state.serialize_field("objectType", &self.object_type);
         state.serialize_field("indexType", &self.index_type);
         state.serialize_span(self.span);
@@ -2585,8 +2486,7 @@ impl ESTree for TSIndexedAccessType<'_> {
 
 impl ESTree for TSTupleType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTupleType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTupleType"));
         state.serialize_field("elementTypes", &self.element_types);
         state.serialize_span(self.span);
         state.end();
@@ -2595,8 +2495,7 @@ impl ESTree for TSTupleType<'_> {
 
 impl ESTree for TSNamedTupleMember<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSNamedTupleMember"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSNamedTupleMember"));
         state.serialize_field("label", &self.label);
         state.serialize_field("elementType", &self.element_type);
         state.serialize_field("optional", &self.optional);
@@ -2607,8 +2506,7 @@ impl ESTree for TSNamedTupleMember<'_> {
 
 impl ESTree for TSOptionalType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSOptionalType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSOptionalType"));
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_span(self.span);
         state.end();
@@ -2617,8 +2515,7 @@ impl ESTree for TSOptionalType<'_> {
 
 impl ESTree for TSRestType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSRestType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSRestType"));
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_span(self.span);
         state.end();
@@ -2673,8 +2570,7 @@ impl ESTree for TSTupleElement<'_> {
 
 impl ESTree for TSAnyKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSAnyKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSAnyKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2682,8 +2578,7 @@ impl ESTree for TSAnyKeyword {
 
 impl ESTree for TSStringKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSStringKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSStringKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2691,8 +2586,7 @@ impl ESTree for TSStringKeyword {
 
 impl ESTree for TSBooleanKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSBooleanKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSBooleanKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2700,8 +2594,7 @@ impl ESTree for TSBooleanKeyword {
 
 impl ESTree for TSNumberKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSNumberKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSNumberKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2709,8 +2602,7 @@ impl ESTree for TSNumberKeyword {
 
 impl ESTree for TSNeverKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSNeverKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSNeverKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2718,8 +2610,7 @@ impl ESTree for TSNeverKeyword {
 
 impl ESTree for TSIntrinsicKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSIntrinsicKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSIntrinsicKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2727,8 +2618,7 @@ impl ESTree for TSIntrinsicKeyword {
 
 impl ESTree for TSUnknownKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSUnknownKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSUnknownKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2736,8 +2626,7 @@ impl ESTree for TSUnknownKeyword {
 
 impl ESTree for TSNullKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSNullKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSNullKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2745,8 +2634,7 @@ impl ESTree for TSNullKeyword {
 
 impl ESTree for TSUndefinedKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSUndefinedKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSUndefinedKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2754,8 +2642,7 @@ impl ESTree for TSUndefinedKeyword {
 
 impl ESTree for TSVoidKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSVoidKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSVoidKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2763,8 +2650,7 @@ impl ESTree for TSVoidKeyword {
 
 impl ESTree for TSSymbolKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSSymbolKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSSymbolKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2772,8 +2658,7 @@ impl ESTree for TSSymbolKeyword {
 
 impl ESTree for TSThisType {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSThisType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSThisType"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2781,8 +2666,7 @@ impl ESTree for TSThisType {
 
 impl ESTree for TSObjectKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSObjectKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSObjectKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2790,8 +2674,7 @@ impl ESTree for TSObjectKeyword {
 
 impl ESTree for TSBigIntKeyword {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSBigIntKeyword"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSBigIntKeyword"));
         state.serialize_span(self.span);
         state.end();
     }
@@ -2799,8 +2682,7 @@ impl ESTree for TSBigIntKeyword {
 
 impl ESTree for TSTypeReference<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeReference"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeReference"));
         state.serialize_field("typeName", &self.type_name);
         state.serialize_field("typeArguments", &self.type_arguments);
         state.serialize_span(self.span);
@@ -2820,8 +2702,7 @@ impl ESTree for TSTypeName<'_> {
 
 impl ESTree for TSQualifiedName<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSQualifiedName"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSQualifiedName"));
         state.serialize_field("left", &self.left);
         state.serialize_field("right", &self.right);
         state.serialize_span(self.span);
@@ -2831,8 +2712,8 @@ impl ESTree for TSQualifiedName<'_> {
 
 impl ESTree for TSTypeParameterInstantiation<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeParameterInstantiation"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSTypeParameterInstantiation"));
         state.serialize_field("params", &self.params);
         state.serialize_span(self.span);
         state.end();
@@ -2841,8 +2722,7 @@ impl ESTree for TSTypeParameterInstantiation<'_> {
 
 impl ESTree for TSTypeParameter<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeParameter"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeParameter"));
         state.serialize_field("name", &self.name);
         state.serialize_field("constraint", &self.constraint);
         state.serialize_field("default", &self.default);
@@ -2856,8 +2736,8 @@ impl ESTree for TSTypeParameter<'_> {
 
 impl ESTree for TSTypeParameterDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeParameterDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSTypeParameterDeclaration"));
         state.serialize_field("params", &self.params);
         state.serialize_span(self.span);
         state.end();
@@ -2866,8 +2746,8 @@ impl ESTree for TSTypeParameterDeclaration<'_> {
 
 impl ESTree for TSTypeAliasDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeAliasDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSTypeAliasDeclaration"));
         state.serialize_field("id", &self.id);
         state.serialize_field("typeParameters", &self.type_parameters);
         state.serialize_field("typeAnnotation", &self.type_annotation);
@@ -2889,8 +2769,7 @@ impl ESTree for TSAccessibility {
 
 impl ESTree for TSClassImplements<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSClassImplements"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSClassImplements"));
         state.serialize_field(
             "expression",
             &crate::serialize::ts::TSClassImplementsExpression(self),
@@ -2903,8 +2782,8 @@ impl ESTree for TSClassImplements<'_> {
 
 impl ESTree for TSInterfaceDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSInterfaceDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSInterfaceDeclaration"));
         state.serialize_field("id", &self.id);
         state.serialize_field("typeParameters", &self.type_parameters);
         state.serialize_field("extends", &self.extends);
@@ -2917,8 +2796,7 @@ impl ESTree for TSInterfaceDeclaration<'_> {
 
 impl ESTree for TSInterfaceBody<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSInterfaceBody"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSInterfaceBody"));
         state.serialize_field("body", &self.body);
         state.serialize_span(self.span);
         state.end();
@@ -2927,8 +2805,8 @@ impl ESTree for TSInterfaceBody<'_> {
 
 impl ESTree for TSPropertySignature<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSPropertySignature"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSPropertySignature"));
         state.serialize_field("computed", &crate::serialize::js::PropertyKeyComputed(self));
         state.serialize_field("optional", &self.optional);
         state.serialize_field("readonly", &self.readonly);
@@ -2955,8 +2833,7 @@ impl ESTree for TSSignature<'_> {
 
 impl ESTree for TSIndexSignature<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSIndexSignature"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSIndexSignature"));
         state
             .serialize_field("parameters", &crate::serialize::ts::TSIndexSignatureParameters(self));
         state.serialize_field("typeAnnotation", &self.type_annotation);
@@ -2970,8 +2847,8 @@ impl ESTree for TSIndexSignature<'_> {
 
 impl ESTree for TSCallSignatureDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSCallSignatureDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSCallSignatureDeclaration"));
         state.serialize_field("typeParameters", &self.type_parameters);
         state.serialize_field(
             "params",
@@ -2995,8 +2872,7 @@ impl ESTree for TSMethodSignatureKind {
 
 impl ESTree for TSMethodSignature<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSMethodSignature"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSMethodSignature"));
         state.serialize_field("key", &self.key);
         state.serialize_field("computed", &crate::serialize::js::PropertyKeyComputed(self));
         state.serialize_field("optional", &self.optional);
@@ -3014,8 +2890,8 @@ impl ESTree for TSMethodSignature<'_> {
 
 impl ESTree for TSConstructSignatureDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSConstructSignatureDeclaration"));
+        let mut state = serializer
+            .serialize_struct_with_type(JsonSafeString("TSConstructSignatureDeclaration"));
         state.serialize_field("typeParameters", &self.type_parameters);
         state.serialize_field("params", &self.params);
         state.serialize_field("returnType", &self.return_type);
@@ -3026,8 +2902,7 @@ impl ESTree for TSConstructSignatureDeclaration<'_> {
 
 impl ESTree for TSIndexSignatureName<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Identifier"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Identifier"));
         state.serialize_field("decorators", &crate::serialize::basic::EmptyArray(self));
         state.serialize_field("name", &self.name);
         state.serialize_field("optional", &crate::serialize::basic::False(self));
@@ -3039,8 +2914,8 @@ impl ESTree for TSIndexSignatureName<'_> {
 
 impl ESTree for TSInterfaceHeritage<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSInterfaceHeritage"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSInterfaceHeritage"));
         state.serialize_field(
             "expression",
             &crate::serialize::ts::TSInterfaceHeritageExpression(self),
@@ -3053,8 +2928,7 @@ impl ESTree for TSInterfaceHeritage<'_> {
 
 impl ESTree for TSTypePredicate<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypePredicate"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypePredicate"));
         state.serialize_field("parameterName", &self.parameter_name);
         state.serialize_field("asserts", &self.asserts);
         state.serialize_field("typeAnnotation", &self.type_annotation);
@@ -3104,8 +2978,8 @@ impl ESTree for TSNamespaceDeclarationBody<'_> {
 
 impl ESTree for TSGlobalDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSModuleDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSModuleDeclaration"));
         state.serialize_field("id", &crate::serialize::ts::TSGlobalDeclarationId(self));
         state.serialize_field("body", &self.body);
         state.serialize_field("kind", &crate::serialize::basic::Global(self));
@@ -3118,8 +2992,7 @@ impl ESTree for TSGlobalDeclaration<'_> {
 
 impl ESTree for TSModuleBlock<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSModuleBlock"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSModuleBlock"));
         state.serialize_field("body", &Concat2(&self.directives, &self.body));
         state.serialize_span(self.span);
         state.end();
@@ -3128,8 +3001,7 @@ impl ESTree for TSModuleBlock<'_> {
 
 impl ESTree for TSTypeLiteral<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeLiteral"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeLiteral"));
         state.serialize_field("members", &self.members);
         state.serialize_span(self.span);
         state.end();
@@ -3138,8 +3010,7 @@ impl ESTree for TSTypeLiteral<'_> {
 
 impl ESTree for TSInferType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSInferType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSInferType"));
         state.serialize_field("typeParameter", &self.type_parameter);
         state.serialize_span(self.span);
         state.end();
@@ -3148,8 +3019,7 @@ impl ESTree for TSInferType<'_> {
 
 impl ESTree for TSTypeQuery<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeQuery"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeQuery"));
         state.serialize_field("exprName", &self.expr_name);
         state.serialize_field("typeArguments", &self.type_arguments);
         state.serialize_span(self.span);
@@ -3170,8 +3040,7 @@ impl ESTree for TSTypeQueryExprName<'_> {
 
 impl ESTree for TSImportType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSImportType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSImportType"));
         state.serialize_field("source", &self.source);
         state.serialize_field("options", &self.options);
         state.serialize_field("qualifier", &self.qualifier);
@@ -3192,8 +3061,7 @@ impl ESTree for TSImportTypeQualifier<'_> {
 
 impl ESTree for TSImportTypeQualifiedName<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSQualifiedName"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSQualifiedName"));
         state.serialize_field("left", &self.left);
         state.serialize_field("right", &self.right);
         state.serialize_span(self.span);
@@ -3203,8 +3071,7 @@ impl ESTree for TSImportTypeQualifiedName<'_> {
 
 impl ESTree for TSFunctionType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSFunctionType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSFunctionType"));
         state.serialize_field("typeParameters", &self.type_parameters);
         state.serialize_field("params", &crate::serialize::ts::TSFunctionTypeParams(self));
         state.serialize_field("returnType", &self.return_type);
@@ -3215,8 +3082,7 @@ impl ESTree for TSFunctionType<'_> {
 
 impl ESTree for TSConstructorType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSConstructorType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSConstructorType"));
         state.serialize_field("abstract", &self.r#abstract);
         state.serialize_field("typeParameters", &self.type_parameters);
         state.serialize_field("params", &self.params);
@@ -3228,8 +3094,7 @@ impl ESTree for TSConstructorType<'_> {
 
 impl ESTree for TSMappedType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSMappedType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSMappedType"));
         state.serialize_field("key", &self.key);
         state.serialize_field("constraint", &self.constraint);
         state.serialize_field("nameType", &self.name_type);
@@ -3253,8 +3118,8 @@ impl ESTree for TSMappedTypeModifierOperator {
 
 impl ESTree for TSTemplateLiteralType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTemplateLiteralType"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSTemplateLiteralType"));
         state.serialize_field("quasis", &self.quasis);
         state.serialize_field("types", &self.types);
         state.serialize_span(self.span);
@@ -3264,8 +3129,7 @@ impl ESTree for TSTemplateLiteralType<'_> {
 
 impl ESTree for TSAsExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSAsExpression"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSAsExpression"));
         state.serialize_field("expression", &self.expression);
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_span(self.span);
@@ -3275,8 +3139,8 @@ impl ESTree for TSAsExpression<'_> {
 
 impl ESTree for TSSatisfiesExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSSatisfiesExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSSatisfiesExpression"));
         state.serialize_field("expression", &self.expression);
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_span(self.span);
@@ -3286,8 +3150,7 @@ impl ESTree for TSSatisfiesExpression<'_> {
 
 impl ESTree for TSTypeAssertion<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSTypeAssertion"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSTypeAssertion"));
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
@@ -3297,8 +3160,8 @@ impl ESTree for TSTypeAssertion<'_> {
 
 impl ESTree for TSImportEqualsDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSImportEqualsDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSImportEqualsDeclaration"));
         state.serialize_field("id", &self.id);
         state.serialize_field("moduleReference", &self.module_reference);
         state.serialize_field("importKind", &self.import_kind);
@@ -3319,8 +3182,8 @@ impl ESTree for TSModuleReference<'_> {
 
 impl ESTree for TSExternalModuleReference<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSExternalModuleReference"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSExternalModuleReference"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -3329,8 +3192,8 @@ impl ESTree for TSExternalModuleReference<'_> {
 
 impl ESTree for TSNonNullExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSNonNullExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSNonNullExpression"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -3339,8 +3202,7 @@ impl ESTree for TSNonNullExpression<'_> {
 
 impl ESTree for Decorator<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("Decorator"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("Decorator"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -3349,8 +3211,7 @@ impl ESTree for Decorator<'_> {
 
 impl ESTree for TSExportAssignment<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSExportAssignment"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSExportAssignment"));
         state.serialize_field("expression", &self.expression);
         state.serialize_span(self.span);
         state.end();
@@ -3359,8 +3220,8 @@ impl ESTree for TSExportAssignment<'_> {
 
 impl ESTree for TSNamespaceExportDeclaration<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSNamespaceExportDeclaration"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSNamespaceExportDeclaration"));
         state.serialize_field("id", &self.id);
         state.serialize_span(self.span);
         state.end();
@@ -3369,8 +3230,8 @@ impl ESTree for TSNamespaceExportDeclaration<'_> {
 
 impl ESTree for TSInstantiationExpression<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSInstantiationExpression"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSInstantiationExpression"));
         state.serialize_field("expression", &self.expression);
         state.serialize_field("typeArguments", &self.type_arguments);
         state.serialize_span(self.span);
@@ -3389,8 +3250,8 @@ impl ESTree for ImportOrExportKind {
 
 impl ESTree for JSDocNullableType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSJSDocNullableType"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSJSDocNullableType"));
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_field("postfix", &self.postfix);
         state.serialize_span(self.span);
@@ -3400,8 +3261,8 @@ impl ESTree for JSDocNullableType<'_> {
 
 impl ESTree for JSDocNonNullableType<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSJSDocNonNullableType"));
+        let mut state =
+            serializer.serialize_struct_with_type(JsonSafeString("TSJSDocNonNullableType"));
         state.serialize_field("typeAnnotation", &self.type_annotation);
         state.serialize_field("postfix", &self.postfix);
         state.serialize_span(self.span);
@@ -3411,8 +3272,7 @@ impl ESTree for JSDocNonNullableType<'_> {
 
 impl ESTree for JSDocUnknownType {
     fn serialize<S: Serializer>(&self, serializer: S) {
-        let mut state = serializer.serialize_struct();
-        state.serialize_field("type", &JsonSafeString("TSJSDocUnknownType"));
+        let mut state = serializer.serialize_struct_with_type(JsonSafeString("TSJSDocUnknownType"));
         state.serialize_span(self.span);
         state.end();
     }

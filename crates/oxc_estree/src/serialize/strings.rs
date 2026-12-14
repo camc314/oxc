@@ -10,6 +10,7 @@ use super::{ESTree, Serializer};
 /// that require escaping, as it avoids the cost of checking that.
 ///
 /// If the string does in fact contain characters that did need escaping, it will result in invalid JSON.
+#[derive(Clone, Copy)]
 pub struct JsonSafeString<'s>(pub &'s str);
 
 impl ESTree for JsonSafeString<'_> {

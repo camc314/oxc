@@ -53,6 +53,16 @@ pub trait Serializer {
     /// Serialize struct.
     fn serialize_struct(self) -> Self::StructSerializer;
 
+    /// Start an object with a JSON-safe ESTree type name.
+    fn serialize_struct_with_type(self, name: JsonSafeString<'_>) -> Self::StructSerializer
+    where
+        Self: Sized,
+    {
+        let mut state = self.serialize_struct();
+        state.serialize_field("type", &name);
+        state
+    }
+
     /// Serialize sequence.
     fn serialize_sequence(self) -> Self::SequenceSerializer;
 
@@ -185,6 +195,11 @@ impl<'s, C: Config, F: Formatter> Serializer for &'s mut ESTreeSerializer<C, F> 
     #[inline(always)]
     fn serialize_struct(self) -> ESTreeStructSerializer<'s, C, F> {
         ESTreeStructSerializer::new(self)
+    }
+
+    #[inline(always)]
+    fn serialize_struct_with_type(self, name: JsonSafeString<'_>) -> Self::StructSerializer {
+        ESTreeStructSerializer::new_with_type(self, name)
     }
 
     /// Serialize sequence.

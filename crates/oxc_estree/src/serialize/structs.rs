@@ -1,8 +1,8 @@
 use oxc_data_structures::code_buffer::CodeBuffer;
 
 use super::{
-    Config, ESTree, ESTreeSequenceSerializer, ESTreeSerializer, Formatter, Serializer,
-    TracePathPart,
+    Config, ESTree, ESTreeSequenceSerializer, ESTreeSerializer, Formatter, JsonSafeString,
+    Serializer, TracePathPart,
 };
 
 /// Trait for struct serializers.
@@ -76,6 +76,25 @@ impl<'s, C: Config, F: Formatter> ESTreeStructSerializer<'s, C, F> {
         serializer.buffer_mut().print_ascii_byte(b'{');
 
         Self { serializer, state: StructState::Empty }
+    }
+
+    pub(super) fn new_with_type(
+        mut serializer: &'s mut ESTreeSerializer<C, F>,
+        name: JsonSafeString<'_>,
+    ) -> Self {
+        if !F::IS_COMPACT {
+            let mut state = Self::new(serializer);
+            state.serialize_field("type", &name);
+            return state;
+        }
+
+        // The first field cannot contain a literal fix. Keep the same stack depth
+        // as a regular struct so subsequent fields and nested fixes work as usual.
+        if serializer.config.fixes() {
+            serializer.trace_path.push(TracePathPart::DUMMY);
+        }
+        serializer.buffer_mut().print_strs_array(["{\"type\":\"", name.0, "\""]);
+        Self { serializer, state: StructState::HasFields }
     }
 }
 
@@ -420,6 +439,19 @@ mod tests {
             state.end();
             assert_eq!(serializer.into_string(), expected);
         }
+    }
+
+    #[test]
+    fn serialize_struct_with_type() {
+        let mut compact = CompactSerializer::default();
+        let mut state = compact.serialize_struct_with_type(JsonSafeString("Identifier"));
+        state.serialize_field("name", "foo");
+        state.end();
+        assert_eq!(compact.into_string(), r#"{"type":"Identifier","name":"foo"}"#);
+
+        let mut pretty = PrettySerializer::default();
+        pretty.serialize_struct_with_type(JsonSafeString("ThisExpression")).end();
+        assert_eq!(pretty.into_string(), "{\n  \"type\": \"ThisExpression\"\n}");
     }
 
     #[test]

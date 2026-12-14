@@ -371,18 +371,23 @@ fn generate_body_for_struct(struct_def: &StructDef, schema: &Schema) -> TokenStr
     let mut g = StructSerializerGenerator::new(!struct_def.estree.no_type, krate, schema);
     g.generate_stmts_for_struct(struct_def, &quote!(self));
 
-    let type_field = if g.add_type_field {
-        let type_name = struct_def.estree.rename.as_deref().unwrap_or_else(|| struct_def.name());
-        let type_name = string_to_tokens(type_name, true);
-        quote!( state.serialize_field("type", #type_name); )
+    let start = if g.add_type_field {
+        let name = struct_def.estree.rename.as_deref().unwrap_or_else(|| struct_def.name());
+        if needs_json_escape(name) {
+            quote! {
+                let mut state = serializer.serialize_struct();
+                state.serialize_field("type", #name);
+            }
+        } else {
+            quote!( let mut state = serializer.serialize_struct_with_type(JsonSafeString(#name)); )
+        }
     } else {
-        quote!()
+        quote!( let mut state = serializer.serialize_struct(); )
     };
 
     let stmts = g.stmts;
     quote! {
-        let mut state = serializer.serialize_struct();
-        #type_field
+        #start
         #stmts
         state.end();
     }
@@ -754,6 +759,10 @@ pub fn get_struct_field_name(field: &FieldDef) -> Cow<'_, str> {
     }
 }
 
+fn needs_json_escape(str: &str) -> bool {
+    str.as_bytes().iter().any(|&b| b < 32 || b == b'"' || b == b'\\')
+}
+
 /// Convert string to [`TokenStream`] representing string literal.
 ///
 /// If the string contains no characters which need escaping in JSON,
@@ -761,9 +770,7 @@ pub fn get_struct_field_name(field: &FieldDef) -> Cow<'_, str> {
 ///
 /// If `as_ref` is `true`, and string is JSON-safe, returns tokens for `&JsonSafeString("string")`.
 fn string_to_tokens(str: &str, as_ref: bool) -> TokenStream {
-    let contains_chars_needing_escaping =
-        str.as_bytes().iter().any(|&b| b < 32 || b == b'"' || b == b'\\');
-    if contains_chars_needing_escaping {
+    if needs_json_escape(str) {
         quote!(#str)
     } else if as_ref {
         quote!( &JsonSafeString(#str) )
