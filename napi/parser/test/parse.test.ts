@@ -1028,3 +1028,18 @@ describe("deprecated `experimentalRawTransfer` option", () => {
     expect(ret.program.body[0]).not.toHaveProperty("parent");
   });
 });
+
+it.each([65535, 65536, 65537])(
+  "preserves three-byte characters around the UTF-8 allocation threshold (%i)",
+  async (length) => {
+    const source = "漢".repeat(length);
+    for (const result of [parseSync("a.js", source), await parse("a.js", source)]) {
+      expect(result.errors).toHaveLength(0);
+      expect(result.program.end).toBe(length);
+      expect(result.program.body[0]).toMatchObject({
+        type: "ExpressionStatement",
+        expression: { type: "Identifier", name: source },
+      });
+    }
+  },
+);

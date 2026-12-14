@@ -7,7 +7,7 @@ use std::{
 use napi::{
     bindgen_prelude::FromNapiValue,
     check_status,
-    sys::{napi_env, napi_get_value_string_utf8, napi_value},
+    sys::{napi_env, napi_get_value_string_utf8, napi_get_value_string_utf16, napi_value},
 };
 
 use oxc_allocator::Allocator;
@@ -159,14 +159,30 @@ impl FromNapiValue for NapiSource {
         // It goes in the 1st byte of the padding.
         const _: () = assert!(Source::PADDING >= 1);
 
-        // Get length of the string as UTF-8, in bytes.
-        // N-API returns an error status if the value is not a string.
-        let mut len = 0;
-        // SAFETY: Caller guarantees `env` and `napi_val` are valid.
-        // When buffer pointer is null, N-API only writes the length to `len`.
-        let status =
-            unsafe { napi_get_value_string_utf8(env, napi_val, ptr::null_mut(), 0, &raw mut len) };
+        // V8 already knows the UTF-16 length. Measuring the exact UTF-8 length
+        // can require a second scan of the entire input before copying it.
+        let mut units = 0;
+        // SAFETY: Caller guarantees valid handles. With a null buffer, N-API
+        // only writes the number of UTF-16 code units to the output pointer.
+        let status = unsafe {
+            napi_get_value_string_utf16(env, napi_val, ptr::null_mut(), 0, &raw mut units)
+        };
         check_status!(status, "Source text must be a string")?;
+
+        // A UTF-16 code unit takes at most 3 UTF-8 bytes, including replacement
+        // of a lone surrogate. A surrogate pair takes 4 bytes for 2 units.
+        // Limit unused space to 128 KiB even for large all-ASCII strings.
+        let len = if units <= 64 * 1024 {
+            3 * units
+        } else {
+            let mut bytes = 0;
+            // SAFETY: Same as above, querying the exact number of UTF-8 bytes.
+            let status = unsafe {
+                napi_get_value_string_utf8(env, napi_val, ptr::null_mut(), 0, &raw mut bytes)
+            };
+            check_status!(status, "Source text must be a string")?;
+            bytes
+        };
 
         // Allocate space for the string and padding in a new arena
         let padded_len = len.checked_add(Source::PADDING);
@@ -182,7 +198,7 @@ impl FromNapiValue for NapiSource {
         let mut written_len = 0;
         // SAFETY: Caller guarantees `env` and `napi_val` are valid.
         // `ptr` points to a new allocation of `len + PADDING` bytes, so it's valid for writing
-        // `len + 1` bytes, which is the buffer size passed to N-API (`len` bytes of string + NUL).
+        // `len + 1` bytes, which is the buffer size passed to N-API (up to `len` bytes of text + NUL).
         let status = unsafe {
             napi_get_value_string_utf8(
                 env,
