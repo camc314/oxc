@@ -207,11 +207,58 @@ impl<'a> FromIn<'a, ModuleRecord<'a>> for EcmaScriptModule<'a> {
         let mut static_imports = ArenaVec::from_iter_in(static_imports, &allocator);
         static_imports.sort_unstable_by_key(|e| e.span.start);
 
-        let static_exports = record
-            .local_export_entries
+        let static_exports = StaticExport::group_in(
+            record.local_export_entries,
+            &record.indirect_export_entries,
+            &record.star_export_entries,
+            allocator,
+        );
+
+        Self {
+            has_module_syntax: record.has_module_syntax,
+            static_imports,
+            static_exports,
+            dynamic_imports: record.dynamic_imports,
+            import_metas: record.import_metas,
+        }
+    }
+}
+
+impl<'a> StaticExport<'a> {
+    fn group_in(
+        local: ArenaVec<'a, ExportEntry<'a>>,
+        indirect: &[ExportEntry<'a>],
+        star: &[ExportEntry<'a>],
+        allocator: &'a Allocator,
+    ) -> ArenaVec<'a, Self> {
+        // A module with just local exports commonly has one statement per binding.
+        // Use exact group sizes instead of a hash table and several spare slots per binding.
+        if indirect.is_empty() && star.is_empty() {
+            let Some(first) = local.first() else { return ArenaVec::new_in(&allocator) };
+            let span = first.statement_span;
+            if local.iter().all(|e| e.statement_span == span) {
+                return ArenaVec::from_value_in(Self { span, entries: local }, &allocator);
+            }
+            let groups = local.chunk_by(|a, b| a.statement_span == b.statement_span);
+            if groups
+                .clone()
+                .is_sorted_by(|a, b| a[0].statement_span.start < b[0].statement_span.start)
+            {
+                return ArenaVec::from_iter_in(
+                    groups.map(|group| Self {
+                        span: group[0].statement_span,
+                        entries: ArenaVec::from_iter_in(group.iter().cloned(), &allocator),
+                    }),
+                    &allocator,
+                );
+            }
+        }
+
+        // Re-exports can refer back to a previous import declaration.
+        let static_exports = local
             .iter()
-            .chain(&record.indirect_export_entries)
-            .chain(&record.star_export_entries)
+            .chain(indirect)
+            .chain(star)
             .fold(FxHashMap::<Span, ArenaVec<'a, ExportEntry>>::default(), |mut acc, e| {
                 acc.entry(e.statement_span)
                     .or_insert_with(|| ArenaVec::new_in(&allocator))
@@ -222,13 +269,6 @@ impl<'a> FromIn<'a, ModuleRecord<'a>> for EcmaScriptModule<'a> {
             .map(|(span, entries)| StaticExport { span, entries });
         let mut static_exports = ArenaVec::from_iter_in(static_exports, &allocator);
         static_exports.sort_unstable_by_key(|e| e.span.start);
-
-        Self {
-            has_module_syntax: record.has_module_syntax,
-            static_imports,
-            static_exports,
-            dynamic_imports: record.dynamic_imports,
-            import_metas: record.import_metas,
-        }
+        static_exports
     }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { ImportNameKind, parseSync } from "../src-js/index.js";
+import { ImportNameKind, parseSync, rawTransferSupported } from "../src-js/index.js";
 
 import type { ImportName } from "../src-js/index.js";
 
@@ -155,4 +155,17 @@ describe.each([false, true])("re-exported source imports (raw transfer: %s)", (r
     }
     expect(ret.module).toEqual(parseSync("test.js", source).module);
   });
+});
+
+test.runIf(rawTransferSupported())("groups raw exports by statement in source order", () => {
+  for (const source of [
+    "export const a = 1, b = 2;",
+    "/*🦀*/ export const a = 1, b = 2; export { b as c }; export default a;",
+    'import { a } from "one"; export const b = 2; export { a, b as c }; export * from "two";',
+  ]) {
+    const expected = parseSync("test.js", source);
+    const actual = parseSync("test.js", source, { rawTransfer: true });
+    expect(actual.errors).toEqual([]);
+    expect(actual.module.staticExports).toEqual(expected.module.staticExports);
+  }
 });
