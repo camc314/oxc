@@ -197,47 +197,9 @@ function deserializeIdentifierName(pos) {
   };
 }
 
-function deserializeIdentifierReference(pos) {
-  let start, end;
-  return {
-    type: "Identifier",
-    decorators: [],
-    name: deserializeStr(pos + 16),
-    optional: false,
-    typeAnnotation: null,
-    start: (start = int32[pos >> 2]),
-    end: (end = int32[(pos >> 2) + 1]),
-    range: [start, end],
-  };
-}
-
-function deserializeBindingIdentifier(pos) {
-  let start, end;
-  return {
-    type: "Identifier",
-    decorators: [],
-    name: deserializeStr(pos + 16),
-    optional: false,
-    typeAnnotation: null,
-    start: (start = int32[pos >> 2]),
-    end: (end = int32[(pos >> 2) + 1]),
-    range: [start, end],
-  };
-}
-
-function deserializeLabelIdentifier(pos) {
-  let start, end;
-  return {
-    type: "Identifier",
-    decorators: [],
-    name: deserializeStr(pos + 16),
-    optional: false,
-    typeAnnotation: null,
-    start: (start = int32[pos >> 2]),
-    end: (end = int32[(pos >> 2) + 1]),
-    range: [start, end],
-  };
-}
+const deserializeIdentifierReference = deserializeIdentifierName,
+  deserializeBindingIdentifier = deserializeIdentifierName,
+  deserializeLabelIdentifier = deserializeIdentifierName;
 
 function deserializeThisExpression(pos) {
   let start, end;

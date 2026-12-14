@@ -213,56 +213,9 @@ function deserializeIdentifierName(pos) {
   );
 }
 
-function deserializeIdentifierReference(pos) {
-  let node$0, start, end;
-  return (
-    (node$0 = Object.create(NodeProto)),
-    (node$0.type = "Identifier"),
-    (node$0.decorators = []),
-    (node$0.name = deserializeStr(pos + 16)),
-    (node$0.optional = false),
-    (node$0.typeAnnotation = null),
-    (node$0.start = start = int32[pos >> 2]),
-    (node$0.end = end = int32[(pos >> 2) + 1]),
-    (node$0.range = [start, end]),
-    (node$0.parent = parent),
-    node$0
-  );
-}
-
-function deserializeBindingIdentifier(pos) {
-  let node$0, start, end;
-  return (
-    (node$0 = Object.create(NodeProto)),
-    (node$0.type = "Identifier"),
-    (node$0.decorators = []),
-    (node$0.name = deserializeStr(pos + 16)),
-    (node$0.optional = false),
-    (node$0.typeAnnotation = null),
-    (node$0.start = start = int32[pos >> 2]),
-    (node$0.end = end = int32[(pos >> 2) + 1]),
-    (node$0.range = [start, end]),
-    (node$0.parent = parent),
-    node$0
-  );
-}
-
-function deserializeLabelIdentifier(pos) {
-  let node$0, start, end;
-  return (
-    (node$0 = Object.create(NodeProto)),
-    (node$0.type = "Identifier"),
-    (node$0.decorators = []),
-    (node$0.name = deserializeStr(pos + 16)),
-    (node$0.optional = false),
-    (node$0.typeAnnotation = null),
-    (node$0.start = start = int32[pos >> 2]),
-    (node$0.end = end = int32[(pos >> 2) + 1]),
-    (node$0.range = [start, end]),
-    (node$0.parent = parent),
-    node$0
-  );
-}
+const deserializeIdentifierReference = deserializeIdentifierName,
+  deserializeBindingIdentifier = deserializeIdentifierName,
+  deserializeLabelIdentifier = deserializeIdentifierName;
 
 function deserializeThisExpression(pos) {
   let node$0, start, end;
