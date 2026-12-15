@@ -5,7 +5,7 @@ use oxc_ecmascript::{BoundNames, IsSimpleParameterList};
 use oxc_semantic::{NodeId, ScopeFlags, Scoping};
 use oxc_span::SPAN;
 use oxc_str::{ArenaIdentHashSet, Ident, IdentHashSet};
-use oxc_syntax::{operator::UnaryOperator, scope::ScopeId, symbol::SymbolId};
+use oxc_syntax::{scope::ScopeId, symbol::SymbolId};
 
 use super::PeepholeOptimizations;
 use crate::TraverseCtx;
@@ -697,7 +697,15 @@ impl<'a> VisitJsMut<'a> for FunctionInliner<'a, '_> {
             }
             return;
         }
-        walk_js_mut::walk_statement(self, it);
+        // Only the switch discriminant and with object run outside their
+        // inner scopes. Don't place functions in loops or try statements.
+        match it {
+            Statement::SwitchStatement(stmt) => self.visit_expression(&mut stmt.discriminant),
+            Statement::WithStatement(stmt) => self.visit_expression(&mut stmt.object),
+            Statement::TryStatement(_) => {}
+            _ if it.is_iteration_statement() => {}
+            _ => walk_js_mut::walk_statement(self, it),
+        }
     }
 
     fn visit_expression(&mut self, it: &mut Expression<'a>) {
@@ -714,21 +722,16 @@ impl<'a> VisitJsMut<'a> for FunctionInliner<'a, '_> {
     }
 
     fn visit_export_default_declaration(&mut self, it: &mut ExportDefaultDeclaration<'a>) {
-        if self.remaining == 0 {
-            return;
-        }
-        if matches!(it.declaration, ExportDefaultDeclarationKind::Identifier(_)) {
+        if self.remaining == 0
+            || matches!(it.declaration, ExportDefaultDeclarationKind::Identifier(_))
+        {
             return;
         }
         walk_js_mut::walk_export_default_declaration(self, it);
     }
 
     fn visit_unary_expression(&mut self, it: &mut UnaryExpression<'a>) {
-        if self.remaining == 0 {
-            return;
-        }
-        if it.operator == UnaryOperator::Delete && matches!(it.argument, Expression::Identifier(_))
-        {
+        if it.operator.is_delete() && it.argument.is_identifier_reference() {
             return;
         }
         walk_js_mut::walk_unary_expression(self, it);
@@ -738,18 +741,15 @@ impl<'a> VisitJsMut<'a> for FunctionInliner<'a, '_> {
         if self.remaining == 0 {
             return;
         }
-        if it.shorthand {
-            if self.function_depth != 0 || it.key.is_specific_id("__proto__") {
-                return;
-            }
-            if let Some(index) = self.lookup_candidate(&it.value)
-                && self.try_place_expression(&mut it.value, index, None, None)
-            {
-                it.shorthand = false;
-            }
-            return;
+        if !it.shorthand {
+            walk_js_mut::walk_object_property(self, it);
+        } else if self.function_depth == 0
+            && !it.key.is_specific_id("__proto__")
+            && let Some(index) = self.lookup_candidate(&it.value)
+            && self.try_place_expression(&mut it.value, index, None, None)
+        {
+            it.shorthand = false;
         }
-        walk_js_mut::walk_object_property(self, it);
     }
 
     fn visit_call_expression(&mut self, it: &mut CallExpression<'a>) {
@@ -868,30 +868,4 @@ impl<'a> VisitJsMut<'a> for FunctionInliner<'a, '_> {
             visitor.visit_statements(&mut it.body);
         });
     }
-
-    fn visit_switch_statement(&mut self, it: &mut SwitchStatement<'a>) {
-        if self.remaining == 0 {
-            return;
-        }
-        self.visit_expression(&mut it.discriminant);
-    }
-
-    fn visit_try_statement(&mut self, _it: &mut TryStatement<'a>) {}
-
-    fn visit_with_statement(&mut self, it: &mut WithStatement<'a>) {
-        if self.remaining == 0 {
-            return;
-        }
-        self.visit_expression(&mut it.object);
-    }
-
-    fn visit_for_statement(&mut self, _it: &mut ForStatement<'a>) {}
-
-    fn visit_for_in_statement(&mut self, _it: &mut ForInStatement<'a>) {}
-
-    fn visit_for_of_statement(&mut self, _it: &mut ForOfStatement<'a>) {}
-
-    fn visit_while_statement(&mut self, _it: &mut WhileStatement<'a>) {}
-
-    fn visit_do_while_statement(&mut self, _it: &mut DoWhileStatement<'a>) {}
 }
