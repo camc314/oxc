@@ -12,7 +12,7 @@
 /// | Matcher   | Chunk    | Used on                                                 |
 /// |-----------|----------|---------------------------------------------------------|
 /// | `Neon`    | 16 bytes | 64-bit ARM                                              |
-/// | `Avx2`    | 32 bytes | x86-64, if the CPU supports AVX2, after the first bytes |
+/// | `Avx2`    | 32 bytes | x86-64 with AVX2 enabled, or detected for long comments |
 /// | `Sse2`    | 16 bytes | x86-64, otherwise                                       |
 /// | `Simd128` | 16 bytes | 32-bit WebAssembly built with `simd128`                 |
 /// | `Swar`    | 8 bytes  | Everything else                                         |
@@ -48,7 +48,7 @@ impl<const SHIFT: u32> ByteMatches<SHIFT> {
     }
 }
 
-/// Find the first matching byte, or the length at EOF.
+/// Return the index of the first byte equal to any needle, or `bytes.len()`.
 #[inline]
 pub(super) fn first_match<const N: usize>(bytes: &[u8], needles: [u8; N]) -> usize {
     let mut rest = bytes;

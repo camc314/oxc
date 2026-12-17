@@ -52,7 +52,7 @@ fn find_string_chunk_end<const DELIMITER: u8>(
 macro_rules! handle_string_literal {
     ($lexer:ident, $delimiter:literal, $table:ident) => {{
         let pos = $lexer.source.position();
-        match handle_plain_string_literal!($lexer, pos, $delimiter, $table) {
+        match handle_plain_string_literal!($lexer, pos, $delimiter) {
             Ok(_) => Kind::Str,
             // An escape, or an unterminated string, which is invalid JS. Either way, a cold path.
             // Building the diagnostic out-of-line keeps the `OxcDiagnostic` return buffer out of
@@ -77,10 +77,8 @@ macro_rules! handle_string_literal {
 /// # SAFETY
 /// `$delimiter` must be an ASCII byte.
 /// `$pos` must be the position of a `$delimiter` byte.
-/// `$table` must be a `SafeByteMatchTable`.
-/// `$table` must only match `$delimiter`, '\', '\r' or '\n'.
 macro_rules! handle_plain_string_literal {
-    ($lexer:ident, $pos:ident, $delimiter:literal, $table:ident) => {{
+    ($lexer:ident, $pos:ident, $delimiter:literal) => {{
         debug_assert!($delimiter.is_ascii());
 
         // Skip opening quote.
@@ -112,7 +110,8 @@ macro_rules! handle_plain_string_literal {
 /// Evaluates to the `Kind` of the token. May also return it from the enclosing function.
 ///
 /// # SAFETY
-/// As for `handle_plain_string_literal!`.
+/// As for `handle_plain_string_literal!`. The table must match only the delimiter,
+/// a backslash, a carriage return or a line feed.
 /// Position of `lexer.source` must be where `handle_plain_string_literal!` left it.
 macro_rules! handle_string_literal_rest {
     ($lexer:ident, $pos:ident, $delimiter:literal, $table:ident, $next_byte:ident) => {{
@@ -357,8 +356,7 @@ impl<'a, C: Config> Lexer<'a, C> {
         pos: SourcePosition<'a>,
     ) -> Result<SourcePosition<'a>, u8> {
         // SAFETY: Caller guarantees byte at `pos` is `"`, which is ASCII.
-        // `DOUBLE_QUOTE_STRING_END_TABLE` is a `SafeByteMatchTable`.
-        unsafe { handle_plain_string_literal!(self, pos, b'"', DOUBLE_QUOTE_STRING_END_TABLE) }
+        unsafe { handle_plain_string_literal!(self, pos, b'"') }
     }
 
     /// Read string literal delimited with `'`, up to its closing quote, or to the first thing in it
@@ -378,8 +376,7 @@ impl<'a, C: Config> Lexer<'a, C> {
         pos: SourcePosition<'a>,
     ) -> Result<SourcePosition<'a>, u8> {
         // SAFETY: Caller guarantees byte at `pos` is `'`, which is ASCII.
-        // `SINGLE_QUOTE_STRING_END_TABLE` is a `SafeByteMatchTable`.
-        unsafe { handle_plain_string_literal!(self, pos, b'\'', SINGLE_QUOTE_STRING_END_TABLE) }
+        unsafe { handle_plain_string_literal!(self, pos, b'\'') }
     }
 
     /// Read the rest of the string literal whose opening `"` is at `pos`, and finish the token,
