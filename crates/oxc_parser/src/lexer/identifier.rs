@@ -11,7 +11,7 @@ use crate::{config::LexerConfig as Config, diagnostics};
 
 use super::{
     FinishTokenMode, Kind, Lexer, PendingToken, SourcePosition, Token, cold_branch, keyword,
-    search::{SafeByteMatchTable, byte_search, safe_byte_match_table},
+    search::{SafeByteMatchTable, byte_search, prefix_len, safe_byte_match_table},
 };
 
 const MIN_ESCAPED_STR_LEN: usize = 16;
@@ -20,82 +20,19 @@ static ASCII_ID_START_TABLE: SafeByteMatchTable =
     safe_byte_match_table!(|b| b.is_ascii_alphabetic() || b == b'_' || b == b'$');
 
 static NOT_ASCII_ID_CONTINUE_TABLE: SafeByteMatchTable =
-    safe_byte_match_table!(|b| !(b.is_ascii_alphanumeric() || b == b'_' || b == b'$'));
+    safe_byte_match_table!(|b| !is_ascii_id_continue(b));
+
+#[inline]
+const fn is_ascii_id_continue(b: u8) -> bool {
+    matches!(b, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'$')
+}
 
 #[inline]
 pub(super) fn is_identifier_start_ascii_byte(byte: u8) -> bool {
     ASCII_ID_START_TABLE.matches(byte)
 }
 
-/// Count initial ASCII identifier bytes. A non-ASCII byte always ends the run,
-/// so advancing over the run preserves UTF-8 boundaries.
-#[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
-#[inline]
-fn ascii_identifier_len(bytes: &[u8; 16]) -> usize {
-    use std::arch::x86_64::{
-        _mm_add_epi8, _mm_cmpeq_epi8, _mm_cmplt_epi8, _mm_loadu_si128, _mm_movemask_epi8,
-        _mm_or_si128, _mm_set1_epi8,
-    };
-
-    // SAFETY: SSE2 is enabled. The unaligned load reads exactly the 16 available bytes.
-    unsafe {
-        let input = _mm_loadu_si128(bytes.as_ptr().cast());
-        // Fold case, then bias each range so it starts at i8::MIN.
-        // A single signed comparison then checks both bounds of the range.
-        let lower = _mm_or_si128(input, _mm_set1_epi8(0x20));
-        let alpha = _mm_cmplt_epi8(
-            _mm_add_epi8(lower, _mm_set1_epi8(i8::MIN.wrapping_sub(b'a'.cast_signed()))),
-            _mm_set1_epi8(i8::MIN + 26),
-        );
-        let digit = _mm_cmplt_epi8(
-            _mm_add_epi8(input, _mm_set1_epi8(i8::MIN.wrapping_sub(b'0'.cast_signed()))),
-            _mm_set1_epi8(i8::MIN + 10),
-        );
-        let underscore = _mm_cmpeq_epi8(input, _mm_set1_epi8(b'_'.cast_signed()));
-        let dollar = _mm_cmpeq_epi8(input, _mm_set1_epi8(b'$'.cast_signed()));
-        let ident = _mm_or_si128(_mm_or_si128(alpha, digit), _mm_or_si128(underscore, dollar));
-        _mm_movemask_epi8(ident).trailing_ones() as usize
-    }
-}
-
 impl<'a, C: Config> Lexer<'a, C> {
-    /// Scan ASCII identifier bytes from a UTF-8 boundary and return the
-    /// following byte, or a space at EOF.
-    #[expect(clippy::inline_always)]
-    #[inline(always)]
-    fn scan_ascii_identifier(&mut self, pos: SourcePosition<'a>) -> u8 {
-        #[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
-        {
-            let bytes = self.source.str_from_pos_to_end(pos).as_bytes();
-            let mut rest = bytes;
-            let len = loop {
-                let Some((chunk, tail)) = rest.split_first_chunk() else {
-                    cold_path();
-                    break rest
-                        .iter()
-                        .take_while(|&&b| !NOT_ASCII_ID_CONTINUE_TABLE.matches(b))
-                        .count();
-                };
-                let n = ascii_identifier_len(chunk);
-                if n < chunk.len() {
-                    break n;
-                }
-                rest = tail;
-            };
-            // SAFETY: Only ASCII identifier bytes were skipped, so this is in
-            // bounds and on a UTF-8 character boundary.
-            self.source.set_position(unsafe { pos.add(bytes.len() - rest.len() + len) });
-            rest.get(len).copied().unwrap_or(b' ')
-        }
-        #[cfg(not(all(target_arch = "x86_64", target_feature = "sse2")))]
-        byte_search! {
-            lexer: self,
-            table: NOT_ASCII_ID_CONTINUE_TABLE,
-            start: pos,
-            handle_eof: b' ',
-        }
-    }
-
     /// Consume an identifier starting with an ASCII byte and return its kind and end position.
     /// `CHECK_KEYWORD` may be false only for starting bytes that cannot begin a keyword.
     ///
@@ -179,7 +116,12 @@ impl<'a, C: Config> Lexer<'a, C> {
         // SAFETY: Caller guarantees not at EOF, and next byte is ASCII.
         let after_first = unsafe { start_pos.add(1) };
 
-        let next_byte = self.scan_ascii_identifier(after_first);
+        let bytes = self.source.str_from_pos_to_end(after_first).as_bytes();
+        let len = prefix_len(bytes, is_ascii_id_continue);
+        // SAFETY: Only ASCII identifier bytes were skipped, so this is in bounds
+        // and on a UTF-8 character boundary.
+        self.source.set_position(unsafe { after_first.add(len) });
+        let next_byte = bytes.get(len).copied().unwrap_or(b' ');
 
         // Unicode characters and escapes are uncommon. Handle both in one cold call.
         if !next_byte.is_ascii() || next_byte == b'\\' {
