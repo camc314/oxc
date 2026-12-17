@@ -127,9 +127,6 @@ static MASKS: [(u64, u32, u32); 12] = {
 #[inline]
 fn lookup(prefix: u64, suffix_and_len: u32) -> Kind {
     let entry = TABLE[slot(prefix)];
-    if entry.prefix == prefix && entry.suffix_and_len == suffix_and_len {
-        entry.kind
-    } else {
-        Kind::Ident
-    }
+    let diff = (entry.prefix ^ prefix) | u64::from(entry.suffix_and_len ^ suffix_and_len);
+    if diff == 0 { entry.kind } else { Kind::Ident }
 }
