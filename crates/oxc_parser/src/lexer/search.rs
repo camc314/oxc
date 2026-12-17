@@ -10,7 +10,9 @@
 pub const SEARCH_BATCH_SIZE: usize = 16;
 
 /// Count consecutive bytes at the start of a slice that satisfy a predicate.
-#[inline]
+// Keep the ASCII scan in the hot identifier token handlers.
+#[expect(clippy::inline_always)]
+#[inline(always)]
 pub(super) fn prefix_len(bytes: &[u8], matches: impl Fn(u8) -> bool) -> usize {
     let mut rest = bytes;
     // Without vector instructions (e.g. baseline Wasm), stop at the first mismatch.

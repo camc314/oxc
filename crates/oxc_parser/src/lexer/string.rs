@@ -87,8 +87,7 @@ macro_rules! handle_plain_string_literal {
 
         // Consume bytes which are part of string
         let bytes = $lexer.source.str_from_pos_to_end(after_opening_quote).as_bytes();
-        let delimiters = [$delimiter, b'\\', b'\n', b'\r'];
-        let len = prefix_len(bytes, |b| !matches_any(b, delimiters));
+        let len = prefix_len(bytes, |b| !matches_any(b, [$delimiter, b'\\', b'\n', b'\r']));
         // SAFETY: A match is ASCII and the end of the slice is also a UTF-8 boundary.
         $lexer.source.set_position(after_opening_quote.add(len));
         let next_byte = bytes.get(len).copied().unwrap_or(0);
