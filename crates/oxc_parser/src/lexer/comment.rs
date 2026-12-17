@@ -388,6 +388,36 @@ struct ByteMatches<const SHIFT: u32> {
     mask: u64,
 }
 
+impl<const SHIFT: u32> ByteMatches<SHIFT> {
+    /// Number of consecutive matching bytes from the start of the chunk.
+    #[inline]
+    fn prefix_len(self) -> usize {
+        // Invert just the bit which each matcher sets for a match, keeping the gaps
+        // between them clear. Counting zero bits now finds the first non-match.
+        let all = match SHIFT {
+            0 => u64::MAX,              // SSE2, AVX2 and Wasm
+            2 => 0x1111_1111_1111_1111, // NEON
+            3 => 0x8080_8080_8080_8080, // SWAR
+            _ => unreachable!(),
+        };
+        ((self.mask ^ all).trailing_zeros() >> SHIFT) as usize
+    }
+}
+
+/// Count the leading bytes which match any of `needles`.
+#[inline]
+pub(super) fn matching_prefix_len<const N: usize>(bytes: &[u8], needles: [u8; N]) -> usize {
+    let mut rest = bytes;
+    while let Some((chunk, tail)) = rest.split_first_chunk() {
+        let len = BASELINE.find(chunk, needles).prefix_len();
+        if len < chunk.len() {
+            return bytes.len() - rest.len() + len;
+        }
+        rest = tail;
+    }
+    bytes.len() - rest.len() + rest.iter().take_while(|b| needles.contains(b)).count()
+}
+
 impl<const SHIFT: u32> Iterator for ByteMatches<SHIFT> {
     type Item = usize;
 
