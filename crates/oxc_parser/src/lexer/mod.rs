@@ -27,7 +27,6 @@ use crate::{
 use crate::source::Source;
 
 mod byte_handlers;
-mod chunk;
 mod comment;
 mod identifier;
 mod jsx;

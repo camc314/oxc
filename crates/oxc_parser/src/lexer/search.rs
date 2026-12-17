@@ -31,6 +31,12 @@ pub(super) fn prefix_len(bytes: &[u8], matches: impl Fn(u8) -> bool) -> usize {
     bytes.len() - rest.len() + rest.iter().take_while(|&&b| matches(b)).count()
 }
 
+/// Evaluate all comparisons so LLVM can vectorize the loop in [`prefix_len`].
+#[inline]
+pub(super) const fn matches_any(byte: u8, [a, b, c, d]: [u8; 4]) -> bool {
+    (byte == a) | (byte == b) | (byte == c) | (byte == d)
+}
+
 /// Safe byte matcher lookup table.
 ///
 /// Create table at compile time as a `static` or `const` with `safe_byte_match_table!` macro.

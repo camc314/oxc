@@ -3,7 +3,7 @@ use crate::config::LexerConfig as Config;
 use super::{
     Kind, Lexer, PendingToken, SourcePosition, Token, byte_handlers,
     identifier::is_identifier_start_ascii_byte,
-    search::{SafeByteMatchTable, byte_search, safe_byte_match_table},
+    search::{SafeByteMatchTable, byte_search, matches_any, prefix_len, safe_byte_match_table},
 };
 
 static NOT_REGULAR_WHITESPACE_TABLE: SafeByteMatchTable =
@@ -42,7 +42,7 @@ impl<'a, C: Config> Lexer<'a, C> {
     #[inline]
     fn skip_line_whitespace(&mut self, start: SourcePosition<'a>) -> Option<u8> {
         let bytes = self.source.str_from_pos_to_end(start).as_bytes();
-        let n = super::chunk::matching_prefix_len(bytes, *b" \t\r\n");
+        let n = prefix_len(bytes, |b| matches_any(b, *b" \t\r\n"));
         // SAFETY: Only ASCII whitespace was skipped, so the end of this prefix is
         // in bounds and on a UTF-8 character boundary.
         self.source.set_position(unsafe { start.add(n) });
