@@ -14,9 +14,6 @@ use super::{
 static NOT_ASCII_JSX_ID_CONTINUE_TABLE: SafeByteMatchTable =
     safe_byte_match_table!(|b| !(b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$' | b'-')));
 
-static JSX_CHILD_END_TABLE: SafeByteMatchTable =
-    safe_byte_match_table!(|b| b == b'{' || b == b'}' || b == b'>' || b == b'<');
-
 /// `JSXDoubleStringCharacters` ::
 ///   `JSXDoubleStringCharacter` `JSXDoubleStringCharactersopt`
 /// `JSXDoubleStringCharacter` ::
@@ -77,13 +74,12 @@ impl<C: Config> Lexer<'_, C> {
                 Kind::LCurly
             }
             Some(_) => {
-                let next_byte = byte_search! {
-                    lexer: self,
-                    table: JSX_CHILD_END_TABLE,
-                    handle_eof: {
-                        return Kind::Eof;
-                    },
-                };
+                let start = self.source.position();
+                let bytes = self.source.str_from_pos_to_end(start).as_bytes();
+                let len = super::comment::first_match(bytes, *b"{}><");
+                // SAFETY: The match is ASCII or this is EOF.
+                self.source.set_position(unsafe { start.add(len) });
+                let Some(&next_byte) = bytes.get(len) else { return Kind::Eof };
 
                 if matches!(next_byte, b'<' | b'{') {
                     Kind::JSXText
