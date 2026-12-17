@@ -31,7 +31,8 @@ pub(super) fn prefix_len(bytes: &[u8], matches: impl Fn(u8) -> bool) -> usize {
     bytes.len() - rest.len() + rest.iter().take_while(|&&b| matches(b)).count()
 }
 
-/// Evaluate all comparisons so LLVM can vectorize the loop in [`prefix_len`].
+/// Check whether a byte matches any of four delimiters.
+#[expect(clippy::needless_bitwise_bool, reason = "Short-circuiting prevents vectorization")]
 #[inline]
 pub(super) const fn matches_any(byte: u8, [a, b, c, d]: [u8; 4]) -> bool {
     (byte == a) | (byte == b) | (byte == c) | (byte == d)
