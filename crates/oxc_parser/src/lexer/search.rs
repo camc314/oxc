@@ -29,6 +29,8 @@ pub(super) fn prefix_len(bytes: &[u8], matches: impl Fn(u8) -> bool) -> usize {
             }
             rest = tail;
         }
+        // Only scans within the last 15 bytes of the source need the scalar tail.
+        oxc_data_structures::branch_hints::cold_path();
     }
     bytes.len() - rest.len() + rest.iter().take_while(|&&b| matches(b)).count()
 }
