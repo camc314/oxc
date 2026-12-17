@@ -6,7 +6,7 @@ use crate::{config::LexerConfig as Config, diagnostics};
 
 use super::{
     FinishTokenMode, Kind, Lexer, SourcePosition, Span, Token, cold_branch,
-    search::{SafeByteMatchTable, byte_search, safe_byte_match_table},
+    search::{SafeByteMatchTable, safe_byte_match_table},
 };
 
 const MIN_ESCAPED_STR_LEN: usize = 16;
@@ -88,13 +88,11 @@ macro_rules! handle_plain_string_literal {
         let after_opening_quote = $pos.add(1);
 
         // Consume bytes which are part of string
-        let next_byte = byte_search! {
-            lexer: $lexer,
-            table: $table,
-            start: after_opening_quote,
-            // `$table` does not match 0, so the search only produces it at EOF
-            handle_eof: 0,
-        };
+        let bytes = $lexer.source.str_from_pos_to_end(after_opening_quote).as_bytes();
+        let len = super::comment::first_match(bytes, [$delimiter, b'\\', b'\n', b'\r']);
+        // SAFETY: A match is ASCII and the end of the slice is also a UTF-8 boundary.
+        $lexer.source.set_position(after_opening_quote.add(len));
+        let next_byte = bytes.get(len).copied().unwrap_or(0);
 
         if next_byte == $delimiter {
             // SAFETY: Macro user guarantees delimiter is ASCII, so consuming it cannot move

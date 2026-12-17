@@ -404,6 +404,19 @@ impl<const SHIFT: u32> ByteMatches<SHIFT> {
     }
 }
 
+/// Find the first matching byte, or the length at EOF.
+#[inline]
+pub(super) fn first_match<const N: usize>(bytes: &[u8], needles: [u8; N]) -> usize {
+    let mut rest = bytes;
+    while let Some((chunk, tail)) = rest.split_first_chunk() {
+        if let Some(n) = BASELINE.find(chunk, needles).next() {
+            return bytes.len() - rest.len() + n;
+        }
+        rest = tail;
+    }
+    bytes.len() - rest.len() + rest.iter().take_while(|b| !needles.contains(b)).count()
+}
+
 /// Count the leading bytes which match any of `needles`.
 #[inline]
 pub(super) fn matching_prefix_len<const N: usize>(bytes: &[u8], needles: [u8; N]) -> usize {
