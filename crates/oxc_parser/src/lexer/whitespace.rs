@@ -42,7 +42,7 @@ impl<'a, C: Config> Lexer<'a, C> {
     #[inline]
     fn skip_line_whitespace(&mut self, start: SourcePosition<'a>) -> Option<u8> {
         let bytes = self.source.str_from_pos_to_end(start).as_bytes();
-        let n = super::comment::matching_prefix_len(bytes, *b" \t\r\n");
+        let n = super::chunk::matching_prefix_len(bytes, *b" \t\r\n");
         // SAFETY: Only ASCII whitespace was skipped, so the end of this prefix is
         // in bounds and on a UTF-8 character boundary.
         self.source.set_position(unsafe { start.add(n) });

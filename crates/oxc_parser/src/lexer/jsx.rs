@@ -76,7 +76,7 @@ impl<C: Config> Lexer<'_, C> {
             Some(_) => {
                 let start = self.source.position();
                 let bytes = self.source.str_from_pos_to_end(start).as_bytes();
-                let len = super::comment::first_match(bytes, *b"{}><");
+                let len = super::chunk::first_match(bytes, *b"{}><");
                 // SAFETY: The match is ASCII or this is EOF.
                 self.source.set_position(unsafe { start.add(len) });
                 let Some(&next_byte) = bytes.get(len) else { return Kind::Eof };
