@@ -1,0 +1,198 @@
+js x;
+js a();b();
+js "use strict";f();
+js (x);f();
+js if(x);else;
+js if(x);else if(y);
+js while(x)break;
+js do;while(x);
+js for(;;);
+js for(let i=0;i<n;i++){}
+js for(const x of xs);
+js for(x in y);
+js for await(const x of y);
+js label:for(;;){continue label;}
+js switch(x){case a:break;default:}
+js try{}catch(e){}finally{}
+js try{}catch{}
+js let x=1,y=2;
+js let [a,,b,...c]=x;
+js let {a:b=c,...d}=x;
+js ({x=y}=z);
+js [a,...b]=c;
+js [,,];
+js [x,...y,];
+js ({a,b:c,[d]:e,...f});
+js ({get x(){},set x(v){}});
+js ({async *[x](a){}});
+js ((a))+=b;
+js (x)++;
+js ++(x.y);
+js (a+b)*c;
+js (a&&b)||c;
+js a?b:c;
+js a,b,c;
+js typeof(x);
+js void (f());
+js a / b;
+js a / /x/.test(s);
+js `a${x}b`;
+js tag`${x}`;
+js (a).b[c](d,);
+js a?.b?.[x]?.(y);
+js new A;
+js new A(x,...y);
+js import.meta;
+js import(x,{with:{type:y}});
+js (x,)=>x;
+js async (x,)=>x;
+js (x=1,...y)=>({});
+js (()=>{})();
+js (function(){})();
+js function f(x,) {return (x);}
+js function f(){return (x)++;}
+js function f(){throw (x);}
+js function f(){return new.target;}
+js function* f(){yield (x);yield* y;}
+js async function f(){await x;}
+js class C extends B{constructor(){super();}}
+js class C{;x;static{}}
+js class C{#x;f(){return this.#x;}}
+js class C{static async *[k](){}}
+js class C{get x(){}set x(y){}}
+js export default function(){}
+js export default class{}
+js export default (x);
+js export {x as y} from "m";
+js export * as a from "m";
+js import x,{a as b} from "m";
+js import * as a from "m";
+js import x from "m" with {type:"json"};
+js using x=f();
+js if(x){}else if(y){}
+js if(a)if(b)f();else g();
+js while(x)if(y)z();
+js withLabel:while(x)break withLabel;
+js function f(){if(x)return;else return y;}
+js function f(){return a+b;}
+js function f(){return (a+b)*c;}
+js function f(){return (a,b);}
+js function f(){return (a).b();}
+js function f(){return ((x)=>x)();}
+js function* f(){yield (a+b)*c;}
+js (a+b).c;
+js (x=>x)(a);
+js (a?.b).c;
+js (a?.b)();
+js (a,b)();
+js new (f())();
+js (x=y)+z;
+js a+(b+c);
+js (x||y)??z;
+js void (x,y);
+js (x=>x)?y:z;
+js (x)=>({x});
+js (x,)=>{};
+js async x=>x;
+js const f=async function*(){};
+js a / (b+c);
+js a / (b / c);
+js f(a,b,);
+js f(...a,);
+js let {a,}=x;
+js let [a,]=x;
+js export {x,} from "m";
+js import {x,} from "m";
+js class C{static x;async m(){}}
+js class C{static [x]=y;}
+js class C{async [x](){}}
+js (a,b).x;
+js (a,b)[x];
+js (a,b)?.();
+js (a,b)`x`;
+js (a,b).x++;
+js (a?b:c)();
+js (a+b)();
+js function f(){return (a,b)();}
+js function f(){return (x=>x);}
+js function* f(){yield* y;}
+js async (x)=>x;
+js export default async function(){}
+js (async function(){})();
+js f((a,b));
+js const a=(x,)=>x;
+js function f(){return (x,)=>x;}
+js [a,(b,c),d];
+js [a,,b];
+js class C{m(x,){}}
+ts type T=A|B&C;
+ts type T=(A|B)[];
+ts type T=A extends B?C:D;
+ts type T=X extends infer U?U:never;
+ts type T=keyof typeof a.b;
+ts type T=A.B<C,D>;
+ts type T=import("m").A<B>;
+ts type T=readonly [x?:A,...y:B[]];
+ts type T={readonly [K in keyof A as K]?:A[K]};
+ts type T=(this:A,x:B)=>x is C;
+ts type T=abstract new(x:A)=>B;
+ts type T<A,>=A;
+ts type T<in out U>={x:U};
+ts function f<const T>(){}
+ts function f(x:A):asserts x is B{}
+ts const f=<T,>(x:T):T=>x;
+ts interface I<T> extends A<T>,B{m?():T;}
+ts interface I{new():A;(x:B):C;[k:string]:D;}
+ts enum E{A,}
+ts namespace A.B{export const x=1;}
+ts declare module "m" {}
+ts import type X=require("m");
+ts import {type A as B} from "m";
+ts export type {A as B} from "m";
+ts x as A satisfies B;
+ts (x as T).y;
+ts <T>x;
+ts x!.y;
+ts f<A,B>(x);
+ts f?.<T>();
+ts new A<T>();
+ts @d class C extends B<T> implements I<T>{}
+ts class C{constructor(public readonly x:T){}}
+ts class C{public static readonly x?:T;}
+ts abstract class C{abstract m():T;}
+ts class C{accessor x=1;}
+ts enum E{A,B=1,}
+ts type T<A,B,>=B;
+ts type T=[A,];
+ts type T={x?:A;y:B};
+ts type T<A extends B=C>=A;
+ts function f<T,>(){}
+ts function f(this:A,x:B,){}
+ts type T=(a:A,)=>B;
+ts class C{readonly [x]:T;}
+ts class C{public [x]():T{}}
+ts class C extends B{override x:T;}
+ts declare function f(x:A):B;
+ts const x=(a as A)!;
+ts type T=(A&B)|C;
+ts (x as T)++;
+ts (x as T)=y;
+ts type X=T extends X?U extends V?A:B:C;
+ts type X=F<A>;
+ts class C<const T>{}
+ts interface I<out T>{}
+ts type X=[a:A,b:B,];
+ts type T=(A|B)&C;
+ts (a as T)?.();
+ts (a as T)!;
+tsx <A/>;
+tsx <A.B x={y} {...z}/>;
+tsx <A>{x}<B/></A>;
+tsx <>{x}</>;
+tsx <A<T> x="y"/>;
+tsx const f=<T,>(x:T)=><A/>;
+tsx <A>{}</A>;
+tsx <A x={y}/>;
+tsx <A.B.C></A.B.C>;
+tsx <>text{a}text</>;
+tsx <A>{(a,b)}</A>;
