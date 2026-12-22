@@ -11,7 +11,7 @@
 use rustc_hash::{FxHashMap, FxHashSet};
 use smallvec::{SmallVec, smallvec};
 
-use oxc_diagnostics::OxcDiagnostic;
+use oxc_diagnostics::{Diagnostics, OxcDiagnostic};
 
 use crate::{
     diagnostics,
@@ -69,7 +69,7 @@ impl SmallDeclSet {
 pub fn prune_non_escaping_scopes<'a>(
     func: &mut ReactiveFunction<'a>,
     env: &mut Environment<'a>,
-) -> Result<(), OxcDiagnostic> {
+) -> Result<(), Diagnostics> {
     // First build up a map of which instructions are involved in creating which values,
     // and which values are returned.
     let mut state = CollectState::new(env.identifiers.len(), env.scopes.len());
@@ -91,6 +91,15 @@ pub fn prune_non_escaping_scopes<'a>(
     visit_reactive_function(func, &visitor, &mut visitor_state);
     let (state, _) = visitor_state;
 
+    if let Some(decl) = state.uninitialized_reassignment {
+        // Lowering already reports unsupported `var` declarations. Preserve those diagnostics
+        // instead of passing an incomplete dependency graph to memoization and codegen.
+        if env.has_errors() {
+            return Err(env.take_errors());
+        }
+        return Err(diagnostics::invariant_expected_node_all_identifiers(decl.index()).into());
+    }
+
     // Then walk outward from the returned values in place (zero graph cloning)
     // to find all captured operands.
     let mut memoized = compute_memoized_identifiers(state)?;
@@ -101,7 +110,7 @@ pub fn prune_non_escaping_scopes<'a>(
         pruned_scopes: DenseBitSet::with_capacity(env.scopes.len()),
         reassignments: FxHashMap::default(),
     };
-    transform_reactive_function(func, &mut transform, &mut memoized)
+    transform_reactive_function(func, &mut transform, &mut memoized).map_err(Diagnostics::from)
 }
 
 // =============================================================================
@@ -174,6 +183,7 @@ struct CollectState {
     scopes: Vec<Option<ScopeNode>>,
     escaping_values: Vec<DeclarationId>,
     escaping_seen: DenseBitSet,
+    uninitialized_reassignment: Option<DeclarationId>,
 }
 
 impl CollectState {
@@ -187,6 +197,7 @@ impl CollectState {
             identifiers,
             scopes,
             escaping_values: Vec::new(),
+            uninitialized_reassignment: None,
             escaping_seen: DenseBitSet::with_capacity(num_identifiers),
         }
     }
@@ -213,7 +224,7 @@ impl CollectState {
         })
     }
 
-    /// Declare a new identifier, used for function id and params.
+    /// Declare a new identifier with no dependencies.
     fn declare(&mut self, id: DeclarationId) {
         let idx = id.index();
         if idx >= self.identifiers.len() {
@@ -993,9 +1004,14 @@ impl<'a, 'e> ReactiveFunctionVisitor<'a> for CollectDependenciesVisitor<'a, 'e> 
         // of those variables.
         for reassignment_id in &scope_data.reassignments {
             let decl = env.identifiers[*reassignment_id].declaration_id;
-            let identifier_node = state.0.identifiers[decl.index()]
-                .as_mut()
-                .expect("Expected identifier to be initialized");
+            // Unlike the TS implementation, handle a write to a hoisted `var` before
+            // its declaration. The visitor cannot return a diagnostic directly.
+            let Some(identifier_node) = state.0.identifiers[decl.index()].as_mut() else {
+                state.0.uninitialized_reassignment.get_or_insert(decl);
+                // Keep subsequent operand visits valid until the traversal returns.
+                state.0.declare(decl);
+                continue;
+            };
             for &s in &state.1 {
                 identifier_node.add_scope(s);
             }
