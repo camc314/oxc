@@ -110,6 +110,42 @@ it.each([
   expect(runInNewContext(ret.code)).toBe(1);
 });
 
+describe("in-place rewrites", () => {
+  it.each([false, true])("preserves evaluation order and live bindings (mangle: %s)", (mangle) => {
+    const source = `
+      function check(flag) {
+        const log = [];
+        function tap(x) { log.push(x); return x; }
+        function collect(...args) { return args.join(""); }
+        let a;
+        ({ a: a = tap("d") } = {});
+        const result = flag
+          ? collect(...[tap("a")], tap("c"), a)
+          : collect(...[tap("b")], tap("c"), a);
+        const tail = flag ? (tap("x"), tap("z"), a) : (tap("y"), tap("z"), a);
+        return [result, tail, log.join("")].join(":");
+      }
+      globalThis.output = check(true) + "," + check(false);
+    `;
+    const ret = minifySync("test.cjs", source, { mangle });
+    expect(ret.errors).toEqual([]);
+    expect(runInNewContext(ret.code)).toBe("acd:d:dacxz,bcd:d:dbcyz");
+  });
+
+  it("keeps indirect calls unbound after branch folding", () => {
+    const source = `
+      function check(flag, obj) {
+        "use strict";
+        return (flag ? obj.method : obj.method)() + (flag ? eval : eval)("typeof flag");
+      }
+      globalThis.output = check(false, { method() { "use strict"; return this === undefined; } });
+    `;
+    const ret = minifySync("test.cjs", source, { mangle: false });
+    expect(ret.errors).toEqual([]);
+    expect(runInNewContext(ret.code)).toBe("trueundefined");
+  });
+});
+
 describe("module option", () => {
   it("parses as a script with module: false when the filename has no JS extension", () => {
     const source = `(function () {
