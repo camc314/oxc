@@ -1,6 +1,5 @@
 use rustc_hash::FxHashMap;
 
-use oxc_allocator::TakeIn;
 use oxc_ast::{StaticPropertyName, ast::*};
 use oxc_ecmascript::{
     constant_evaluation::{ConstantEvaluation, ConstantValue, IsLiteralValue},
@@ -255,22 +254,26 @@ impl<'a> PeepholeOptimizations {
 
         // The last definition wins. Only its value will still be evaluated.
         let mut value = None;
-        for property in object.properties.iter_mut().rev() {
+        for (index, property) in object.properties.iter().enumerate().rev() {
             let key = property.key()?.literal_name()?;
             if value.is_none() && key == name {
                 let ObjectPropertyKind::ObjectProperty(prop) = property else { return None };
-                value = Some(&mut prop.value);
+                value = Some((index, &prop.value));
             } else if property.may_have_side_effects(ctx) {
                 return None;
             }
         }
-        let value = value?;
+        let (index, value) = value?;
         // An anonymous function or class gets its name from the property key.
         if value.is_anonymous_function_definition() || Self::should_keep_indirect_access(value, ctx)
         {
             return None;
         }
-        Some(value.take_in(ctx))
+        // The key is a literal, so only the remaining properties need a drop visit.
+        let ObjectPropertyKind::ObjectProperty(prop) = object.properties.swap_remove(index) else {
+            unreachable!()
+        };
+        Some(prop.unbox().value)
     }
 
     pub(super) fn visit_object_member(expr: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) {

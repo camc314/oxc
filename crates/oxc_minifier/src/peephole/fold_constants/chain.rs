@@ -26,15 +26,10 @@ impl<'a> PeepholeOptimizations {
                     });
                 }
             }
-            ChainFold::Collapse { base, base_has_side_effects } => {
-                let new_expr = if base_has_side_effects {
+            ChainFold::Collapse { effect } => {
+                let new_expr = if let Some(base) = effect {
                     Self::join_sequence(span, base, Expression::new_void_0(span, ctx), ctx)
                 } else {
-                    // `base` was `take_in`'d out of the old chain into our
-                    // local variable, so `replace_expression`'s walk over the
-                    // old subtree won't see its references. Mark them dead
-                    // explicitly before discarding `base`.
-                    ctx.drop_expression(&base);
                     ctx.value_to_expr(span, ConstantValue::Undefined)
                 };
                 ctx.replace_expression(expr, new_expr);
@@ -56,11 +51,9 @@ enum ChainFold<'a> {
     Flipped {
         has_optional: bool,
     },
-    /// `base_has_side_effects` is computed here so the caller doesn't walk
-    /// the base subtree a second time.
+    /// Leave a pure base in the discarded chain for the normal drop visit.
     Collapse {
-        base: Expression<'a>,
-        base_has_side_effects: bool,
+        effect: Option<Expression<'a>>,
     },
 }
 
@@ -152,9 +145,8 @@ fn try_fold_at_optional<'a>(
     }
     match base.value_type(ctx) {
         ValueType::Null | ValueType::Undefined => {
-            let base_has_side_effects = base.may_have_side_effects(ctx);
-            let taken = base.take_in(ctx);
-            Some(ChainFold::Collapse { base: taken, base_has_side_effects })
+            let effect = base.may_have_side_effects(ctx).then(|| base.take_in(ctx));
+            Some(ChainFold::Collapse { effect })
         }
         ValueType::Undetermined => None,
         _ => {

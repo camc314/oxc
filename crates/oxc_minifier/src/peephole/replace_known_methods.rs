@@ -742,6 +742,21 @@ impl<'a> PeepholeOptimizations {
             return;
         }
 
+        if let Expression::ComputedMemberExpression(member) = node
+            && !member.optional
+            && !matches!(member.object, Expression::ObjectExpression(_))
+        {
+            let index = match &member.expression {
+                Expression::NumericLiteral(number) => number.value.to_integer_index(),
+                Expression::BigIntLiteral(bigint) if !bigint.is_negative() => {
+                    bigint.to_big_int(ctx).and_then(ToIntegerIndex::to_integer_index)
+                }
+                _ => None,
+            };
+            if let Some(index) = index {
+                return Self::fold_integer_index_access(node, index, ctx);
+            }
+        }
         if let Some(replacement) = Self::try_fold_property_access(node, ctx) {
             ctx.replace_expression(node, replacement);
         }
@@ -765,18 +780,8 @@ impl<'a> PeepholeOptimizations {
             }
             MemberExpression::ComputedMemberExpression(member) => {
                 let ComputedMemberExpression { expression, object, .. } = member.as_mut();
-                if let Expression::StringLiteral(string) = expression {
-                    (string.value.as_str()?, object)
-                } else {
-                    let index = match expression {
-                        Expression::NumericLiteral(number) => number.value.to_integer_index()?,
-                        Expression::BigIntLiteral(bigint) if !bigint.is_negative() => {
-                            bigint.to_big_int(ctx)?.to_integer_index()?
-                        }
-                        _ => return None,
-                    };
-                    return Self::try_fold_integer_index_access(object, index, span, ctx);
-                }
+                let Expression::StringLiteral(string) = expression else { return None };
+                (string.value.as_str()?, object)
             }
             MemberExpression::PrivateFieldExpression(_) => return None,
         };
@@ -850,40 +855,50 @@ impl<'a> PeepholeOptimizations {
     }
 
     /// Compress `"abc"[0]` to `"a"` and `[0,1,2][1]` to `1`
-    fn try_fold_integer_index_access(
-        object: &mut Expression<'a>,
+    fn fold_integer_index_access(
+        node: &mut Expression<'a>,
         property: u32,
-        span: Span,
-        ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+        ctx: &mut TraverseCtx<'a>,
+    ) {
+        let Expression::ComputedMemberExpression(member) = node else { unreachable!() };
+        let span = member.span;
         let index = property as usize;
-        match object {
+        let replacement = match &mut member.object {
             Expression::StringLiteral(s) => {
-                // An index past the end reads `String.prototype`, which has no index properties.
-                let Some(value) = Self::string_code_unit_at(s.value, index, ctx) else {
-                    return Some(Expression::new_void_0(span, ctx));
-                };
-                s.span = span;
-                s.value = value;
-                s.raw = None;
-                Some(object.take_in(ctx))
+                if let Some(value) = Self::string_code_unit_at(s.value, index, ctx) {
+                    s.span = span;
+                    s.value = value;
+                    s.raw = None;
+                    // The index is a numeric or bigint literal and carries no references.
+                    return ctx.replace_expression_with(node, |old, _| {
+                        let Expression::ComputedMemberExpression(member) = old else {
+                            unreachable!()
+                        };
+                        member.unbox().object
+                    });
+                }
+                Expression::new_void_0(span, ctx)
             }
             Expression::CallExpression(call) => {
-                let value = Self::try_fold_string_split_index(call, property, ctx)?;
-                Some(Expression::new_string_literal(span, value, None, ctx))
+                let Some(value) = Self::try_fold_string_split_index(call, property, ctx) else {
+                    return;
+                };
+                Expression::new_string_literal(span, value, None, ctx)
             }
             Expression::ArrayExpression(array_expr) if !array_expr.may_have_side_effects(ctx) => {
-                let prefix = array_expr.elements.get(..=index)?;
+                let Some(prefix) = array_expr.elements.get(..=index) else { return };
                 if prefix.iter().any(ArrayExpressionElement::is_spread) {
-                    return None;
+                    return;
                 }
                 if matches!(array_expr.elements[index], ArrayExpressionElement::Elision(_)) {
-                    return Some(Expression::new_void_0(span, ctx));
+                    Expression::new_void_0(span, ctx)
+                } else {
+                    array_expr.elements.swap_remove(index).into_expression()
                 }
-                Some(array_expr.elements.swap_remove(index).into_expression())
             }
-            _ => None,
-        }
+            _ => return,
+        };
+        ctx.replace_expression(node, replacement);
     }
 
     fn try_fold_string_split_index(
