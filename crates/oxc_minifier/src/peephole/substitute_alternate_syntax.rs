@@ -101,27 +101,12 @@ impl<'a> PeepholeOptimizations {
         ctx: &mut TraverseCtx<'a>,
     ) {
         // `a: a` -> `a`, `a: a = b` -> `a = b`
-        if let AssignmentTargetProperty::AssignmentTargetPropertyProperty(assign_target_prop_prop) =
-            prop
+        if let AssignmentTargetProperty::AssignmentTargetPropertyProperty(property) = prop
+            && let Some(name) = property.name.static_name()
+            && let Some(ident) = property.binding.identifier()
+            && name == ident.name
         {
-            let Some(prop_name) = assign_target_prop_prop.name.static_name() else { return };
-            let Some(ident) = assign_target_prop_prop.binding.identifier_mut() else {
-                return;
-            };
-            if prop_name == ident.name {
-                let ident = ident.take_in(ctx);
-                // `identifier_mut` also matches `a: a = b`, so keep its default.
-                let init = match &mut assign_target_prop_prop.binding {
-                    AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(target) => {
-                        Some(target.init.take_in(ctx))
-                    }
-                    _ => None,
-                };
-                let new_prop = AssignmentTargetProperty::new_assignment_target_property_identifier(
-                    ident.span, ident, init, ctx,
-                );
-                ctx.replace_assignment_target_property(prop, new_prop);
-            }
+            ctx.shorten_assignment_target_property(prop);
         }
     }
 
@@ -951,9 +936,9 @@ impl<'a> PeepholeOptimizations {
             return;
         }
         let span = e.span;
-        let arg = match e.arguments.as_mut_slice() {
+        let arg = match e.arguments.as_slice() {
             [] => None,
-            [arg] if !arg.is_spread() => Some(arg.to_expression_mut()),
+            [arg] if !arg.is_spread() => Some(arg.to_expression()),
             _ => return,
         };
         let replacement = match (name, arg) {
@@ -962,8 +947,8 @@ impl<'a> PeepholeOptimizations {
             // and
             // http://www.ecma-international.org/ecma-262/6.0/index.html#sec-logical-not-operator-runtime-semantics-evaluation
             ("Boolean", None) => Expression::new_boolean_literal(span, false, ctx),
-            ("Boolean", Some(arg)) => {
-                let mut arg = arg.take_in(ctx);
+            ("Boolean", Some(_)) => {
+                let mut arg = e.arguments.pop().unwrap().into_expression();
                 Self::minimize_expression_in_boolean_context(&mut arg, ctx);
                 let arg =
                     Expression::new_unary_expression(span, UnaryOperator::LogicalNot, arg, ctx);
@@ -986,7 +971,9 @@ impl<'a> PeepholeOptimizations {
                 };
                 Expression::new_numeric_literal(span, value, None, ctx)
             }
-            ("BigInt", Some(arg)) if arg.is_big_int_literal() => arg.take_in(ctx),
+            ("BigInt", Some(arg)) if arg.is_big_int_literal() => {
+                e.arguments.pop().unwrap().into_expression()
+            }
             _ => return,
         };
         ctx.replace_expression(expr, replacement);
@@ -1043,7 +1030,7 @@ impl<'a> PeepholeOptimizations {
                 {
                     Expression::new_array_expression(
                         span,
-                        [ArrayExpressionElement::from(arg.take_in(ctx))],
+                        [ArrayExpressionElement::from(args.pop().unwrap())],
                         ctx,
                     )
                 } else {
@@ -1053,7 +1040,7 @@ impl<'a> PeepholeOptimizations {
                     return;
                 }
             }
-            ("Array", args) => {
+            ("Array", _) => {
                 // `Array` has special length-constructor behavior only when it receives
                 // exactly one argument. See
                 // <https://tc39.es/ecma262/#sec-array-constructor-array>. If a call contains
@@ -1065,8 +1052,7 @@ impl<'a> PeepholeOptimizations {
                 if args.iter().filter(|arg| !arg.is_spread()).nth(1).is_none() {
                     return;
                 }
-                let elements =
-                    args.iter_mut().map(|arg| ArrayExpressionElement::from(arg.take_in(ctx)));
+                let elements = args.drain(..).map(ArrayExpressionElement::from);
                 Expression::new_array_expression(span, ArenaVec::from_iter_in(elements, ctx), ctx)
             }
             _ => return,

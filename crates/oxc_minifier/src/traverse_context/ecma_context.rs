@@ -793,16 +793,34 @@ impl<'a> TraverseCtx<'a, MinifierState<'a>> {
         self.state.record_ast_change();
     }
 
-    /// Replace an assignment-target-property slot. Marks the pass as having mutated the AST.
+    /// Move a matching identifier and its optional default into a shorthand property.
     #[inline]
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn replace_assignment_target_property(
-        &mut self,
-        slot: &mut AssignmentTargetProperty<'a>,
-        new: AssignmentTargetProperty<'a>,
-    ) {
-        self.dropped_subtree_collector().visit_assignment_target_property(slot);
-        *slot = new;
+    pub fn shorten_assignment_target_property(&mut self, slot: &mut AssignmentTargetProperty<'a>) {
+        slot.replace_with(|old| {
+            let AssignmentTargetProperty::AssignmentTargetPropertyProperty(property) = old else {
+                unreachable!()
+            };
+            let property = property.unbox();
+            let (id, init) = match property.binding {
+                AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => (id, None),
+                AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(target) => {
+                    let target = target.unbox();
+                    let AssignmentTarget::AssignmentTargetIdentifier(id) = target.binding else {
+                        unreachable!()
+                    };
+                    (id, Some(target.init))
+                }
+                _ => unreachable!(),
+            };
+            self.dropped_subtree_collector().visit_property_key(&property.name);
+            AssignmentTargetProperty::new_assignment_target_property_identifier(
+                id.span,
+                id.unbox(),
+                init,
+                self,
+            )
+        });
         self.state.record_ast_change();
     }
 
