@@ -147,10 +147,11 @@ impl<'a> PeepholeOptimizations {
             return Self::minimize_conditional_expression(slot, ctx);
         }
 
-        if let Some(folded) = Self::fold_sequence_branches(expr, ctx) {
-            ctx.replace_expression(slot, folded);
+        if Self::fold_sequence_branches(slot, ctx) {
             return;
         }
+        let Expression::ConditionalExpression(expr) = slot else { unreachable!() };
+        let expr = expr.as_mut();
 
         // `a ? b || c : c` => `(a && b) || c`
         // `a ? c : b && c` => `(a || b) && c`
@@ -286,10 +287,11 @@ impl<'a> PeepholeOptimizations {
             }
         }
 
-        if let Some(folded) = Self::fold_constant_branches(expr, ctx) {
-            ctx.replace_expression(slot, folded);
+        if Self::fold_constant_branches(slot, ctx) {
             return;
         }
+        let Expression::ConditionalExpression(expr) = slot else { unreachable!() };
+        let expr = expr.as_mut();
 
         if ctx.expr_eq(&expr.alternate, &expr.consequent) {
             ctx.replace_conditional_with(slot, |cond, ctx| {
@@ -367,22 +369,21 @@ impl<'a> PeepholeOptimizations {
         cond.consequent
     }
 
-    fn fold_sequence_branches(
-        expr: &mut ConditionalExpression<'a>,
-        ctx: &mut TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    fn fold_sequence_branches(slot: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) -> bool {
+        let Expression::ConditionalExpression(expr) = slot else { unreachable!() };
+        let expr = expr.as_mut();
         let can_share = |a: &Expression<'a>, b: &Expression<'a>, ctx: &TraverseCtx<'a>| {
             ctx.expr_eq(a, b)
                 && ctx.state.is_no_inline(a.span()) == ctx.state.is_no_inline(b.span())
                 && !FindVarOrTaggedTemplate::in_expression(a)
         };
-        let take_prefix = |branch: &mut Expression<'a>, ctx: &TraverseCtx<'a>| {
-            if let Expression::SequenceExpression(seq) = branch
+        let prefix = |mut branch: Expression<'a>| {
+            if let Expression::SequenceExpression(seq) = &mut branch
                 && seq.expressions.len() == 1
             {
                 return seq.expressions.pop().unwrap();
             }
-            branch.take_in(ctx)
+            branch
         };
 
         // `x ? (a(), finish(), y) : (b(), finish(), y)` => `x ? a() : b(), finish(), y`
@@ -403,52 +404,63 @@ impl<'a> PeepholeOptimizations {
                 ctx.drop_expression(&Self::pop_expression_from_sequence(right).unwrap());
             }
             if !suffix.is_empty() {
-                let consequent = take_prefix(&mut expr.consequent, ctx);
-                let alternate = take_prefix(&mut expr.alternate, ctx);
-                suffix.push(Self::minimize_conditional(
-                    expr.span,
-                    expr.test.take_in(ctx),
-                    consequent,
-                    alternate,
-                    ctx,
-                ));
-                suffix.reverse();
-                return Some(Expression::new_sequence_expression(expr.span, suffix, ctx));
+                ctx.replace_conditional_with(slot, |cond, ctx| {
+                    suffix.push(Self::minimize_conditional(
+                        cond.span,
+                        cond.test,
+                        prefix(cond.consequent),
+                        prefix(cond.alternate),
+                        ctx,
+                    ));
+                    suffix.reverse();
+                    Expression::new_sequence_expression(cond.span, suffix, ctx)
+                });
+                return true;
             }
         }
 
-        let mut fold_sequence = |branch: &mut Expression<'a>, other: &Expression<'a>, operator| {
+        let pop_shared = |branch: &mut Expression<'a>, other: &Expression<'a>| {
             let Expression::SequenceExpression(sequence) = branch else { return None };
             if sequence.expressions.len() < 2
                 || !can_share(Self::last_expression_in_sequence(sequence)?, other, ctx)
             {
                 return None;
             }
-            let last = Self::pop_expression_from_sequence(sequence)?;
-            let prefix = take_prefix(branch, ctx);
-            let test = expr.test.take_in(ctx);
-            let left =
-                Self::join_with_left_associative_op(test.span(), operator, test, prefix, ctx);
-            Some(Self::join_sequence(expr.span, left, last, ctx))
+            Self::pop_expression_from_sequence(sequence)
         };
 
         // `a ? c : (b, c)` => `(a || b), c`
-        // `a ? d : (b, c, d)` => `(a || (b, c)), d`
-        if let Some(folded) =
-            fold_sequence(&mut expr.alternate, &expr.consequent, LogicalOperator::Or)
-        {
-            return Some(folded);
-        }
-
         // `a ? (b, c) : c` => `(a && b), c`
-        // `a ? (b, c, d) : d` => `(a && (b, c)), d`
-        fold_sequence(&mut expr.consequent, &expr.alternate, LogicalOperator::And)
+        let (operator, last) = if let Some(last) = pop_shared(&mut expr.alternate, &expr.consequent)
+        {
+            (LogicalOperator::Or, last)
+        } else if let Some(last) = pop_shared(&mut expr.consequent, &expr.alternate) {
+            (LogicalOperator::And, last)
+        } else {
+            return false;
+        };
+        ctx.replace_conditional_with(slot, |cond, ctx| {
+            let (branch, discard) = if operator.is_or() {
+                (cond.alternate, cond.consequent)
+            } else {
+                (cond.consequent, cond.alternate)
+            };
+            let left = Self::join_with_left_associative_op(
+                cond.test.span(),
+                operator,
+                cond.test,
+                prefix(branch),
+                ctx,
+            );
+            ctx.drop_expression(&discard);
+            Self::join_sequence(cond.span, left, last, ctx)
+        });
+        true
     }
 
-    fn fold_constant_branches(
-        expr: &mut ConditionalExpression<'a>,
-        ctx: &mut TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    fn fold_constant_branches(slot: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) -> bool {
+        let Expression::ConditionalExpression(expr) = slot else { unreachable!() };
+        let expr = expr.as_mut();
         use ConstantValue::{Boolean, Number};
 
         let constant = |branch: &Expression<'a>| {
@@ -456,89 +468,92 @@ impl<'a> PeepholeOptimizations {
                 matches!(value, Boolean(_) | Number(_)) && !branch.may_have_side_effects(ctx)
             })
         };
-        let (operator, negate, right) =
+        let (operator, negate, keep_consequent) =
             match (constant(&expr.consequent), constant(&expr.alternate)) {
                 // "a ? true : false" => "!!a"
                 // "a ? false : true" => "!a"
                 (Some(Boolean(yes)), Some(Boolean(no))) => {
                     if yes == no {
-                        return None;
+                        return false;
                     }
-                    let test = Self::minimize_not(expr.span, expr.test.take_in(ctx), ctx, false);
-                    return Some(if yes {
-                        Self::minimize_not(expr.span, test, ctx, false)
-                    } else {
-                        test
+                    ctx.replace_conditional_with(slot, |cond, ctx| {
+                        let test = Self::minimize_not(cond.span, cond.test, ctx, false);
+                        ctx.drop_expression(&cond.consequent);
+                        ctx.drop_expression(&cond.alternate);
+                        if yes { Self::minimize_not(cond.span, test, ctx, false) } else { test }
                     });
+                    return true;
                 }
-                // The `0` must be `+0`: `a ? 1 : -0` would become `+a`, which yields `+0` (not `-0`)
-                // when the test is falsy. `-0.0` matches the `0.0` pattern (`-0.0 == 0.0`), so guard it.
+                // Preserve -0: unary plus on a boolean can produce only +0 or 1.
                 (Some(Number(yes)), Some(Number(no))) => {
-                    let test = match (yes, no) {
-                        (1.0, zero @ 0.0) if !zero.is_sign_negative() => {
-                            if expr.test.value_type(ctx).is_boolean() {
-                                expr.test.take_in(ctx)
-                            } else if !Self::test_needs_parens(&expr.test) {
-                                let test = Self::minimize_not(
-                                    expr.span,
-                                    expr.test.take_in(ctx),
-                                    ctx,
-                                    false,
-                                );
-                                Self::minimize_not(expr.span, test, ctx, false)
-                            } else {
-                                return None;
+                    let positive = match (yes, no) {
+                        (1.0, zero @ 0.0) if !zero.is_sign_negative() => true,
+                        (zero @ 0.0, 1.0) if !zero.is_sign_negative() => false,
+                        _ => return false,
+                    };
+                    let keep_test = positive && expr.test.value_type(ctx).is_boolean();
+                    if !keep_test && Self::test_needs_parens(&expr.test) {
+                        return false;
+                    }
+                    ctx.replace_conditional_with(slot, |cond, ctx| {
+                        let mut test = cond.test;
+                        if !keep_test {
+                            test = Self::minimize_not(cond.span, test, ctx, false);
+                            if positive {
+                                test = Self::minimize_not(cond.span, test, ctx, false);
                             }
                         }
-                        (zero @ 0.0, 1.0)
-                            if !zero.is_sign_negative() && !Self::test_needs_parens(&expr.test) =>
-                        {
-                            Self::minimize_not(expr.span, expr.test.take_in(ctx), ctx, false)
-                        }
-                        _ => return None,
-                    };
-                    return Some(Expression::new_unary_expression(
-                        expr.span,
-                        UnaryOperator::UnaryPlus,
-                        test,
-                        ctx,
-                    ));
+                        ctx.drop_expression(&cond.consequent);
+                        ctx.drop_expression(&cond.alternate);
+                        Expression::new_unary_expression(
+                            cond.span,
+                            UnaryOperator::UnaryPlus,
+                            test,
+                            ctx,
+                        )
+                    });
+                    return true;
                 }
                 // "c ? false : x" => "!c && x" (exact for any `c`)
-                (Some(Boolean(false)), _) => (LogicalOperator::And, true, &mut expr.alternate),
+                (Some(Boolean(false)), _) => (LogicalOperator::And, true, false),
                 // "c ? x : true" => "!c || x" (exact for any `c`)
-                (_, Some(Boolean(true))) => (LogicalOperator::Or, true, &mut expr.consequent),
+                (_, Some(Boolean(true))) => (LogicalOperator::Or, true, true),
                 // "c ? true : x" => "c || x" (only when `c` is boolean-typed; a
                 // non-boolean truthy `c` would be returned instead of `true`)
-                (Some(Boolean(true)), _) => (LogicalOperator::Or, false, &mut expr.alternate),
+                (Some(Boolean(true)), _) => (LogicalOperator::Or, false, false),
                 // "c ? x : false" => "c && x" (only when `c` is boolean-typed; a
                 // non-boolean falsy `c` would be returned instead of `false`)
-                (_, Some(Boolean(false))) => (LogicalOperator::And, false, &mut expr.consequent),
-                _ => return None,
+                (_, Some(Boolean(false))) => (LogicalOperator::And, false, true),
+                _ => return false,
             };
+        let right = if keep_consequent { &expr.consequent } else { &expr.alternate };
         if Self::logical_operand_adds_parens(right, operator, Precedence::Yield) {
-            return None;
+            return false;
         }
-        let test = if negate {
+        if negate {
             if !Self::can_fold_negated_test(&expr.test) {
-                return None;
+                return false;
             }
-            Self::minimize_not(expr.span, expr.test.take_in(ctx), ctx, false)
-        } else {
-            if !expr.test.value_type(ctx).is_boolean()
-                || Self::logical_operand_adds_parens(&expr.test, operator, Precedence::Conditional)
-            {
-                return None;
-            }
-            expr.test.take_in(ctx)
-        };
-        Some(Self::join_with_left_associative_op(
-            expr.span,
-            operator,
-            test,
-            right.take_in(ctx),
-            ctx,
-        ))
+        } else if !expr.test.value_type(ctx).is_boolean()
+            || Self::logical_operand_adds_parens(&expr.test, operator, Precedence::Conditional)
+        {
+            return false;
+        }
+        ctx.replace_conditional_with(slot, |cond, ctx| {
+            let test = if negate {
+                Self::minimize_not(cond.span, cond.test, ctx, false)
+            } else {
+                cond.test
+            };
+            let (right, discard) = if keep_consequent {
+                (cond.consequent, cond.alternate)
+            } else {
+                (cond.alternate, cond.consequent)
+            };
+            ctx.drop_expression(&discard);
+            Self::join_with_left_associative_op(cond.span, operator, test, right, ctx)
+        });
+        true
     }
 
     /// Merge `consequent` and `alternate` of `ConditionalExpression` inside.
