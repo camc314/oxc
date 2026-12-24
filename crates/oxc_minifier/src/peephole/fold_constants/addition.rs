@@ -1,4 +1,4 @@
-use oxc_allocator::TakeIn;
+use super::binary::{BinaryFold, Side};
 use oxc_ast::ast::*;
 use oxc_ecmascript::{
     GlobalContext,
@@ -104,7 +104,7 @@ impl<'a> PeepholeOptimizations {
     pub(super) fn try_fold_add(
         e: &mut BinaryExpression<'a>,
         ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    ) -> Option<BinaryFold<'a>> {
         if !e.may_have_side_effects(ctx) {
             // Every link of a long chain is visited, so reject before evaluating
             // builds the whole string again.
@@ -135,13 +135,13 @@ impl<'a> PeepholeOptimizations {
                 {
                     return None;
                 }
-                return Some(ctx.value_to_expr(e.span, v));
+                return Some(BinaryFold::Value(ctx.value_to_expr(e.span, v)));
             }
         }
         debug_assert_eq!(e.operator, BinaryOperator::Addition);
 
-        if let Some(expr) = Self::try_fold_add_op(&mut e.left, &mut e.right, e.span, ctx) {
-            return Some(expr);
+        if let Some(side) = Self::try_fold_add_op(&mut e.left, &mut e.right, e.span, ctx) {
+            return Some(BinaryFold::Keep(side));
         }
 
         // a + 'b' + 'c' -> a + 'bc'
@@ -163,19 +163,16 @@ impl<'a> PeepholeOptimizations {
                     .unwrap_or(SPAN);
                 let value = JSStr::from_js_strs_array_in([left_str, right_str], ctx);
                 let right = Expression::new_string_literal(span, value, None, ctx);
-                let left = left_binary_expr.left.take_in(ctx);
-                return Some(Expression::new_binary_expression(
-                    e.span, left, e.operator, right, ctx,
-                ));
+                return Some(BinaryFold::Combine(e.operator, right));
             }
-
-            if let Some(new_right) =
+            if let Some(side) =
                 Self::try_fold_add_op(&mut left_binary_expr.right, &mut e.right, e.span, ctx)
             {
-                let left = left_binary_expr.left.take_in(ctx);
-                return Some(Expression::new_binary_expression(
-                    e.span, left, e.operator, new_right, ctx,
-                ));
+                if matches!(side, Side::Right) {
+                    std::mem::swap(&mut left_binary_expr.right, &mut e.right);
+                }
+                left_binary_expr.span = e.span;
+                return Some(BinaryFold::Keep(Side::Left));
             }
         }
 
@@ -187,7 +184,7 @@ impl<'a> PeepholeOptimizations {
         right_expr: &mut Expression<'a>,
         parent_span: Span,
         ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    ) -> Option<Side> {
         if let Expression::TemplateLiteral(left) = left_expr {
             // "`${a}b` + `x${y}`" => "`${a}bx${y}`"
             if let Expression::TemplateLiteral(right) = right_expr {
@@ -200,7 +197,7 @@ impl<'a> PeepholeOptimizations {
                 Self::append_template_element(left_last_quasi, &right_first_quasi, ctx);
                 left.quasis.extend(right_quasis);
                 left.expressions.extend(right.expressions.drain(..));
-                return Some(left_expr.take_in(ctx));
+                return Some(Side::Left);
             }
 
             // "`${x}y` + 'z'" => "`${x}yz`"
@@ -220,7 +217,7 @@ impl<'a> PeepholeOptimizations {
                     .cooked
                     .map(|cooked| JSStr::from_js_strs_array_in([cooked, right_str], ctx));
                 last_quasi.value.cooked = new_cooked;
-                return Some(left_expr.take_in(ctx));
+                return Some(Side::Left);
             }
         } else if let Expression::TemplateLiteral(right) = right_expr {
             // "'x' + `y${z}`" => "`xy${z}`"
@@ -242,17 +239,17 @@ impl<'a> PeepholeOptimizations {
                     .cooked
                     .map(|cooked| JSStr::from_js_strs_array_in([left_str, cooked], ctx));
                 first_quasi.value.cooked = new_cooked;
-                return Some(right_expr.take_in(ctx));
+                return Some(Side::Right);
             }
         }
 
         // remove useless `+ ""` (e.g. `typeof foo + ""` -> `typeof foo`)
         if Self::evaluates_to_empty_string(left_expr) && right_expr.value_type(ctx).is_string() {
-            return Some(right_expr.take_in(ctx));
+            return Some(Side::Right);
         } else if Self::evaluates_to_empty_string(right_expr)
             && left_expr.value_type(ctx).is_string()
         {
-            return Some(left_expr.take_in(ctx));
+            return Some(Side::Left);
         }
 
         None

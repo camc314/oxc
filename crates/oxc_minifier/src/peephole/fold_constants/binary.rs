@@ -1,4 +1,3 @@
-use oxc_allocator::TakeIn;
 use oxc_ast::ast::*;
 use oxc_ecmascript::{
     StringToNumber, ToJsString,
@@ -18,6 +17,66 @@ use crate::{TraverseCtx, generated::ancestor::Ancestor, literal_size};
 
 /// `Number.MAX_SAFE_INTEGER`
 pub(super) const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
+
+#[derive(Clone, Copy)]
+pub(super) enum Side {
+    Left,
+    Right,
+}
+
+/// Select the retained operand before moving anything out of the parent.
+/// Nested folds reduce `(a op b) op c` to `a` or `a op constant`.
+pub(super) enum BinaryFold<'a> {
+    Value(Expression<'a>),
+    Keep(Side),
+    ToNumber(Side),
+    KeepInnerLeft,
+    Combine(BinaryOperator, Expression<'a>),
+}
+
+impl<'a> BinaryFold<'a> {
+    fn apply(self, slot: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) {
+        if let Self::Value(value) = self {
+            ctx.replace_expression(slot, value);
+            return;
+        }
+        ctx.replace_expression_with(slot, |old, ctx| {
+            let Expression::BinaryExpression(binary) = old else { unreachable!() };
+            let binary = binary.unbox();
+            match self {
+                Self::Value(_) => unreachable!(),
+                Self::Keep(side) | Self::ToNumber(side) => {
+                    let (keep, discard) = match side {
+                        Side::Left => (binary.left, binary.right),
+                        Side::Right => (binary.right, binary.left),
+                    };
+                    ctx.drop_expression(&discard);
+                    if matches!(self, Self::ToNumber(_)) {
+                        Expression::new_unary_expression(
+                            binary.span,
+                            UnaryOperator::UnaryPlus,
+                            keep,
+                            ctx,
+                        )
+                    } else {
+                        keep
+                    }
+                }
+                Self::KeepInnerLeft | Self::Combine(..) => {
+                    let Expression::BinaryExpression(inner) = binary.left else { unreachable!() };
+                    ctx.drop_expression(&inner.right);
+                    ctx.drop_expression(&binary.right);
+                    let left = inner.unbox().left;
+                    if let Self::Combine(op, right) = self {
+                        Expression::new_binary_expression(binary.span, left, op, right, ctx)
+                    } else {
+                        left
+                    }
+                }
+            }
+        });
+    }
+}
 
 impl<'a> PeepholeOptimizations {
     fn extract_numeric_values(
@@ -87,9 +146,11 @@ impl<'a> PeepholeOptimizations {
             | BinaryOperator::LessEqualThan
             | BinaryOperator::GreaterEqualThan
             | BinaryOperator::ShiftRight
-            | BinaryOperator::Instanceof => ctx.eval_binary(e),
+            | BinaryOperator::Instanceof => ctx.eval_binary(e).map(BinaryFold::Value),
             BinaryOperator::BitwiseAnd | BinaryOperator::BitwiseOR | BinaryOperator::BitwiseXOR => {
-                ctx.eval_binary(e).or_else(|| Self::try_fold_left_child_op(e, ctx))
+                ctx.eval_binary(e)
+                    .map(BinaryFold::Value)
+                    .or_else(|| Self::try_fold_left_child_op(e, ctx))
             }
             BinaryOperator::Addition => Self::try_fold_add(e, ctx),
             BinaryOperator::Subtraction => Self::extract_numeric_values(e, ctx)
@@ -97,20 +158,23 @@ impl<'a> PeepholeOptimizations {
                     Self::folded_numeric_expression_is_shorter(e, left - right) != Some(false)
                 })
                 .and_then(|_| ctx.eval_binary(e))
+                .map(BinaryFold::Value)
                 .or_else(|| Self::try_fold_int32_add_sub(e, ctx)),
             BinaryOperator::Multiplication
             | BinaryOperator::Division
             | BinaryOperator::Exponential
-            | BinaryOperator::Remainder => Self::try_fold_arithmetic(e, ctx),
+            | BinaryOperator::Remainder => Self::try_fold_arithmetic(e, ctx).map(BinaryFold::Value),
             BinaryOperator::ShiftLeft | BinaryOperator::ShiftRightZeroFill => {
-                Self::extract_numeric_values(e, ctx).and_then(|(left, right)| {
-                    let result = e.evaluate_value(ctx)?.into_number()?;
-                    let left_len = Self::approximate_printed_int_char_count(left);
-                    let right_len = Self::approximate_printed_int_char_count(right);
-                    let result_len = Self::approximate_printed_int_char_count(result);
-                    (result_len <= left_len + e.operator.as_str().len() + right_len)
-                        .then(|| ctx.value_to_expr(span, ConstantValue::Number(result)))
-                })
+                Self::extract_numeric_values(e, ctx)
+                    .and_then(|(left, right)| {
+                        let result = e.evaluate_value(ctx)?.into_number()?;
+                        let left_len = Self::approximate_printed_int_char_count(left);
+                        let right_len = Self::approximate_printed_int_char_count(right);
+                        let result_len = Self::approximate_printed_int_char_count(result);
+                        (result_len <= left_len + e.operator.as_str().len() + right_len)
+                            .then(|| ctx.value_to_expr(span, ConstantValue::Number(result)))
+                    })
+                    .map(BinaryFold::Value)
             }
             BinaryOperator::In => None,
         }
@@ -118,7 +182,7 @@ impl<'a> PeepholeOptimizations {
         // `+void 0`.
         .or_else(|| Self::try_fold_numeric_identity(e, ctx));
         if let Some(changed) = changed {
-            ctx.replace_expression(expr, changed);
+            changed.apply(expr, ctx);
         }
     }
 
@@ -257,7 +321,7 @@ impl<'a> PeepholeOptimizations {
     pub(super) fn try_fold_int32_add_sub(
         e: &mut BinaryExpression<'a>,
         ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    ) -> Option<BinaryFold<'a>> {
         // `A` is within `[-2^31, 2^32 - 1]`, so `A + k` for an integer `k` up to this bound is an
         // integer within `[-MAX_SAFE_INTEGER, MAX_SAFE_INTEGER]`, which IEEE-754 computes exactly.
         // `c1 ± c2` below is exact while it is at most `2^53`, and rounds to at least `2^53`
@@ -265,13 +329,13 @@ impl<'a> PeepholeOptimizations {
         const MAX_SAFE_OFFSET: f64 = MAX_SAFE_INTEGER - 4_294_967_295.0;
 
         if e.right.is_number_0() && e.left.is_int32_or_uint32(ctx) {
-            return Some(e.left.take_in(ctx));
+            return Some(BinaryFold::Keep(Side::Left));
         }
         if e.operator == BinaryOperator::Addition
             && e.left.is_number_0()
             && e.right.is_int32_or_uint32(ctx)
         {
-            return Some(e.right.take_in(ctx));
+            return Some(BinaryFold::Keep(Side::Right));
         }
 
         let c2 = Self::safe_int_literal(&e.right)?;
@@ -291,7 +355,7 @@ impl<'a> PeepholeOptimizations {
             return None;
         }
         if combined == 0.0 {
-            return Some(left_bin.left.take_in(ctx));
+            return Some(BinaryFold::KeepInnerLeft);
         }
 
         let new_op =
@@ -304,13 +368,7 @@ impl<'a> PeepholeOptimizations {
 
         let right_span = left_bin.right.span().merge_within(e.right.span(), e.span).unwrap_or(SPAN);
         let right = ctx.value_to_expr(right_span, ConstantValue::Number(new_abs));
-        Some(Expression::new_binary_expression(
-            e.span,
-            left_bin.left.take_in(ctx),
-            new_op,
-            right,
-            ctx,
-        ))
+        Some(BinaryFold::Combine(new_op, right))
     }
 
     /// Folds `A - 0`, `A * 1`, `1 * A` and `A / 1`, including equivalent string literals.
@@ -322,7 +380,7 @@ impl<'a> PeepholeOptimizations {
     fn try_fold_numeric_identity(
         e: &mut BinaryExpression<'a>,
         ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    ) -> Option<BinaryFold<'a>> {
         // This only shrinks code, so it is left out of tree-shake-only mode.
         if ctx.is_tree_shake_only() {
             return None;
@@ -336,14 +394,14 @@ impl<'a> PeepholeOptimizations {
             // Subtracting -0 changes -0 to +0.
             value.to_bits() == expected.to_bits()
         };
-        let operand = match e.operator {
-            BinaryOperator::Subtraction if is_literal(&e.right, 0.0) => &mut e.left,
+        let (operand, side) = match e.operator {
+            BinaryOperator::Subtraction if is_literal(&e.right, 0.0) => (&e.left, Side::Left),
             BinaryOperator::Division | BinaryOperator::Multiplication
                 if is_literal(&e.right, 1.0) =>
             {
-                &mut e.left
+                (&e.left, Side::Left)
             }
-            BinaryOperator::Multiplication if is_literal(&e.left, 1.0) => &mut e.right,
+            BinaryOperator::Multiplication if is_literal(&e.left, 1.0) => (&e.right, Side::Right),
             _ => return None,
         };
         let value_type = operand.value_type(ctx);
@@ -353,7 +411,7 @@ impl<'a> PeepholeOptimizations {
         // `delete (A - 0)` is `true`, but `delete A` would delete the reference `A`, e.g. the
         // non-configurable `Math.PI`. Keep a conversion there; `delete +A` is still a value.
         if value_type.is_number() && !Self::is_delete_argument(ctx) {
-            return Some(operand.take_in(ctx));
+            return Some(BinaryFold::Keep(side));
         }
         // `+A` needs parentheses when `A` binds less tightly than a prefix operator, and
         // `+ ++a` needs a space; neither is shorter than the original.
@@ -378,14 +436,7 @@ impl<'a> PeepholeOptimizations {
         let needs_space = Self::printed_after_plus(ctx, Precedence::Prefix) == Some(true);
         let had_parens = Self::printed_after_plus(ctx, e.operator.precedence()).is_none();
         let saves_bytes = had_parens || !needs_space;
-        (!binds_loosely && saves_bytes).then(|| {
-            Expression::new_unary_expression(
-                e.span,
-                UnaryOperator::UnaryPlus,
-                operand.take_in(ctx),
-                ctx,
-            )
-        })
+        (!binds_loosely && saves_bytes).then_some(BinaryFold::ToNumber(side))
     }
 
     /// How an expression with `precedence` would be printed in place of the current node:
@@ -433,7 +484,7 @@ impl<'a> PeepholeOptimizations {
     fn try_fold_left_child_op(
         e: &mut BinaryExpression<'a>,
         ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    ) -> Option<BinaryFold<'a>> {
         let op = e.operator;
         debug_assert!(matches!(
             op,
@@ -454,29 +505,23 @@ impl<'a> PeepholeOptimizations {
 
         let Expression::BinaryExpression(left) = &mut e.left else { unreachable!() };
 
-        let (v, expr_to_move);
-        if !left.left.may_have_side_effects(ctx)
+        let (v, start) = if !left.left.may_have_side_effects(ctx)
             && let Some(result) = ctx.eval_binary_operation(op, &left.left, &e.right)
         {
-            (v, expr_to_move) = (result, &mut left.right);
+            // Keep the nonconstant operand on the left. The old fold took the
+            // right operand before computing the span, leaving an empty span.
+            let left = left.as_mut();
+            std::mem::swap(&mut left.left, &mut left.right);
+            (result, SPAN)
         } else if !left.right.may_have_side_effects(ctx)
             && let Some(result) = ctx.eval_binary_operation(op, &left.right, &e.right)
         {
-            (v, expr_to_move) = (result, &mut left.left);
+            (result, left.right.span())
         } else {
             return None;
-        }
-
-        Some(Expression::new_binary_expression(
-            e.span,
-            expr_to_move.take_in(ctx),
-            op,
-            ctx.value_to_expr(
-                left.right.span().merge_within(e.right.span(), e.span).unwrap_or(SPAN),
-                v,
-            ),
-            ctx,
-        ))
+        };
+        let span = start.merge_within(e.right.span(), e.span).unwrap_or(SPAN);
+        Some(BinaryFold::Combine(op, ctx.value_to_expr(span, v)))
     }
 
     pub fn fold_binary_typeof_comparison(expr: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) {
