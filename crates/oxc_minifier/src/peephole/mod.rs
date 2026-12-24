@@ -89,6 +89,18 @@ impl<'a> PeepholeOptimizations {
         }
     }
 
+    /// Consume a comparison already matched by `extract_null_comparison_operand`.
+    fn into_null_comparison_operand(test: Expression<'a>) -> Expression<'a> {
+        let Expression::BinaryExpression(binary) = test else { unreachable!() };
+        let binary = binary.unbox();
+        if binary.right.is_null() {
+            binary.left
+        } else {
+            debug_assert!(binary.left.is_null());
+            binary.right
+        }
+    }
+
     fn take_logical_left(e: Expression<'a>, ctx: &mut TraverseCtx<'a>) -> Expression<'a> {
         let Expression::LogicalExpression(e) = e else { unreachable!() };
         ctx.drop_expression(&e.right);
@@ -802,9 +814,7 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
                 Expression::AssignmentExpression(e) => {
                     Self::minimize_normal_assignment_to_combined_logical_assignment(e, ctx);
                     Self::minimize_normal_assignment_to_combined_assignment(e, ctx);
-                    if let Some(binary) = Self::minimize_returned_assignment(e, ctx) {
-                        ctx.replace_expression(expr, binary);
-                    } else {
+                    if !Self::minimize_returned_assignment(expr, ctx) {
                         Self::minimize_assignment_to_update_expression(expr, ctx);
                         Self::remove_unused_assignment_expr(expr, ctx);
                     }
