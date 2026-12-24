@@ -322,17 +322,12 @@ impl<'a> PeepholeOptimizations {
             return false;
         };
         // Moving the test into the first argument evaluates the callee before the test.
-        if rest.len() != tail.len()
-            || first.is_spread() != other.is_spread()
-            || test.may_have_side_effects(ctx)
-            || callee.may_have_side_effects(ctx)
-            || !ctx.expr_eq(callee, other_callee)
-            || !rest.iter().zip(tail).all(|(left, right)| left.content_eq(right))
-        {
-            return false;
-        }
-
-        true
+        rest.len() == tail.len()
+            && first.is_spread() == other.is_spread()
+            && !test.may_have_side_effects(ctx)
+            && !callee.may_have_side_effects(ctx)
+            && ctx.expr_eq(callee, other_callee)
+            && rest.iter().zip(tail).all(|(left, right)| left.content_eq(right))
     }
 
     fn merge_conditional_arguments(
@@ -459,9 +454,9 @@ impl<'a> PeepholeOptimizations {
     }
 
     fn fold_constant_branches(slot: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) -> bool {
+        use ConstantValue::{Boolean, Number};
         let Expression::ConditionalExpression(expr) = slot else { unreachable!() };
         let expr = expr.as_mut();
-        use ConstantValue::{Boolean, Number};
 
         let constant = |branch: &Expression<'a>| {
             branch.evaluate_value(ctx).filter(|value| {
