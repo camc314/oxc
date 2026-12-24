@@ -64,9 +64,19 @@ impl<'a> PeepholeOptimizations {
             _ => return,
         };
         let replacement = match name {
-            "concat" => Self::try_fold_concat(*span, arguments, callee, ctx),
+            "concat" => return Self::try_fold_concat(node, ctx),
             "join" => Self::try_fold_array_join(*span, arguments, object, ctx),
-            "reverse" if arguments.is_empty() => Self::try_fold_array_reverse(object, ctx),
+            "reverse" if arguments.is_empty() => {
+                if let Expression::ArrayExpression(array) = object
+                    && array.elements.iter().all(|element| {
+                        element.as_expression().is_some_and(|e| e.is_literal_value(false, ctx))
+                    })
+                {
+                    array.elements.reverse();
+                    ctx.replace_expression_with(node, Self::into_array_receiver);
+                }
+                return;
+            }
             "pow" => Self::try_fold_pow(*span, arguments, object, ctx),
             "of" => Self::try_fold_array_of(*span, arguments, object, ctx),
             "keys" if ctx.is_global_expr("Object", object) => {
@@ -276,50 +286,67 @@ impl<'a> PeepholeOptimizations {
             }
         };
         let Expression::CallExpression(call) = current else { unreachable!() };
-        let CallExpression { span: inner_span, callee, arguments, .. } = call.as_mut();
         let flatten = |arguments| {
             std::iter::once(arguments)
                 .chain(calls.into_iter().rev())
                 .flat_map(|args| args.take_in(ctx))
         };
-        let replacement = match action {
-            ConcatAction::Keep => return,
-            ConcatAction::FoldInner => {
-                if let Some(replacement) =
-                    Self::try_fold_concat(*inner_span, arguments, callee, ctx)
-                {
-                    ctx.replace_expression(current, replacement);
-                }
-                return;
+        match action {
+            ConcatAction::Keep => {}
+            ConcatAction::FoldInner => Self::try_fold_concat(current, ctx),
+            ConcatAction::Merge => {
+                let arguments = ArenaVec::from_iter_in(flatten(&mut call.arguments), ctx);
+                // All arguments have moved. Only static .concat accesses wrap the
+                // innermost callee, so there are no discarded references.
+                ctx.replace_expression_with(node, |mut old, ctx| {
+                    loop {
+                        let Expression::CallExpression(call) = old else { unreachable!() };
+                        let callee = call.unbox().callee;
+                        let Expression::StaticMemberExpression(member) = &callee else {
+                            unreachable!()
+                        };
+                        if !matches!(member.object, Expression::CallExpression(_)) {
+                            break Expression::new_call_expression(
+                                span, callee, None, arguments, false, ctx,
+                            );
+                        }
+                        let Expression::StaticMemberExpression(member) = callee else {
+                            unreachable!()
+                        };
+                        old = member.unbox().object;
+                    }
+                });
             }
-            ConcatAction::Merge => Expression::new_call_expression(
-                span,
-                callee.take_in(ctx),
-                None,
-                ArenaVec::from_iter_in(flatten(arguments), ctx),
-                false,
-                ctx,
-            ),
             ConcatAction::Template(base, count) => {
-                Self::fold_string_concat(span, base, flatten(arguments), count, ctx)
+                let replacement =
+                    Self::fold_string_concat(span, base, flatten(&mut call.arguments), count, ctx);
+                ctx.replace_expression(node, replacement);
             }
-        };
-        ctx.replace_expression(node, replacement);
+        }
+    }
+
+    /// The arguments were consumed and the method key is static or a literal.
+    fn into_array_receiver(old: Expression<'a>, _ctx: &mut TraverseCtx<'a>) -> Expression<'a> {
+        let Expression::CallExpression(call) = old else { unreachable!() };
+        debug_assert!(call.arguments.is_empty());
+        match call.unbox().callee {
+            Expression::StaticMemberExpression(member) => member.unbox().object,
+            Expression::ComputedMemberExpression(member) => member.unbox().object,
+            _ => unreachable!(),
+        }
     }
 
     /// `[].concat(1, 2)` -> `[1, 2]`
     /// `"".concat(a, "b")` -> "`${a}b`"
-    fn try_fold_concat(
-        span: Span,
-        args: &mut Arguments<'a>,
-        callee: &mut Expression<'a>,
-        ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+    fn try_fold_concat(node: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) {
+        let Expression::CallExpression(call) = node else { unreachable!() };
+        let CallExpression { span, callee, arguments: args, .. } = call.as_mut();
+        let span = *span;
         // let concat chaining reduction handle it first
         if let Ancestor::StaticMemberExpressionObject(parent_member) = ctx.parent()
             && parent_member.property().name.as_str() == "concat"
         {
-            return None;
+            return;
         }
 
         let object = match callee {
@@ -346,29 +373,33 @@ impl<'a> PeepholeOptimizations {
                     }
                 }
                 if args.is_empty() {
-                    Some(object.take_in(ctx))
+                    ctx.replace_expression_with(node, Self::into_array_receiver);
                 } else if prefix > 0 {
-                    Some(Expression::new_call_expression(
-                        span,
-                        callee.take_in(ctx),
-                        None,
-                        args.take_in(ctx),
-                        false,
-                        ctx,
-                    ))
-                } else {
-                    None
+                    ctx.replace_expression_with(node, |old, ctx| {
+                        let Expression::CallExpression(call) = old else { unreachable!() };
+                        let call = call.unbox();
+                        Expression::new_call_expression(
+                            span,
+                            call.callee,
+                            None,
+                            call.arguments,
+                            false,
+                            ctx,
+                        )
+                    });
                 }
             }
             Expression::StringLiteral(base_str) => {
                 let ConcatAction::Template(base, expression_count) =
                     Self::string_concat_action(base_str.value, std::iter::once(&*args), ctx)
                 else {
-                    return None;
+                    return;
                 };
-                Some(Self::fold_string_concat(span, base, args.drain(..), expression_count, ctx))
+                let replacement =
+                    Self::fold_string_concat(span, base, args.drain(..), expression_count, ctx);
+                ctx.replace_expression(node, replacement);
             }
-            _ => None,
+            _ => {}
         }
     }
 
@@ -505,20 +536,6 @@ impl<'a> PeepholeOptimizations {
             });
         }
         true
-    }
-
-    fn try_fold_array_reverse(
-        object: &mut Expression<'a>,
-        ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
-        let Expression::ArrayExpression(array) = object else { return None };
-        for element in &array.elements {
-            if !element.as_expression()?.is_literal_value(false, ctx) {
-                return None;
-            }
-        }
-        array.elements.reverse();
-        Some(object.take_in(ctx))
     }
 
     /// `['a','b'].join()` -> `'a,b'`
