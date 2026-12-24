@@ -400,12 +400,10 @@ impl<'a> PeepholeOptimizations {
         }
 
         if switch_stmt.cases.is_empty() {
-            let new_stmt = Statement::new_expression_statement(
-                switch_stmt.span,
-                switch_stmt.discriminant.take_in(ctx),
-                ctx,
-            );
-            ctx.replace_statement(stmt, new_stmt);
+            ctx.replace_statement_with(stmt, |old, ctx| {
+                let Statement::SwitchStatement(switch) = old else { unreachable!() };
+                Statement::new_expression_statement(switch.span, switch.unbox().discriminant, ctx)
+            });
         } else if !ctx.is_tree_shake_only() {
             Self::drop_trailing_jump_in_switch(switch_stmt, Jump::Break, ctx);
         } else if let Some(last_case) = switch_stmt.cases.last_mut()

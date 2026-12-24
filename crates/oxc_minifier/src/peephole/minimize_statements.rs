@@ -1,6 +1,6 @@
 use std::{iter, ops::ControlFlow};
 
-use oxc_allocator::{ArenaBox, ArenaVec, BitSet, GetAllocator, TakeIn};
+use oxc_allocator::{ArenaBox, ArenaVec, BitSet, GetAllocator, ReplaceWith, TakeIn};
 use oxc_ast::ast::*;
 use oxc_ast_visit::{VisitJs, walk_js};
 use oxc_ecmascript::{
@@ -2164,9 +2164,12 @@ impl<'a, 'b> SingleUseSubstituter<'a, 'b> {
                 self.visit_expressions(&mut template_literal.expressions)?;
             }
             Expression::ChainExpression(chain_expr) => {
-                let mut expr = Expression::from(chain_expr.expression.take_in(self.ctx));
-                let result = self.visit_expr(&mut expr);
-                chain_expr.expression = expr.into_chain_element().expect("should be chain element");
+                let mut result = ControlFlow::Continue(());
+                chain_expr.expression.replace_with(|element| {
+                    let mut expr = Expression::from(element);
+                    result = self.visit_expr(&mut expr);
+                    expr.into_chain_element().expect("should be chain element")
+                });
                 return result;
             }
             Expression::SequenceExpression(sequence_expr) => {

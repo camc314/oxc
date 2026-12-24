@@ -319,7 +319,7 @@ impl<'a> PeepholeOptimizations {
     /// * `A + 0`, `0 + A`, `A - 0` -> `A`
     /// * `(A ± c1) ± c2` -> `A ± c`, or `A` when the offsets cancel out
     pub(super) fn try_fold_int32_add_sub(
-        e: &mut BinaryExpression<'a>,
+        e: &BinaryExpression<'a>,
         ctx: &TraverseCtx<'a>,
     ) -> Option<BinaryFold<'a>> {
         // `A` is within `[-2^31, 2^32 - 1]`, so `A + k` for an integer `k` up to this bound is an
@@ -339,7 +339,7 @@ impl<'a> PeepholeOptimizations {
         }
 
         let c2 = Self::safe_int_literal(&e.right)?;
-        let Expression::BinaryExpression(left_bin) = &mut e.left else { return None };
+        let Expression::BinaryExpression(left_bin) = &e.left else { return None };
         if !matches!(left_bin.operator, BinaryOperator::Addition | BinaryOperator::Subtraction) {
             return None;
         }
@@ -378,7 +378,7 @@ impl<'a> PeepholeOptimizations {
     /// `ToNumber(A)` (and throws a `TypeError` for a `BigInt`, just like `+A`), so `A` is
     /// converted with the shorter unary `+` instead.
     fn try_fold_numeric_identity(
-        e: &mut BinaryExpression<'a>,
+        e: &BinaryExpression<'a>,
         ctx: &TraverseCtx<'a>,
     ) -> Option<BinaryFold<'a>> {
         // This only shrinks code, so it is left out of tree-shake-only mode.

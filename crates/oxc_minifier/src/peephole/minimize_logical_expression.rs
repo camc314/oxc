@@ -1,4 +1,3 @@
-use oxc_allocator::TakeIn;
 use oxc_ast::ast::*;
 use oxc_compat::ESFeature;
 use oxc_span::{ContentEq, GetSpan, SPAN};
@@ -27,9 +26,7 @@ impl<'a> PeepholeOptimizations {
             });
             return;
         }
-        if let Some(changed) = Self::try_compress_is_null_or_undefined(e, ctx) {
-            ctx.replace_expression(expr, changed);
-        }
+        Self::try_compress_is_null_or_undefined(expr, ctx);
         Self::try_compress_logical_expression_to_assignment_expression(expr, ctx);
     }
 
@@ -45,69 +42,63 @@ impl<'a> PeepholeOptimizations {
     /// If that assumption does not hold, this compression is not allowed.
     /// - `document.all === null || document.all === undefined` is `false`
     /// - `document.all == null` is `true`
-    fn try_compress_is_null_or_undefined(
-        expr: &mut LogicalExpression<'a>,
-        ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
-        let op = expr.operator;
-        let target_ops = match op {
+    fn try_compress_is_null_or_undefined(slot: &mut Expression<'a>, ctx: &mut TraverseCtx<'a>) {
+        let Expression::LogicalExpression(expr) = slot else { unreachable!() };
+        let expr = expr.as_mut();
+        let (find_op, replace_op) = match expr.operator {
             LogicalOperator::Or => (BinaryOperator::StrictEquality, BinaryOperator::Equality),
             LogicalOperator::And => (BinaryOperator::StrictInequality, BinaryOperator::Inequality),
-            LogicalOperator::Coalesce => return None,
+            LogicalOperator::Coalesce => return,
         };
-        if let Some(new_expr) = Self::try_compress_is_null_or_undefined_for_left_and_right(
+        // Fold either the whole pair or the trailing pair of a longer chain.
+        if !Self::compress_nullish_pair(
             &mut expr.left,
-            &mut expr.right,
+            &expr.right,
             expr.span,
-            target_ops,
+            find_op,
+            replace_op,
             ctx,
         ) {
-            return Some(new_expr);
-        }
-        let Expression::LogicalExpression(left) = &mut expr.left else {
-            return None;
-        };
-        if left.operator != op {
-            return None;
-        }
-        let new_span = left.right.span().merge_within(expr.right.span(), expr.span).unwrap_or(SPAN);
-        Self::try_compress_is_null_or_undefined_for_left_and_right(
-            &mut left.right,
-            &mut expr.right,
-            new_span,
-            target_ops,
-            ctx,
-        )
-        .map(|new_expr| {
-            Expression::new_logical_expression(
-                expr.span,
-                left.left.take_in(ctx),
-                expr.operator,
-                new_expr,
+            let Expression::LogicalExpression(left) = &mut expr.left else { return };
+            if left.operator != expr.operator {
+                return;
+            }
+            let span = left.right.span().merge_within(expr.right.span(), expr.span).unwrap_or(SPAN);
+            if !Self::compress_nullish_pair(
+                &mut left.right,
+                &expr.right,
+                span,
+                find_op,
+                replace_op,
                 ctx,
-            )
-        })
+            ) {
+                return;
+            }
+            left.span = expr.span;
+        }
+        ctx.replace_expression_with(slot, Self::take_logical_left);
     }
 
-    fn try_compress_is_null_or_undefined_for_left_and_right(
-        left: &mut Expression<'a>,
-        right: &mut Expression<'a>,
+    fn compress_nullish_pair(
+        left_slot: &mut Expression<'a>,
+        right: &Expression<'a>,
         span: Span,
-        (find_op, replace_op): (BinaryOperator, BinaryOperator),
-        ctx: &TraverseCtx<'a>,
-    ) -> Option<Expression<'a>> {
+        find_op: BinaryOperator,
+        replace_op: BinaryOperator,
+        ctx: &mut TraverseCtx<'a>,
+    ) -> bool {
         enum Nullish {
             Null(Span),
             Undefined,
         }
 
         let (Expression::BinaryExpression(left), Expression::BinaryExpression(right)) =
-            (left, right)
+            (&*left_slot, right)
         else {
-            return None;
+            return false;
         };
         if left.operator != find_op || right.operator != find_op {
-            return None;
+            return false;
         }
 
         let nullish = |expr: &Expression| {
@@ -117,28 +108,40 @@ impl<'a> PeepholeOptimizations {
                 ctx.is_expression_undefined(expr).then_some(Nullish::Undefined)
             }
         };
-        let (value, operand) = if let Some(value) = nullish(&left.left) {
-            (value, &mut left.right)
+        let (value, operand, keep_right) = if let Some(value) = nullish(&left.left) {
+            (value, &left.right, true)
+        } else if let Some(value) = nullish(&left.right) {
+            (value, &left.left, false)
         } else {
-            (nullish(&left.right)?, &mut left.left)
+            return false;
         };
-        let name = Self::extract_id_or_assign_to_id(operand)?.name;
-        let (null_span, ()) = Self::commutative_pair(
+        let Some(id) = Self::extract_id_or_assign_to_id(operand) else { return false };
+        let Some((null_span, ())) = Self::commutative_pair(
             (&right.left, &right.right),
             |expr| match value {
                 Nullish::Null(span) => ctx.is_expression_undefined(expr).then_some(span),
                 Nullish::Undefined => expr.is_null().then_some(expr.span()),
             },
-            |expr| expr.is_specific_id(name).then_some(()),
-        )?;
+            |expr| expr.is_specific_id(id.name).then_some(()),
+        ) else {
+            return false;
+        };
 
-        Some(Expression::new_binary_expression(
-            span,
-            operand.take_in(ctx),
-            replace_op,
-            Expression::new_null_literal(null_span, ctx),
-            ctx,
-        ))
+        ctx.replace_expression_with(left_slot, |old, ctx| {
+            let Expression::BinaryExpression(binary) = old else { unreachable!() };
+            let binary = binary.unbox();
+            let (operand, discard) =
+                if keep_right { (binary.right, binary.left) } else { (binary.left, binary.right) };
+            ctx.drop_expression(&discard);
+            Expression::new_binary_expression(
+                span,
+                operand,
+                replace_op,
+                Expression::new_null_literal(null_span, ctx),
+                ctx,
+            )
+        });
+        true
     }
 
     /// Returns `true` if the assignment target and expression have no side effect for *evaluation* and points to the same reference.
